@@ -308,8 +308,8 @@
       path(ig, 'M-7,27 Q-10,37 -3,40 M7,27 Q10,37 3,40', 'none', '#7F909B', 5);
     });
     // treads
-    // the tracks are narrow seen from the front (user, 2026-11-29: half as wide as before)
-    [[50, 78], [122, 150]].forEach(([x0, x1]) => {
+    // the tracks are narrow seen from the front and sit under the body (user, 2026-11-29)
+    [[60, 88], [112, 140]].forEach(([x0, x1]) => {
       // a crawler track seen from the front: the belt with its shoes across, the idler's rim in the middle
       const cx = (x0 + x1) / 2;
       rect(bob, x0 - 2, 174, x1 - x0 + 4, 34, 6, '#3E5566');

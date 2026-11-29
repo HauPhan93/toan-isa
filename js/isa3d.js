@@ -74,8 +74,8 @@
       });
     }
     if (has('fire')) {
-      [[-50, '<path d="M50 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M50 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
-       [50, '<path d="M150 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M150 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
+      [[-40, '<path d="M60 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M60 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
+       [40, '<path d="M140 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M140 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
         const d = depth(c, s, x, -10);
         (d < 0 ? far : near).push({ d, svg: g(board(c, s, x, -10), `<g class="isa-fire">${f}</g>`) });
       });
@@ -87,7 +87,7 @@
     b.push(`<circle cx="100" cy="10" r="7.5" fill="${mood === 'cheer' ? SUN : ORANGE}" stroke="#FFFFFF" stroke-width="2"/>`);
 
     // treads: the further one first
-    [-36, 36].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
+    [-26, 26].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
       const X = projX(c, s, t.x, 0), w = halfW(c, s, 14, 34, 6), tc = 100 + t.x;
       // a crawler track (user, 2026-11-29: front elevation 2 wheels, side elevation 3): seen from the side, the belt
       // with its shoes runs round the drive sprocket at the back, the idler at the front and a road roller under the
