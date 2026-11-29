@@ -361,7 +361,6 @@
     // then the bobbing, walking, waving, flames and blinking are worked out from the time instead
     const T = o.t == null ? null : o.t, walk = !!o.walk, TAU = Math.PI * 2;
     const stepUp = ph => (T == null || !walk ? 0 : 4 * Math.max(0, Math.sin(TAU * (T / 0.8 + ph))));
-    const swing = ph => (T == null || !walk ? 0 : 6 * Math.cos(TAU * (T / 0.8 + ph)));
     const fireAttr = T == null ? 'class="isa-fire"' : `opacity="${(0.8 + 0.2 * Math.abs(Math.sin(TAU * T / 0.7))).toFixed(2)}"`;
     const glowAttr = T == null ? 'class="isa-glow"' : `opacity="${(0.25 + 0.75 * (0.5 + 0.5 * Math.cos(TAU * T / 1.6))).toFixed(2)}"`;
     const c = Math.cos(th), s = Math.sin(th);
@@ -382,27 +381,38 @@
     const g = (tr, body, clip) => clip ? `<g clip-path="url(#${id}${clip})"><g transform="${tr}">${body}</g></g>` : `<g transform="${tr}">${body}</g>`;
     const far = [], near = [], legs = [], fx = [], b = [];
 
-    // arms: from the shoulders, out and down; the mood lifts them
-    const armAng = { happy: [64, -64], think: [58, -100], cheer: [105, -105], oops: [22, -22] }[mood] || [64, -64];
-    [[-33, armAng[0], 'l'], [33, armAng[1], 'r']].forEach(([x, deg, side], i) => {
-      const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-      // the arms hang from the sides of the shoulders: seen from the front or the back the body hides their roots,
-      // and only the arm on the near side comes in front of the body when ISA is seen side-on. The far arm keeps
-      // reaching out (a cartoon cheat), so its hand still shows past the body as ISA turns (user, 2026-11-29: the
-      // arm went missing at some angles)
-      const d = depth(x, 0), isNear = -Math.sign(x) * s > 0.05;
-      const reach = isNear ? c : (c < 0 ? -1 : 1) * Math.max(Math.abs(c), 0.8);
-      // raised arms lean a little back, so seen side-on the hands rise beside the back of the head, never over the face
-      const back = mood === 'cheer' ? -0.5 : 0;
-      const P = (lx, ly) => isaN((lx * ca - ly * sa) * reach + ly * back * s) + ',' + isaN(lx * sa + ly * ca);
-      const sx = isaN(projX(x, 0));
-      const wave = mood !== 'cheer' ? '' : T != null ? ` transform="rotate(${(1 - 9 * Math.cos(TAU * (T / 0.9 + i * 0.28))).toFixed(1)})"` : animate ? ` class="viz-wave" style="transform-origin:0px 0px;animation-delay:${i * 0.25}s"` : '';
-      const arm = `<g ${T != null ? `transform="rotate(${swing(side === 'l' ? 0 : 0.5).toFixed(1)} ${sx} 130)"` : `class="isa-arm-${side}" style="transform-origin:${sx}px 130px"`}><g transform="translate(${sx},130)"><g${wave}>
-        <path d="M0,0 L${P(0, 34)}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>
-        <path d="M0,0 L${P(0, 34)}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>
-        <path d="M${P(-8, 30)} L${P(8, 30)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="${P(0, 41).split(',')[0]}" cy="${P(0, 41).split(',')[1]}" r="10.5" fill="${ISA_SHOE}"/></g></g></g>${isNear ? `<g clip-path="url(#${id}b)"><circle cx="${sx}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : ''}`;
-      (isNear ? near : far).push({ d, svg: arm });
+    // arms, built in 3D (user, 2026-11-29: the arms must turn by the rules): each arm is a straight sleeve from a
+    // shoulder on the side of the body to a round hand. Its direction is a 3D vector — out to the side and down by
+    // the mood's angle, a little back when cheering (so side-on the raised hands stay beside the back of the head,
+    // never over the face) — and walking swings it forwards and back about the shoulder. Both ends are projected for
+    // the turn, so the sleeve shortens when it points at the child, and its depth decides whether it goes in front
+    // of the body or behind it.
+    const armOut = { happy: [64, 64], think: [58, 100], cheer: [105, 105], oops: [22, 22] }[mood] || [64, 64];
+    [[-1, 'l', 0], [1, 'r', 1]].forEach(([side, nm, i]) => {
+      let A = armOut[i];
+      if (T != null && mood === 'cheer') A += 9 * Math.cos(TAU * (T / 0.9 + i * 0.28));
+      const ar = A * Math.PI / 180;
+      let dx = side * Math.sin(ar), dy = Math.cos(ar), dz = mood === 'cheer' ? -0.5 : 0;
+      const n = Math.hypot(dx, dy, dz); dx /= n; dy /= n; dz /= n;
+      if (T != null && walk) {
+        const f = 0.5 * Math.cos(TAU * (T / 0.8 + i * 0.5));          // forwards and back, opposite to the legs
+        const y2 = dy * Math.cos(f) - dz * Math.sin(f), z2 = dy * Math.sin(f) + dz * Math.cos(f); dy = y2; dz = z2;
+      }
+      const sxp = side * 33, at = l => ({ X: projX(sxp + dx * l, dz * l), Y: 130 + dy * l, d: depth(sxp + dx * l, dz * l) });
+      const S = at(0), W = at(34), H = at(41), M = at(20);
+      const isNear = M.d > 4 && -side * s > 0.02;
+      const len = Math.hypot(W.X - S.X, W.Y - S.Y);
+      const ux = len > 0.01 ? (W.X - S.X) / len : 0, uy = len > 0.01 ? (W.Y - S.Y) / len : 1;
+      const B = at(30), band = len > 6 ? `<path d="M${isaN(B.X - uy * 8)},${isaN(B.Y + ux * 8)} L${isaN(B.X + uy * 8)},${isaN(B.Y - ux * 8)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>` : '';
+      const line = `M${isaN(S.X)},${isaN(S.Y)} L${isaN(W.X)},${isaN(W.Y)}`;
+      // drawn flat (no time), the CSS swing and wave still move the arm about its shoulder
+      const css = T != null ? '' : (mood === 'cheer' && animate ? ` class="viz-wave" style="transform-origin:${isaN(S.X)}px 130px;animation-delay:${i * 0.25}s"` : ` class="isa-arm-${nm}" style="transform-origin:${isaN(S.X)}px 130px"`);
+      const arm = `<g${css}><path d="${line}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>`
+        + `<path d="${line}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>${band}`
+        + `<circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.5" fill="${ISA_SHOE}"/></g>`
+        // where the near sleeve meets the body, a patch of suit colour (kept inside the body) hides its rounded end
+        + (isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : '');
+      (isNear ? near : far).push({ d: M.d, svg: arm });
     });
     // ear pods on the sides of the head: the outer face shows a ring and an orange light
     [-69, 69].forEach(x => {
