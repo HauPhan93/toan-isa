@@ -383,33 +383,35 @@
     const far = [], near = [], legs = [], fx = [], b = [];
 
     // arms: from the shoulders, out and down; the mood lifts them
-    const armAng = { happy: [64, -64], think: [58, -100], cheer: [112, -112], oops: [22, -22] }[mood] || [64, -64];
-    [[-24, armAng[0], 'l'], [24, armAng[1], 'r']].forEach(([x, deg, side], i) => {
+    const armAng = { happy: [64, -64], think: [58, -100], cheer: [105, -105], oops: [22, -22] }[mood] || [64, -64];
+    [[-33, armAng[0], 'l'], [33, armAng[1], 'r']].forEach(([x, deg, side], i) => {
       const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
       // the arms hang from the sides of the shoulders: seen from the front or the back the body hides their roots,
       // and only the arm on the near side comes in front of the body when ISA is seen side-on. The far arm keeps
       // reaching out (a cartoon cheat), so its hand still shows past the body as ISA turns (user, 2026-11-29: the
       // arm went missing at some angles)
-      const d = depth(x, 0), isNear = d > 8;
+      const d = depth(x, 0), isNear = -Math.sign(x) * s > 0.05;
       const reach = isNear ? c : (c < 0 ? -1 : 1) * Math.max(Math.abs(c), 0.8);
-      const P = (lx, ly) => isaN((lx * ca - ly * sa) * reach) + ',' + isaN(lx * sa + ly * ca);
+      // raised arms lean a little back, so seen side-on the hands rise beside the back of the head, never over the face
+      const back = mood === 'cheer' ? -0.5 : 0;
+      const P = (lx, ly) => isaN((lx * ca - ly * sa) * reach + ly * back * s) + ',' + isaN(lx * sa + ly * ca);
       const sx = isaN(projX(x, 0));
       const wave = mood !== 'cheer' ? '' : T != null ? ` transform="rotate(${(1 - 9 * Math.cos(TAU * (T / 0.9 + i * 0.28))).toFixed(1)})"` : animate ? ` class="viz-wave" style="transform-origin:0px 0px;animation-delay:${i * 0.25}s"` : '';
       const arm = `<g ${T != null ? `transform="rotate(${swing(side === 'l' ? 0 : 0.5).toFixed(1)} ${sx} 130)"` : `class="isa-arm-${side}" style="transform-origin:${sx}px 130px"`}><g transform="translate(${sx},130)"><g${wave}>
-        <path d="M0,0 L${P(0, 44)}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>
-        <path d="M0,0 L${P(0, 44)}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>
-        <path d="M${P(-8, 40)} L${P(8, 40)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="${P(0, 51).split(',')[0]}" cy="${P(0, 51).split(',')[1]}" r="10.5" fill="${ISA_SHOE}"/></g>${isNear ? `<circle r="11.5" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>` : ''}</g></g>`;
+        <path d="M0,0 L${P(0, 34)}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>
+        <path d="M0,0 L${P(0, 34)}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>
+        <path d="M${P(-8, 30)} L${P(8, 30)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="${P(0, 41).split(',')[0]}" cy="${P(0, 41).split(',')[1]}" r="10.5" fill="${ISA_SHOE}"/></g></g></g>${isNear ? `<g clip-path="url(#${id}b)"><circle cx="${sx}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : ''}`;
       (isNear ? near : far).push({ d, svg: arm });
     });
     // ear pods on the sides of the head: the outer face shows a ring and an orange light
     [-69, 69].forEach(x => {
       const w = isaHalfW(c, s, 8, 17, 5), X = projX(x, 0), facing = -Math.sign(x) * s;
       let e = `<rect x="${isaN(X - w)}" y="70" width="${isaN(2 * w)}" height="34" rx="${isaN(Math.min(w, 5 + 7 * Math.abs(s)))}" fill="#D3DFE6" stroke="#A7B6C0" stroke-width="2"/>`;
-      if (Math.abs(c) > 0.3) e += `<rect x="${isaN(X - 2 * Math.abs(c) + Math.sign(x) * 1.5 * Math.abs(c))}" y="80" width="${isaN(4 * Math.abs(c))}" height="14" rx="${isaN(2 * Math.abs(c))}" fill="${ISA_OR}"/>`;
+      if (c > 0.3) e += `<rect x="${isaN(X - 2 * Math.abs(c) + Math.sign(x) * 1.5 * Math.abs(c))}" y="80" width="${isaN(4 * Math.abs(c))}" height="14" rx="${isaN(2 * Math.abs(c))}" fill="${ISA_OR}"/>`;
       if (facing > 0.15) e += g(`matrix(${s.toFixed(4)},0,0,1,${isaN(100 + (x + Math.sign(x) * 8) * c)},0)`,
         `<rect x="-9" y="76" width="18" height="22" rx="7" fill="none" stroke="${ISA_LINE}" stroke-width="2"/><rect x="-4" y="81" width="8" height="12" rx="4" fill="${ISA_OR}"/>`);
-      (depth(x, 0) < 20 ? far : near).push({ d: depth(x, 0) - 100, svg: e });
+      (facing > 0.02 ? near : far).push({ d: depth(x, 0) - 100, svg: e });
     });
     // what ISA wears behind or beside the body
     // the jetpack sits on the middle of the back (user, 2026-11-29): two tanks on a plate, flames under them; from the
@@ -459,7 +461,6 @@
       const sx = s > 0 ? -hw : hw, x0 = projX(sx, -hd), x1 = projX(sx, hd);
       return `<rect x="${isaN(Math.min(x0, x1))}" y="${y}" width="${isaN(Math.abs(x1 - x0))}" height="${h}" fill="#1E3A4C" opacity="${op}" clip-path="url(#${clip})"/>`;
     };
-    b.push(shade(46, 40, 116, 70, id + 'b', 0.05));
     // the suit's seams, collar, name and battery wrap round the body as ISA turns
     const SEAMS = 'M63,138 Q66,154 77,162 M137,138 Q134,154 123,162 M77,162 Q100,170 123,162 M79,163 L79,183 M121,163 L121,183';
     const ID = 'translate(0,0)';
