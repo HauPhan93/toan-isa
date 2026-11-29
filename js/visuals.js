@@ -310,11 +310,10 @@
     // treads
     [[42, 98], [102, 158]].forEach(([x0, x1]) => {
       path(bob, `M${x0},177 L${x1},177 L${x1 - 7},205 L${x0 + 7},205 Z`, '#3E5566', '#3E5566', 8);
-      for (let i = 0; i < 3; i++) {
-        const cx = x0 + 12 + i * ((x1 - x0 - 24) / 2);
-        circle(bob, cx, 191, 8.5, '#C9D6DE');
-        circle(bob, cx, 191, 3, '#3E5566');
-      }
+      // seen from the front each tread shows one wheel (user, 2026-11-29: "mặt trước 2 bánh, mặt ngang 3 bánh xe")
+      const cx = (x0 + x1) / 2;
+      circle(bob, cx, 191, 11, '#C9D6DE');
+      circle(bob, cx, 191, 4, '#3E5566');
     });
     // neck + body
     rect(bob, 88, 92, 24, 16, 4, '#B7C4CC');

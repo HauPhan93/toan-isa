@@ -76,7 +76,8 @@
     [-30, 30].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
       const X = projX(c, s, t.x, 0), w = halfW(c, s, 28, 34, 8), tc = 100 + t.x;
       b.push(`<path d="M${n1(X - w)},177 L${n1(X + w)},177 L${n1(X + w - 7)},205 L${n1(X - w + 7)},205 Z" fill="#3E5566" stroke="#3E5566" stroke-width="8" stroke-linejoin="round"/>`);
-      const wheels = [-16, 0, 16].map(dx => `<circle cx="${tc + dx}" cy="191" r="8.5" fill="#C9D6DE"/><circle cx="${tc + dx}" cy="191" r="3" fill="#3E5566"/>`).join('');
+      // front and back: one wheel per tread; the sides show three (user, 2026-11-29)
+      const wheels = `<circle cx="${tc}" cy="191" r="11" fill="#C9D6DE"/><circle cx="${tc}" cy="191" r="4" fill="#3E5566"/>`;
       if (front) b.push(g(plane(c, s, 34), wheels));
       if (back) b.push(g(plane(c, s, -34), wheels));
       // the outer side shows its wheels too
