@@ -309,11 +309,12 @@
     });
     // treads
     [[42, 98], [102, 158]].forEach(([x0, x1]) => {
-      path(bob, `M${x0},177 L${x1},177 L${x1 - 7},205 L${x0 + 7},205 Z`, '#3E5566', '#3E5566', 8);
-      // seen from the front each tread shows one wheel (user, 2026-11-29: "mặt trước 2 bánh, mặt ngang 3 bánh xe")
+      // a crawler track seen from the front: the belt with its shoes across, the idler's rim in the middle
       const cx = (x0 + x1) / 2;
-      circle(bob, cx, 191, 11, '#C9D6DE');
-      circle(bob, cx, 191, 4, '#3E5566');
+      rect(bob, x0 - 2, 174, x1 - x0 + 4, 34, 6, '#3E5566');
+      [178, 184, 190, 196, 202].forEach(y => rect(bob, cx - 25, y, 50, 2.6, 1.3, '#56708A'));
+      rect(bob, cx - 7, 179, 14, 24, 7, '#C9D6DE', '#9AA9B3', 2);
+      rect(bob, cx - 7, 189.5, 14, 3, 0, '#9AA9B3');
     });
     // neck + body
     rect(bob, 88, 92, 24, 16, 4, '#B7C4CC');

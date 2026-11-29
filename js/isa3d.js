@@ -33,6 +33,20 @@
   const board = (c, s, x, z) => `translate(${n1(projX(c, s, x, z) - (100 + x))},0)`;
   const g = (tr, body, extra) => `<g transform="${tr}"${extra || ''}>${body}</g>`;
 
+  // the end of a track seen from the front (centred on x = tc): shoes across the belt, the idler's rim in the middle
+  const FRONT_TRACK = tc => [178, 184, 190, 196, 202].map(y => `<rect x="${tc - 25}" y="${y}" width="50" height="2.6" rx="1.3" fill="#56708A"/>`).join('')
+    + `<rect x="${tc - 7}" y="179" width="14" height="24" rx="7" fill="#C9D6DE" stroke="#9AA9B3" stroke-width="2"/><rect x="${tc - 7}" y="189.5" width="14" height="3" fill="#9AA9B3"/>`;
+  // the side of a track, drawn along u (back −34 … front +34): frame, drive sprocket, road roller, idler, shoes
+  const SIDE_TRACK = (() => {
+    let teeth = '';
+    for (let i = 0; i < 20; i++) { const r = i % 2 ? 9.5 : 12.5, a = i * Math.PI / 10; teeth += (i ? 'L' : 'M') + (-20 + r * Math.cos(a)).toFixed(1) + ',' + (191 + r * Math.sin(a)).toFixed(1); }
+    const shoes = [-24, -16, -8, 0, 8, 16, 24].map(u => `<rect x="${u - 2.5}" y="174.5" width="5" height="3" rx="1" fill="#56708A"/><rect x="${u - 2.5}" y="204.5" width="5" height="3" rx="1" fill="#56708A"/>`).join('');
+    return `${shoes}<rect x="-22" y="184" width="44" height="14" rx="5" fill="#557086"/>
+      <path d="${teeth}Z" fill="#9AA9B3"/><circle cx="-20" cy="191" r="8.5" fill="#C9D6DE"/><circle cx="-20" cy="191" r="3.5" fill="#3E5566"/>
+      <circle cx="0" cy="199" r="6" fill="#C9D6DE" stroke="#9AA9B3" stroke-width="1.5"/><circle cx="0" cy="199" r="2" fill="#3E5566"/>
+      <circle cx="20" cy="191" r="11" fill="#C9D6DE" stroke="#9AA9B3" stroke-width="2"/><circle cx="20" cy="191" r="3.5" fill="#3E5566"/>`;
+  })();
+
   function draw(th, mood, worn, id) {
     const c = Math.cos(th), s = Math.sin(th);
     const front = c > 0.12, back = c < -0.12;
@@ -75,14 +89,15 @@
     // treads: the further one first
     [-30, 30].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
       const X = projX(c, s, t.x, 0), w = halfW(c, s, 28, 34, 8), tc = 100 + t.x;
-      b.push(`<path d="M${n1(X - w)},177 L${n1(X + w)},177 L${n1(X + w - 7)},205 L${n1(X - w + 7)},205 Z" fill="#3E5566" stroke="#3E5566" stroke-width="8" stroke-linejoin="round"/>`);
-      // front and back: one wheel per tread; the sides show three (user, 2026-11-29)
-      const wheels = `<circle cx="${tc}" cy="191" r="11" fill="#C9D6DE"/><circle cx="${tc}" cy="191" r="4" fill="#3E5566"/>`;
-      if (front) b.push(g(plane(c, s, 34), wheels));
-      if (back) b.push(g(plane(c, s, -34), wheels));
-      // the outer side shows its wheels too
+      // a crawler track (user, 2026-11-29: front elevation 2 wheels, side elevation 3): seen from the side, the belt
+      // with its shoes runs round the drive sprocket at the back, the idler at the front and a road roller under the
+      // frame; seen from the front, the belt's shoes cross it and the idler's rim shows in the middle
+      b.push(`<rect x="${n1(X - w)}" y="174" width="${n1(2 * w)}" height="34" rx="${n1(Math.min(w, 6 + 11 * Math.abs(s)))}" fill="#3E5566"/>`);
+      const end = FRONT_TRACK(tc);
+      if (front) b.push(g(plane(c, s, 34), end));
+      if (back) b.push(g(plane(c, s, -34), end));
       const sx = t.x + Math.sign(t.x) * 28, facing = -Math.sign(t.x) * s;
-      if (facing > 0.12) b.push([-18, 0, 18].map(z => { const cx = n1(projX(c, s, sx, z)); return `<ellipse cx="${cx}" cy="191" rx="${n1(8.5 * facing)}" ry="8.5" fill="#C9D6DE"/><ellipse cx="${cx}" cy="191" rx="${n1(3 * facing)}" ry="3" fill="#3E5566"/>`; }).join(''));
+      if (facing > 0.12) b.push(g(`matrix(${s.toFixed(4)},0,0,1,${n1(100 + sx * c)},0)`, SIDE_TRACK));
     });
 
     // neck + body
