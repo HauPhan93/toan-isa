@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v80';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v81';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -198,7 +198,8 @@
   }
   function mascot(mood) {
     if (window.V && V.types && V.types.includes('mascot')) {
-      try { return V.render('mascot', { mood: mood || 'happy' }, {}); } catch (e) { /* fall through */ }
+      // ISA wears the parts it earned in the adventure (js/adventure.js) on every screen
+      try { const m = V.render('mascot', { mood: mood || 'happy' }, {}); return window.Adventure ? Adventure.decorate(m, S) : m; } catch (e) { /* fall through */ }
     }
     return h('div', { html: fallbackRover(mood) });
   }

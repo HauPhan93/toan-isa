@@ -126,6 +126,7 @@
 .adv-gift { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 20px; background: #FFF6DB; text-align: left; animation: advPop2 .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes advPop2 { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
 .adv-gift b { display: block; font-size: 20px; color: var(--ink); }
+.adv-up { background: #E9F8F7; } .adv-upisa { width: 78px; flex: none; margin: 4px 18px 0; }
 /* the paint shop */
 .adv-paints { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .adv-paint { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 20px; background: #F3F7F8; box-shadow: inset 0 0 0 2px #E1EAEC; font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -187,6 +188,41 @@
     { id: 'grape', color: '#8B5CF6', name: L('Tím nho', 'Grape'), price: 8 },
     { id: 'sun', color: '#E8A90C', name: L('Vàng nắng', 'Sunshine'), price: 10 },
   ];
+  // ISA levels up with every stop fixed (user, 2026-11-29: "đánh bại robot sẽ nâng cấp lên, là con robot ở màn hình
+  // chính luôn"): each level adds one part, kept on every picture of ISA in the app
+  const UPGRADES = [
+    { name: L('Ăng-ten sao', 'Star antenna'), icon: '⭐' },
+    { name: L('Bánh xe phun lửa', 'Rocket wheels'), icon: '🔥' },
+    { name: L('Huy hiệu anh hùng', 'Hero badge'), icon: '🏅' },
+    { name: L('Đôi cánh bạc', 'Silver wings'), icon: '🪽' },
+    { name: L('Vương miện sáng', 'Shining crown'), icon: '👑' },
+  ];
+  const levelOf = S => { const A = S && S.adv; return A && A.cleared ? Math.min(UPGRADES.length, Object.keys(A.cleared).length) : 0; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgFrag = (markup, cls) => { const g = document.createElementNS(NS, 'g'); if (cls) g.setAttribute('class', cls); g.innerHTML = markup; return g; };
+  // draw the parts on a rover picture (its 200 × 224 frame): wings behind the body, the rest on top
+  function decorate(el, S) {
+    const lv = levelOf(S);
+    if (!el || !lv) return el;
+    const svg = el.tagName && el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg');
+    const top = svg && svg.querySelector(':scope > g');
+    const bob = top && [...top.children].find(c => c.tagName.toLowerCase() === 'g');
+    if (!bob || bob.querySelector('.isa-up')) return el;
+    if (lv >= 4) bob.insertBefore(svgFrag('<path d="M52 118C26 100 6 104 2 120c14-2 22 2 26 8-12 0-20 6-20 14 12-6 26-4 40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/><path d="M148 118c26-18 46-14 50 2-14-2-22 2-26 8 12 0 20 6 20 14-12-6-26-4-40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>', 'isa-up isa-wings'), bob.firstChild);
+    let front = '';
+    if (lv >= 1) front += '<path d="M100 -2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1-7.3-3.8-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+    if (lv >= 2) front += '<g class="isa-fire"><path d="M38 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M38 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/><path d="M162 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M162 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/></g>';
+    if (lv >= 3) front += '<circle cx="138" cy="164" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M138 158l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>';
+    if (lv >= 5) front += '<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/><g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/><path d="M172 150l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></g>';
+    if (front) bob.appendChild(svgFrag(front, 'isa-up'));
+    if (!document.getElementById('isa-up-css')) {
+      const st = document.createElement('style'); st.id = 'isa-up-css';
+      st.textContent = '.isa-fire{animation:isaFire .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes isaFire{to{transform:scaleX(1.25);opacity:.8}}.isa-glow{animation:isaGlow 1.6s ease-in-out infinite}@keyframes isaGlow{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.isa-fire,.isa-glow{animation:none}}';
+      document.head.append(st);
+    }
+    svg.style.overflow = 'visible';
+    return el;
+  }
   const topicOf = (isl, s) => { const g = (window.CURRICULUM || []).find(x => x.grade === isl.grade); return g && g.topics[isl.stations[s].topic]; };
   const keyOf = (isl, s) => `g${isl.grade}s${s}`;
 
@@ -252,8 +288,11 @@
       const p = PALS[id], has = A.pals.includes(id);
       pals.append(h('div', { class: 'adv-palcard' + (has ? '' : ' off') }, palEl(id), h('div', null, h('b', null, has ? p.name : '???'), has ? `${p.power}: ${p.about}` : L('Gỡ rối ở một trạm để gặp bạn này', 'Fix a stop to meet this friend'))));
     });
-    const shop = h('div', { class: 'card adv-box' }, h('h3', null, L('🎨 Tiệm sơn của ISA', '🎨 ISA\'s paint shop')),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, isaEl('happy', 'mini-mascot'), h('div', { style: { flex: '1', fontWeight: '700', color: 'var(--ink-2)' } }, L('Dùng ⭐ để sơn màu mới cho ISA.', 'Use your ⭐ to give ISA a new colour.'))),
+    const lv = levelOf(api.state());
+    const shop = h('div', { class: 'card adv-box' }, h('h3', null, L('🤖 ISA và tiệm sơn', '🤖 ISA and the paint shop')),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, isaEl('happy', 'mini-mascot'), h('div', { style: { flex: '1', fontWeight: '700', color: 'var(--ink-2)' } },
+        h('b', { style: { display: 'block', color: 'var(--ink)', fontSize: '17px' } }, `${L('ISA cấp', 'ISA level')} ${lv}/${UPGRADES.length} ` + UPGRADES.slice(0, lv).map(u => u.icon).join('')),
+        lv < UPGRADES.length ? L(`Gỡ rối thêm 1 trạm để có: ${UPGRADES[lv].name}. Dùng ⭐ để sơn màu mới.`, `Fix one more stop for: ${UPGRADES[lv].name}. Use ⭐ to paint ISA.`) : L('ISA đã đủ bộ đồ! Dùng ⭐ để sơn màu mới.', 'ISA has every part! Use ⭐ to paint ISA.'))),
       h('button', { class: 'btn teal', onclick: () => { api.sfx.tap(); showShop(iIdx); } }, L('Vào tiệm sơn ▶', 'Open the shop ▶')));
     shop.querySelector('.mini-mascot').style.width = '74px';
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in');
@@ -401,7 +440,9 @@
     function win() {
       clearTimers();
       const first = !A.cleared[keyOf(isl, s)];
+      const lvBefore = levelOf(api.state());
       A.cleared[keyOf(isl, s)] = 1;
+      const lvNow = levelOf(api.state()), up = lvNow > lvBefore ? UPGRADES[lvNow - 1] : null;
       const S = api.state(); S.coins += 3;
       const gift = st.pal && !A.pals.includes(st.pal) ? st.pal : null;
       if (gift) A.pals.push(gift);
@@ -415,13 +456,14 @@
       if (gift) later(() => { hero.classList.add('poof'); later(() => { hero.innerHTML = ''; hero.classList.remove('poof'); const pe = palEl(gift, true); pe.classList.add('born'); hero.append(pe); }, 450); }, 1400);
       const card = h('div', { class: 'card adv-end' }, hero, h('h2', null, L('Gỡ rối thành công! 🎉', 'All fixed! 🎉')), h('p', null, text),
         h('p', { style: { color: '#B7791F' } }, '+3 ⭐'),
+        up ? h('div', { class: 'adv-gift adv-up' }, isaEl('cheer', 'adv-upisa'), h('div', null, h('b', null, `${L('ISA lên cấp', 'ISA levels up to')} ${lvNow}! ${up.icon}`), L(`Được gắn thêm: ${up.name}. Bé xem ISA ở màn hình chính nhé!`, `New part: ${up.name}. Look at ISA on the home screen!`))) : null,
         gift ? h('div', { class: 'adv-gift' }, palEl(gift), h('div', null, h('b', null, `${PALS[gift].name} · ${PALS[gift].power}`), PALS[gift].about)) : null,
         h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
           !last ? h('button', { class: 'btn', onclick: () => { api.sfx.tap(); showIntro(iIdx, s + 1); } }, L('Trạm tiếp ▶', 'Next stop ▶')) : null));
       const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(card); wrap.append(inn);
       api.screen(api.topbar(isl.name, tp ? tp.title : '', api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
-      api.speak(text + (last && first ? L(' Bé đã gỡ rối cả đảo Mầm Xanh!', ' You fixed the whole island!') : ''));
+      api.speak(text + (up ? L(` ISA lên cấp ${lvNow}, được gắn thêm ${up.name}!`, ` ISA is now level ${lvNow} with a new part: ${up.name}!`) : '') + (last && first ? L(' Bé đã gỡ rối cả đảo Mầm Xanh!', ' You fixed the whole island!') : ''));
     }
     function lose() {
       clearTimers();
@@ -473,5 +515,5 @@
     api.screen(api.topbar(L('🎨 Tiệm sơn', '🎨 Paint shop'), L('Màu mới sẽ có ở mọi màn của ISA', 'The new colour shows on every screen'), api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
   }
 
-  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, _q: () => curQ };
+  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, decorate, _q: () => curQ };
 })();
