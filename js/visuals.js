@@ -366,7 +366,13 @@
     const armAng = { happy: [64, -64], think: [58, -150], cheer: [150, -150], oops: [22, -22] }[mood] || [64, -64];
     [[-24, armAng[0], 'l'], [24, armAng[1], 'r']].forEach(([x, deg, side], i) => {
       const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-      const P = (lx, ly) => isaN((lx * ca - ly * sa) * c) + ',' + isaN(lx * sa + ly * ca);
+      // the arms hang from the sides of the shoulders: seen from the front or the back the body hides their roots,
+      // and only the arm on the near side comes in front of the body when ISA is seen side-on. The far arm keeps
+      // reaching out (a cartoon cheat), so its hand still shows past the body as ISA turns (user, 2026-11-29: the
+      // arm went missing at some angles)
+      const d = depth(x, 0), isNear = d > 8;
+      const reach = isNear ? c : (c < 0 ? -1 : 1) * Math.max(Math.abs(c), 0.8);
+      const P = (lx, ly) => isaN((lx * ca - ly * sa) * reach) + ',' + isaN(lx * sa + ly * ca);
       const sx = isaN(projX(x, 0));
       const wave = animate && mood === 'cheer' ? ` class="viz-wave" style="transform-origin:0px 0px;animation-delay:${i * 0.25}s"` : '';
       const arm = `<g class="isa-arm-${side}" style="transform-origin:${sx}px 130px"><g transform="translate(${sx},130)"><g${wave}>
@@ -374,10 +380,7 @@
         <path d="M0,0 L${P(0, 44)}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>
         <path d="M${P(-8, 40)} L${P(8, 40)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>
         <circle cx="${P(0, 51).split(',')[0]}" cy="${P(0, 51).split(',')[1]}" r="10.5" fill="${ISA_SHOE}"/></g></g></g>`;
-      // the arms hang from the sides of the shoulders: seen from the front or the back the body hides their roots,
-      // and only the arm on the near side comes in front of the body when ISA is seen side-on
-      const d = depth(x, 0);
-      (d > 8 ? near : far).push({ d, svg: arm });
+      (isNear ? near : far).push({ d, svg: arm });
     });
     // ear pods on the sides of the head: the outer face shows a ring and an orange light
     [-69, 69].forEach(x => {
