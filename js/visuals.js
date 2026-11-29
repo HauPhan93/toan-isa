@@ -378,12 +378,17 @@
       (depth(x, 0) < 0 ? far : near).push({ d: depth(x, 0) - 100, svg: e });
     });
     // what ISA wears behind or beside the body
+    // the jetpack sits on the middle of the back (user, 2026-11-29): two tanks on a plate, flames under them; from the
+    // front only the straps show, from the side it sticks out behind the back
+    let pack = '';
     if (has('jet')) {
-      [[-48, 42], [48, 138]].forEach(([x, x0]) => {
-        const d = depth(x, -40);
-        const t = `<rect x="${x0}" y="116" width="20" height="50" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><g class="isa-fire"><path d="M${x0 + 3} 168q7 22 14 0z" fill="#FF8A3D"/></g>`;
-        (d < 0 ? far : near).push({ d, svg: g(board(x, -40), t) });
-      });
+      const k = Math.max(0.45, Math.abs(c));
+      pack = g(`translate(${isaN(projX(0, -42))},0) scale(${k.toFixed(3)},1) translate(-100,0)`,
+        '<rect x="78" y="124" width="44" height="40" rx="8" fill="#C9D6DE" stroke="#3E5566" stroke-width="2.5"/>'
+        + '<rect x="71" y="112" width="22" height="56" rx="11" fill="#E3ECF1" stroke="#3E5566" stroke-width="3"/><rect x="107" y="112" width="22" height="56" rx="11" fill="#E3ECF1" stroke="#3E5566" stroke-width="3"/>'
+        + '<rect x="77" y="167" width="10" height="6" rx="2" fill="#3E5566"/><rect x="113" y="167" width="10" height="6" rx="2" fill="#3E5566"/>'
+        + '<g class="isa-fire"><path d="M77 173q5 18 10 0z" fill="#FF8A3D"/><path d="M113 173q5 18 10 0z" fill="#FF8A3D"/></g>');
+      if (depth(0, -42) < 0) far.push({ d: depth(0, -42), svg: pack });
     }
     if (has('fire')) {
       [[-40, '<path d="M58 204c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M58 201c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
@@ -443,6 +448,8 @@
       if (front) b.push(g(plane(36), '<path d="M114 125l14 26-11 3-11-26z" fill="#E04B4B" stroke="#B83232" stroke-width="2" stroke-linejoin="round"/>'));
     }
 
+    if (pack && depth(0, -42) >= 0) b.push(pack);
+    if (pack && front) b.push(g(plane(36), '<path d="M83,121 Q80,136 77,152 M117,121 Q120,136 123,152" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>', 'b'));
     // the head
     const kh = Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64;
     b.push(g(squeeze(kh), `<path d="${ISA_HEAD}" fill="#FFFFFF" stroke="${ISA_LINE}" stroke-width="2.5"/>`));
