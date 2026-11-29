@@ -52,18 +52,22 @@
 @media (orientation: landscape) and (min-width: 900px) {
   .adv-battle { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "arena pad" "board pad"; align-items: start; }
   .adv-arena { grid-area: arena; } .adv-board { grid-area: board; } .adv-pad { grid-area: pad; }
-  .adv-battle .adv-arena { height: clamp(220px, 40vh, 320px); } .adv-battle .adv-arena .isa { width: 160px; } .adv-battle .adv-arena .roi { width: 180px; }
+  .adv-battle .adv-arena { height: clamp(220px, 40vh, 320px); }
 }
-@media (orientation: portrait) and (min-width: 641px) { .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } .adv-battle .adv-arena { height: 240px; } .adv-battle .adv-arena .isa { width: 150px; } .adv-battle .adv-arena .roi { width: 170px; } }
+@media (orientation: portrait) and (min-width: 641px) { .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } .adv-battle .adv-arena { height: 240px; } }
 .adv-arena { position: relative; height: 190px; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow);
   background: linear-gradient(180deg, #8FE3F2 0%, #C9F2F7 58%, #9BD873 58%, #7CC35A 100%); }
-.adv-arena .isa { position: absolute; left: 6%; bottom: 8px; width: 120px; }
+/* the characters are sized by the arena's height and keep their drawings' proportions (ISA 200 × 224, the Tangler
+   172 × 176), so they match on every screen and stand below the battery and tangle bars (user, 2026-11-29) */
+.adv-arena .isa { position: absolute; left: 7%; bottom: 6%; height: 66%; aspect-ratio: 200 / 224; width: auto; }
+.adv-arena .isa > .viz, .adv-arena .isa svg { width: 100% !important; height: 100% !important; display: block; }
 .adv-arena .isa.oops { animation: advOops .5s ease; }
 @keyframes advOops { 30% { transform: translateX(-10px) rotate(-6deg); } 60% { transform: translateX(4px) rotate(3deg); } }
 .adv-arena .mates { position: absolute; left: 2%; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
 .adv-arena .mates .adv-pal { width: 34px; height: 34px; border-radius: 12px; font-size: 19px; }
 .adv-arena .mates .adv-pal::before { top: -6px; height: 6px; } .adv-arena .mates .adv-pal::after { top: -10px; width: 7px; height: 7px; margin-left: -3.5px; }
-.adv-arena .roi { position: absolute; right: 6%; bottom: 10px; width: 140px; }
+.adv-arena .roi { position: absolute; right: 8%; bottom: 7%; height: 60%; aspect-ratio: 172 / 176; width: auto; }
+.adv-arena .roi svg { height: 100%; width: 100%; }
 .roi svg { width: 100%; height: auto; overflow: visible; display: block; }
 .roi .body { transform-origin: 80px 136px; animation: advSquish 1.4s ease-in-out infinite; }
 @keyframes advSquish { 50% { transform: scale(1.05, .95); } }
@@ -131,14 +135,15 @@
 .adv-shopisa { width: 150px; margin: 0 auto; }
 @media (max-width: 640px) {
   .adv-wrap { padding: 0 10px calc(12px + var(--safe-b, 0px)); }
-  .adv-arena { height: 150px; } .adv-arena .isa { width: 92px; } .adv-arena .roi { width: 108px; }
+  .adv-battle .adv-arena { height: 170px; }
   .adv-q .t { font-size: 21px; } .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .adv-keys .key { height: 42px; font-size: 21px; }
-  .adv-disp { min-height: 48px; font-size: 26px; } .adv-pad { padding: 10px; gap: 8px; } .adv-arena { height: 140px; } .adv-opt { font-size: 21px; min-height: 54px; }
-  .adv-say { font-size: 13px; max-width: 60%; top: 44px; }
+  .adv-disp { min-height: 48px; font-size: 26px; } .adv-pad { padding: 10px; gap: 8px; } .adv-opt { font-size: 21px; min-height: 54px; }
+  .adv-say { font-size: 13px; max-width: 40%; top: 46px; left: 56%; }
   .adv-arena .mates { display: none; }
   .adv-board .viz svg { max-height: 120px; } .adv-board { padding: 10px 14px; }
   .adv-pow { font-size: 13px; padding-right: 8px; }
 }
+@media (max-width: 640px) and (max-height: 620px) { .adv-battle .adv-arena { height: 130px; } .adv-say { top: 40px; } }
 @media (prefers-reduced-motion: reduce) { .adv-map *, .adv-arena *, .adv-end * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 `;
   let api = null, timers = [], curQ = null;   // curQ: the question on the board (read by the tests)
