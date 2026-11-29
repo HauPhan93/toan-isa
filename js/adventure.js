@@ -298,7 +298,9 @@
   // one paint shown on one picture of ISA (the paint shop's samples), whatever paint ISA wears now
   function paintSample(node, p) {
     const set = (sel, prop, v) => node.querySelectorAll(sel).forEach(n => { n.style[prop] = v; });
-    set('[fill="#F4F8FA"]', 'fill', p.color); set('[stroke="#F4F8FA"]', 'stroke', p.color);
+    set('[fill="#F4F8FA"], [fill="#FEFFFF"]', 'fill', p.color); set('[stroke="#F4F8FA"]', 'stroke', p.color);
+    set('[stroke="#C8D5DF"]', 'stroke', p.id === 'orange' ? '#C8D5DF' : `color-mix(in srgb, ${p.color} 70%, #000)`);
+    set('[stroke="#DCE6EC"]', 'stroke', p.id === 'orange' ? '#DCE6EC' : `color-mix(in srgb, ${p.color} 72%, #000)`);
     set('[stroke="#C8D5DE"]', 'stroke', p.id === 'orange' ? '#C8D5DE' : `color-mix(in srgb, ${p.color} 70%, #000)`);
     set('[stroke="#B7C4CC"]', 'stroke', p.id === 'orange' ? '#B7C4CC' : `color-mix(in srgb, ${p.color} 72%, #000)`);
     set('[stroke="#E3ECF1"]', 'stroke', p.id === 'orange' ? '#E3ECF1' : `color-mix(in srgb, ${p.color} 55%, #fff)`);
@@ -309,7 +311,7 @@
     const A = S && S.adv, p = PAINTS.find(x => A && x.id === A.paint);
     const root = document.documentElement;
     if (p && p.id !== 'orange') { root.style.setProperty('--isa-paint', p.color); root.style.setProperty('--isa-ink', p.ink); root.classList.add('isa-painted'); } else { root.classList.remove('isa-painted'); root.style.removeProperty('--isa-paint'); root.style.removeProperty('--isa-ink'); }
-    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F4F8FA"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#F4F8FA"] { stroke: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#C8D5DE"] { stroke: color-mix(in srgb, var(--isa-paint) 70%, #000); } .isa-painted .viz-mascot [stroke="#B7C4CC"] { stroke: color-mix(in srgb, var(--isa-paint) 72%, #000); } .isa-painted .viz-mascot [stroke="#E3ECF1"] { stroke: color-mix(in srgb, var(--isa-paint) 55%, #fff); } .isa-painted .viz-mascot [fill="#F47A2A"] { fill: var(--isa-ink); } .isa-painted .viz-mascot [stroke="#F47A2A"] { stroke: var(--isa-ink); }'; document.head.append(st); }
+    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F4F8FA"], .isa-painted .viz-mascot [fill="#FEFFFF"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#C8D5DF"] { stroke: color-mix(in srgb, var(--isa-paint) 70%, #000); } .isa-painted .viz-mascot [stroke="#DCE6EC"] { stroke: color-mix(in srgb, var(--isa-paint) 72%, #000); } .isa-painted .viz-mascot [stroke="#F4F8FA"] { stroke: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#C8D5DE"] { stroke: color-mix(in srgb, var(--isa-paint) 70%, #000); } .isa-painted .viz-mascot [stroke="#B7C4CC"] { stroke: color-mix(in srgb, var(--isa-paint) 72%, #000); } .isa-painted .viz-mascot [stroke="#E3ECF1"] { stroke: color-mix(in srgb, var(--isa-paint) 55%, #fff); } .isa-painted .viz-mascot [fill="#F47A2A"] { fill: var(--isa-ink); } .isa-painted .viz-mascot [stroke="#F47A2A"] { stroke: var(--isa-ink); }'; document.head.append(st); }
   }
 
   /* ---------- pictures (our own drawings) ---------- */

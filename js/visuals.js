@@ -312,6 +312,8 @@
   // the suit (#F4F8FA), its outline (#C8D5DE), seams (#B7C4CC) and wrist bands (#E3ECF1 stroke) take the wardrobe's paint;
   // the orange accents (#F47A2A: name, collar, antenna ball, ear lights) take a contrasting ink (js/adventure.js)
   const ISA_SUIT_LINE = '#C8D5DE';
+  // the head's shell (#FEFFFF) and its outline (#C8D5DF) take the paint as well (user, 2026-11-29)
+  const ISA_SHELL = '#FEFFFF', ISA_SHELL_LINE = '#C8D5DF';
   const ISA_OR = '#F47A2A', ISA_SUIT = '#F4F8FA', ISA_LINE = '#C9D6DE', ISA_SEAM = '#B7C4CC', ISA_SHOE = '#2E4454';
   const isaN = v => Math.round(v * 10) / 10;
   const isaHalfW = (c, s, hw, hd, r) => (hw - r) * Math.abs(c) + (hd - r) * Math.abs(s) + r;
@@ -527,12 +529,12 @@
     if (pack && c > -0.3) b.push(g(ID, `<path d="${wrap(44, 38, false).path('M83,121 Q80,136 77,152 M117,121 Q120,136 123,152')}" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>`, 'b'));
     // the head
     const kh = Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64;
-    b.push(g(squeeze(kh), `<path d="${ISA_HEAD}" fill="#FFFFFF" stroke="${ISA_LINE}" stroke-width="2.5"/>`));
+    b.push(g(squeeze(kh), `<path d="${ISA_HEAD}" fill="${ISA_SHELL}" stroke="${ISA_SHELL_LINE}" stroke-width="2.5"/>`));
     b.push(shade(64, 58, 30, 96, id + 'h', 0.05));
     // the face, the seams and the highlight wrap round the head (the visor turns with it instead of squashing flat)
     if (c > -0.3) {
       const W = wrap(64, 58, false);
-      b.push(g(ID, `<path d="${W.path('M72,40 Q70,50 72,60 M128,40 Q130,50 128,60')}" fill="none" stroke="${ISA_LINE}" stroke-width="2.2" stroke-linecap="round"/><path d="${W.path('M50,52 Q58,43 70,41')}" fill="none" stroke="#EEF3F6" stroke-width="5" stroke-linecap="round"/>`
+      b.push(g(ID, `<path d="${W.path('M72,40 Q70,50 72,60 M128,40 Q130,50 128,60')}" fill="none" stroke="${ISA_SUIT_LINE}" stroke-width="2.2" stroke-linecap="round"/><path d="${W.path('M50,52 Q58,43 70,41')}" fill="none" stroke="#EEF3F6" stroke-width="5" stroke-linecap="round"/>`
         + isaFace(mood, animate, T, W, has('glasses')), 'h'));
     }
     if (c < 0.3) {
