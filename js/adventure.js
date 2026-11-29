@@ -240,6 +240,11 @@
     ISLANDS.forEach(isl => isl.stations.forEach((_, k) => { if (A.cleared && A.cleared[keyOf(isl, k)]) { const r = ACC.find(x => x.from === k); if (r) own.add(r.id); } }));
     return [...own];
   }
+  function wornNow(A) {
+    if (A && A.wear) return A.wear;
+    const w = {}; if (A && A.cleared) ownedAcc(A).forEach(id => { const x = accById(id); if (x && !w[x.slot]) w[x.slot] = id; });
+    return w;
+  }
   // draw what ISA wears (wear: slot → accessory id) on a rover picture
   function decorate(el, S, wearOverride) {
     const A = S && S.adv;
@@ -379,7 +384,20 @@
       });
       // pixel ISA (twice the size), in its paint colour, beside the stop it is heading for
       const bob = frame % 4 < 2 ? 0 : 1;
-      sprite(ctx, SPR.isa, isaAt[0] - 36, isaAt[1] - 22 - bob, { o: paint, O: paint, W: '#FFFFFF', d: '#3E5566' }, 2);
+      const x0 = isaAt[0] - 36, y0 = isaAt[1] - 22 - bob;
+      const on = (rows, dx, dy, pal) => sprite(ctx, rows, x0 + dx * 2, y0 + dy * 2, pal, 2);
+      const wear = wornNow(A), worn = id => Object.values(wear).includes(id);
+      // what ISA wears, in pixels too: parts on its back first, behind the body
+      if (worn('wings')) { on(['SS..', 'SSS.', '.SS.'], -3, 8, { S: '#E6EEF2' }); on(['..SS', '.SSS', '.SS.'], 11, 8, { S: '#E6EEF2' }); }
+      if (worn('jet')) { on(['ss', 'ss', 'ss', 'ff'], -1, 8, { s: '#C9D6DE', f: frame % 2 ? '#FF8A3D' : '#FFD84D' }); on(['ss', 'ss', 'ss', 'ff'], 11, 8, { s: '#C9D6DE', f: frame % 2 ? '#FF8A3D' : '#FFD84D' }); }
+      sprite(ctx, SPR.isa, x0, y0, { o: paint, O: paint, W: '#FFFFFF', d: '#3E5566' }, 2);
+      if (worn('star')) on(['.y.', 'yyy', '.y.'], 4, -2, { y: '#FFC93C' });
+      if (worn('crown')) on(['y.y.y', 'yyyyy'], 3, 0, { y: '#FFC93C' });
+      if (worn('cap')) on(['..bbbb..', '.bbbbbbBB'], 2, 1, { b: '#3B9BE8', B: '#2A78BD' });
+      if (worn('glasses')) on(['yKKyyKKy', 'yKKy.KKy'], 2, 4, { y: '#FFC93C', K: '#14232E' });
+      if (worn('scarf')) on(['RRRRRRRR', '.....RR.', '......R.'], 2, 8, { R: '#E04B4B' });
+      if (worn('badge')) on(['y'], 8, 10, { y: '#FFC93C' });
+      if (worn('fire')) { const f = frame % 2 ? '#FF8A3D' : '#FFD84D'; on(['ff', '.f'], -1, 12, { f }); on(['ff', 'f.'], 11, 12, { f }); }
     }
     draw();
     const tick = setInterval(() => { if (!cv.isConnected && frame > 2) { clearInterval(tick); return; } draw(); }, 260);
