@@ -168,6 +168,7 @@
 .adv-paint .slot { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .adv-paint.locked { opacity: .55; } .adv-paint.locked .mini { filter: grayscale(1); }
 .adv-shopisa { width: 150px; margin: 0 auto; }
+.adv-spinhint { font-size: 13px; font-weight: 700; color: #5B7480; text-align: center; margin-top: 4px; white-space: nowrap; }
 @media (max-width: 640px) {
   .adv-wrap { padding: 0 10px calc(12px + var(--safe-b, 0px)); }
   .adv-battle .adv-arena { height: 170px; }
@@ -666,7 +667,11 @@
     css(); clearTimers();
     const A = adv(), h = api.h, S = api.state();
     const own = ownedAcc(A);
-    const prev = el('div', 'adv-shopisa'); prev.append(api.mascot('cheer'));
+    // the big ISA at the top turns slowly in 3D, and the child can spin it to see every side (js/isa3d.js)
+    const prev = el('div', 'adv-shopisa');
+    let p3 = null; try { if (window.Isa3D) p3 = Isa3D.make({ mood: 'cheer', S, auto: true }); } catch (e) { p3 = null; }
+    prev.append(p3 || api.mascot('cheer'));
+    if (p3) prev.append(el('div', 'adv-spinhint', L('👆 Vuốt sang hai bên để xoay ISA', '👆 Swipe sideways to spin ISA')));
     const accGrid = el('div', 'adv-paints');
     ACC.forEach(x => {
       const has = own.includes(x.id), worn = A.wear[x.slot] === x.id;
@@ -710,5 +715,5 @@
     api.screen(api.topbar(L('🎒 Tủ đồ của ISA', '🎒 ISA\'s wardrobe'), L('Đồ ISA đeo sẽ hiện ở mọi màn, cả màn hình chính', 'What ISA wears shows on every screen'), api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
   }
 
-  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, decorate, _q: () => curQ };
+  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, decorate, worn: S => wornNow(S && S.adv), _q: () => curQ };
 })();
