@@ -22,20 +22,24 @@
 .adv-map { position: relative; width: 100%; aspect-ratio: 600 / 380; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow);
   background: radial-gradient(ellipse at 50% 120%, #7FE3F0 0%, #3FC3D9 45%, #1FA3C4 100%); }
 .adv-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.adv-map { width: calc(100% - 22px); aspect-ratio: 240 / 152; border-radius: 10px; background: #26688F; box-shadow: 0 0 0 4px #1F3A2E, 0 0 0 8px #F4EBD8, 0 0 0 11px #1F3A2E, var(--shadow); margin: 11px; }
-.adv-px { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
-.adv-map .adv-node { width: 9%; border-radius: 6px; background: #F4EBD8; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .45); font-size: clamp(16px, 3.4vw, 32px); }
-.adv-map .adv-node.done { background: #FFE58A; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .45); }
-.adv-map .adv-node.lock { background: #C9D6DE; }
-.adv-map .adv-node.next { animation: advPxPulse 1s steps(2) infinite; }
-@keyframes advPxPulse { 50% { box-shadow: 0 0 0 3px #1F3A2E, 0 0 0 7px #FFE58A, 4px 4px 0 7px rgba(31, 58, 46, .45); } }
-.adv-map .adv-node .no { border-radius: 3px; top: -16%; left: -16%; box-shadow: 0 0 0 2px #1F3A2E; }
-.adv-map .adv-node .flag { display: none; }
-.adv-map .adv-title { left: 2.5%; top: 4%; padding: 6px 12px 7px; border-radius: 6px; background: #F4EBD8; color: #1F3A2E; text-shadow: none; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .4); font-size: clamp(14px, 2.6vw, 24px); }
-.adv-map .adv-title small { color: #5C7A6A; }
 .adv-wave { animation: advWave 6s ease-in-out infinite; }
 @keyframes advWave { 50% { transform: translateX(14px); } }
-.adv-node { position: absolute; transform: translate(-50%, -50%); width: 13%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0;
+.adv-wave2 { animation: advWave 8s ease-in-out infinite reverse; }
+.adv-twinkle { transform-box: fill-box; transform-origin: center; animation: advTwinkle 2.6s ease-in-out infinite; }
+@keyframes advTwinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
+.adv-cloud { animation: advCloud 70s linear infinite; }
+@keyframes advCloud { from { transform: translateX(-160px); } to { transform: translateX(680px); } }
+.adv-boat { animation: advBoat 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes advBoat { 50% { transform: translate(-6px, 3px) rotate(-4deg); } }
+.adv-foam { animation: advFoam 3s ease-in-out infinite; }
+@keyframes advFoam { 50% { stroke-opacity: .25; } }
+.adv-flag { position: absolute; width: 4.2%; transform: translate(-10%, -100%); pointer-events: none; }
+.adv-flag svg { width: 100%; height: auto; overflow: visible; display: block; }
+.adv-flag .cloth { transform-origin: 3px 6px; animation: advFlag 1.4s ease-in-out infinite; }
+@keyframes advFlag { 50% { transform: skewY(8deg) scaleX(.9); } }
+.adv-roiwait { position: absolute; width: 7%; transform: translate(-50%, -100%); pointer-events: none; animation: advBob 1.4s ease-in-out infinite; }
+.adv-roiwait svg { width: 100%; height: auto; overflow: visible; display: block; }
+.adv-node { position: absolute; transform: translate(-50%, -50%); width: 10.5%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0;
   background: #fff; box-shadow: 0 5px 0 #C9D6D9, 0 8px 14px rgba(0, 40, 60, .25); display: grid; place-items: center; font-size: clamp(22px, 4.4vw, 40px); }
 .adv-node:active { transform: translate(-50%, -50%) scale(.94); }
 .adv-node.lock { background: #E3EAEC; filter: grayscale(1); opacity: .8; }
@@ -45,7 +49,7 @@
 .adv-node .no { position: absolute; top: -6%; left: -6%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--orange, #F47A2A); color: #fff; font: 900 clamp(11px, 1.9vw, 17px)/1 var(--font); display: grid; place-items: center; }
 .adv-node.done .no { background: #2FB36B; } .adv-node.lock .no { background: #8DA2AA; }
 .adv-node .flag { position: absolute; right: -10%; top: -14%; font-size: 55%; }
-.adv-rover { position: absolute; width: 11%; transform: translate(-50%, -100%); pointer-events: none; animation: advBob 1.8s ease-in-out infinite; transition: left .8s ease, top .8s ease; }
+.adv-rover { position: absolute; width: 9%; transform: translate(-50%, -100%); pointer-events: none; animation: advBob 1.8s ease-in-out infinite; transition: left .8s ease, top .8s ease; }
 @keyframes advBob { 50% { transform: translate(-50%, -106%); } }
 .adv-title { position: absolute; left: 4%; top: 5%; color: #fff; font: 900 clamp(18px, 3.4vw, 30px)/1.1 var(--font); text-shadow: 0 2px 0 rgba(0, 60, 80, .35); }
 .adv-title small { display: block; font-size: 52%; font-weight: 800; opacity: .9; }
@@ -295,114 +299,72 @@
   const palEl = (id, big) => { const p = PALS[id]; const d = el('div', 'adv-pal' + (big ? ' big' : ''), p.icon); d.setAttribute('aria-hidden', 'true'); return d; };
   const isaEl = (mood, cls) => { const d = el('div', cls || 'isa'); d.append(api.mascot(mood)); return d; };
 
-  /* ---------- the island in pixel art (user, 2026-11-29: "đảo hơi nhàm chán… bắt mắt hơn theo phong cách GBA") ----------
-     Drawn on a 240 × 152 canvas (a hand-held screen of that era) and scaled up with crisp pixels. Our own tiles and
-     sprites, drawn here in code: sea with moving glints, a sandy shore that follows the road, grass, a dirt road from
-     stop to stop, trees, tall grass that sways, flowers, rocks, ISA's charging hut, a flag on every fixed stop, a little
-     Tangler waiting at the next stop and a pixel ISA in its own paint colour, bobbing. */
-  const PW = 240, PH = 152;
-  // sprites: one character per pixel, '.' is empty
-  const SPR = {
-    tree: ['......kkkk......', '....kkGGGGkk....', '...kGGHHGGGGk...', '..kGGHHGGGGGGk..', '..kGGGGGGGGGGk..', '.kGGGGGGGGGGGdk.', '.kGGGGGGGGGGddk.', '.kGGGGGGGGGddk..', '..kGGGGGGddddk..', '..kkGGGddddkk...', '...kkkddddkk....', '.....kktTkk.....', '......tTTt......', '......tTTt......', '.....ttTTtt.....'],
-    grass: ['.g..g...', '.gg.gg.g', 'gGgggGgg', 'gGGgGGGg'],
-    grass2: ['g..g....', 'gg.gg.g.', 'gGgggGgg', 'gGGgGGGg'],
-    flowerR: ['.r.', 'rwr', '.r.'], flowerY: ['.y.', 'ywy', '.y.'],
-    rock: ['..kkkk..', '.kssssk.', 'kssSsssk', 'ksssssdk', '.kkkkkk.'],
-    flag: ['kRRRR', 'kRRRR', 'kRRR.', 'k....', 'k....', 'k....', 'kk...'],
-    hut: ['....kkkkkkkkkkkk....', '...kRRRRRRRRRRRRk...', '..kRRRRRRRRRRRRRRk..', '.kRRRRRRRRRRRRRRRRk.', 'kkkkkkkkkkkkkkkkkkkk', '.kWWWWWWWWWWWWWWWWk.', '.kWWbbWWWWWWWWbbWWk.', '.kWWbbWWkkkkWWbbWWk.', '.kWWWWWWkYYkWWWWWWk.', '.kWWWWWWkYYkWWWWWWk.', '.kkkkkkkkkkkkkkkkkk.'],
-    roi: ['...kkkk...', '..kCCCCk..', '.kCCCCCCk.', 'kCwkCCwkCk', 'kCCCCCCCCk', 'kCCkCkCCCk', '.kCCCCCCk.', '..kkkkkk..'],
-    isa: ['.....y......', '.....k......', '...kkkkkk...', '..kwwwwwwk..', '.kwkkkkkkwk.', '.kwkckkckwk.', '.kwkkkkkkwk.', '..kwwwwwwk..', '..kooooook..', '.lkoWWWWokl.', '.lkoWccWokl.', '..kOOOOOOk..', '.kdddkkdddk.', '.kdLdkkdLdk.', '.kdddkkdddk.'],
-  };
-  const PAL = { k: '#1F3A2E', G: '#3FA34D', H: '#8EE07A', d: '#2E7D3A', t: '#5C3A1C', T: '#8F5A2B', g: '#2E7D3A', r: '#E8475F', y: '#FFD23C', w: '#FFFFFF', s: '#9AA9B3', S: '#C9D6DE', R: '#E04B4B', W: '#F4EBD8', b: '#7FC8F8', Y: '#C98A3A', c: '#5CE4D3', l: '#9AA9B3', L: '#C9D6DE' };
-  function sprite(ctx, rows, x, y, pal, scale) {
-    const k = scale || 1;
-    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = (pal && pal[ch]) || PAL[ch] || '#f0f'; ctx.fillRect(Math.round(x) + i * k, Math.round(y) + j * k, k, k); } });
-  }
-  // distance from a point to the road (the polyline through the stops)
+  /* ---------- the island map, drawn soft and lively in the ISA style (user, 2026-11-29: the pixel look did not fit;
+     "làm đẹp lại bản đồ"): a sea with moving waves and glints, drifting clouds and a little sailing boat, an island
+     with a shadow, a sandy rim and two greens, a winding dirt road from ISA's charging hut through the stops, trees,
+     bushes and flowers placed off the road. Our own drawing, in the map's 600 × 380 frame. ---------- */
   function roadDist(x, y, pts) {
     let best = 1e9;
     for (let i = 1; i < pts.length; i++) {
-      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
       best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
     }
     return best;
   }
-  function pixelIsland(isl, A, nextS) {
-    const cv = el('canvas', 'adv-px'); cv.width = PW; cv.height = PH; cv.setAttribute('aria-hidden', 'true');
-    const ctx = cv.getContext('2d');
-    const pts = isl.stations.map(s => [s.at[0] / 100 * PW, s.at[1] / 100 * PH]);
-    // the hut sits before the first stop; the road starts there
-    const hut = [Math.max(4, pts[0][0] - 30), Math.min(PH - 30, pts[0][1] - 4)];
-    const road = [[hut[0] + 10, hut[1] + 12]].concat(pts);
-    const R = (x, y) => 30 + 5 * Math.sin(x * 0.11) + 4 * Math.cos(y * 0.17 + x * 0.05);   // how far the land reaches
-    // ground: computed once (sea depth, shore, grass, road)
-    const kind = new Uint8Array(PW * PH);   // 0 deep sea, 1 sea, 2 shallow, 3 sand, 4 grass, 5 road, 6 road edge
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-      const d = roadDist(x, y, road), r = R(x, y);
-      kind[y * PW + x] = d < 3.2 ? 5 : d < 4.6 ? 6 : d < r - 5 ? 4 : d < r ? 3 : d < r + 5 ? 2 : d < r + 22 ? 1 : 0;
+  // a smooth curve through the points (Catmull-Rom turned into cubic Béziers)
+  function smoothPath(pts) {
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1]}`;
     }
-    // decorations, placed once with a fixed seed so the island always looks the same
-    const rng = U.makeRng(1234 + isl.grade);
-    const deco = [];
-    const freeAt = (x, y, need) => { for (let j = -need; j <= need; j++) for (let i = -need; i <= need; i++) { const xx = Math.round(x + i), yy = Math.round(y + j); if (xx < 0 || yy < 0 || xx >= PW || yy >= PH || kind[yy * PW + xx] !== 4) return false; } return !pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 16) && Math.hypot(hut[0] + 10 - x, hut[1] + 5 - y) > 18 && !deco.some(o => o.big && Math.hypot(o.x - x, o.y - y) < 14); };
-    for (let t = 0; t < 900 && deco.filter(o => o.big).length < 16; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y + 6, 7)) deco.push({ s: 'tree', x: x - 8, y: y - 8, big: 1 }); }
-    for (let t = 0; t < 600 && deco.length < 46; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y, 3)) deco.push({ s: rng() < 0.5 ? 'tall' : rng() < 0.5 ? 'flowerR' : 'flowerY', x, y }); }
-    for (let t = 0; t < 300 && deco.filter(o => o.s === 'rock').length < 3; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y, 4)) deco.push({ s: 'rock', x: x - 4, y: y - 3 }); }
-    deco.sort((a, b) => a.y - b.y);
-    const paint = (PAINTS.find(p => p.id === A.paint) || PAINTS[0]).color;
-    const isaAt = pts[nextS < 0 ? pts.length - 1 : nextS];
-    let frame = 0;
-    const img = ctx.createImageData(PW, PH);
-    const COL = [[38, 104, 168], [52, 140, 204], [104, 196, 228], [244, 222, 160], [126, 200, 96], [214, 176, 118], [176, 136, 84]];
-    function draw() {
-      frame++;
-      const D = img.data;
-      for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-        const k = kind[y * PW + x], o = (y * PW + x) * 4;
-        let c = COL[k];
-        if (k <= 1 && ((x * 3 + y * 7 + frame * 2) % 61 === 0 || ((x + frame) % 37 === 0 && y % 9 === 4))) c = [196, 236, 250];   // glints on the sea
-        else if (k === 2 && (x + y + frame) % 13 === 0) c = [220, 246, 252];   // foam on the shallows
-        else if (k === 4 && (x * 7 + y * 13) % 29 === 0) c = [104, 180, 80];   // grass texture
-        else if (k === 3 && (x * 5 + y * 3) % 23 === 0) c = [226, 200, 140];   // sand grains
-        else if (k === 5 && (x * 11 + y * 7) % 17 === 0) c = [196, 158, 100];
-        D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
-      }
-      ctx.putImageData(img, 0, 0);
-      sprite(ctx, SPR.hut, hut[0], hut[1]);
-      deco.forEach(o => {
-        if (o.s === 'tree') sprite(ctx, SPR.tree, o.x, o.y);
-        else if (o.s === 'tall') sprite(ctx, frame % 4 < 2 ? SPR.grass : SPR.grass2, o.x - 4, o.y - 2);
-        else if (o.s === 'rock') sprite(ctx, SPR.rock, o.x, o.y);
-        else sprite(ctx, SPR[o.s], o.x - 1, o.y - 1);
-      });
-      // a flag on every fixed stop, a little Tangler bobbing at the next one
-      isl.stations.forEach((st, k) => {
-        const [x, y] = pts[k];
-        if (A.cleared[keyOf(isl, k)]) sprite(ctx, SPR.flag, x + 12, y - 19, { R: '#2FB36B' });
-        else if (k === nextS) sprite(ctx, SPR.roi, x + 12, y - 19 - (frame % 4 < 2 ? 0 : 1), { C: st.color });
-      });
-      // pixel ISA (twice the size), in its paint colour, beside the stop it is heading for
-      const bob = frame % 4 < 2 ? 0 : 1;
-      const x0 = isaAt[0] - 36, y0 = isaAt[1] - 22 - bob;
-      const on = (rows, dx, dy, pal) => sprite(ctx, rows, x0 + dx * 2, y0 + dy * 2, pal, 2);
-      const wear = wornNow(A), worn = id => Object.values(wear).includes(id);
-      // what ISA wears, in pixels too: parts on its back first, behind the body
-      if (worn('wings')) { on(['SS..', 'SSS.', '.SS.'], -3, 8, { S: '#E6EEF2' }); on(['..SS', '.SSS', '.SS.'], 11, 8, { S: '#E6EEF2' }); }
-      if (worn('jet')) { on(['ss', 'ss', 'ss', 'ff'], -1, 8, { s: '#C9D6DE', f: frame % 2 ? '#FF8A3D' : '#FFD84D' }); on(['ss', 'ss', 'ss', 'ff'], 11, 8, { s: '#C9D6DE', f: frame % 2 ? '#FF8A3D' : '#FFD84D' }); }
-      sprite(ctx, SPR.isa, x0, y0, { o: paint, O: paint, W: '#FFFFFF', d: '#3E5566' }, 2);
-      if (worn('star')) on(['.y.', 'yyy', '.y.'], 4, -2, { y: '#FFC93C' });
-      if (worn('crown')) on(['y.y.y', 'yyyyy'], 3, 0, { y: '#FFC93C' });
-      if (worn('cap')) on(['..bbbb..', '.bbbbbbBB'], 2, 1, { b: '#3B9BE8', B: '#2A78BD' });
-      if (worn('glasses')) on(['yKKyyKKy', 'yKKy.KKy'], 2, 4, { y: '#FFC93C', K: '#14232E' });
-      if (worn('scarf')) on(['RRRRRRRR', '.....RR.', '......R.'], 2, 8, { R: '#E04B4B' });
-      if (worn('badge')) on(['y'], 8, 10, { y: '#FFC93C' });
-      if (worn('fire')) { const f = frame % 2 ? '#FF8A3D' : '#FFD84D'; on(['ff', '.f'], -1, 12, { f }); on(['ff', 'f.'], 11, 12, { f }); }
-    }
-    draw();
-    const tick = setInterval(() => { if (!cv.isConnected && frame > 2) { clearInterval(tick); return; } draw(); }, 260);
-    timers.push(tick);
-    return cv;
+    return d;
+  }
+  const ISLAND = 'M40 300C20 240 70 180 140 170C200 160 220 110 300 100C380 90 420 40 500 50C570 60 590 120 560 170C530 220 470 240 420 280C360 330 260 350 170 345C100 342 55 335 40 300Z';
+  const GRASS = 'M58 296C42 246 86 192 146 182C206 172 228 124 302 114C376 104 418 60 494 66C556 74 572 124 546 166C518 210 462 230 414 268C356 314 262 334 172 330C108 327 70 322 58 296Z';
+  function prettyIsland(isl) {
+    const pts = isl.stations.map(s => [s.at[0] * 6, s.at[1] * 3.8]);
+    const hut = [pts[0][0] + 56, pts[0][1] + 34];   // ISA's charging hut, below the first stop
+    const road = [[hut[0] + 16, hut[1] - 2]].concat(pts);
+    // trees, bushes and flowers: on the grass, away from the road and the stops (a fixed seed: the island never changes)
+    const probe = document.createElementNS(NS, 'path'); probe.setAttribute('d', 'M66 292C52 248 92 198 150 190C210 180 232 132 304 122C374 112 416 70 490 76C548 84 560 126 538 162C512 204 458 222 410 260C352 304 262 322 174 320C114 318 78 314 66 292Z');
+    const svgTmp = document.createElementNS(NS, 'svg'); svgTmp.append(probe); svgTmp.style.cssText = 'position:absolute;width:0;height:0'; document.body.append(svgTmp);
+    const onLand = (x, y) => { try { return probe.isPointInFill(new DOMPoint(x, y)); } catch (e) { return x > 80 && x < 540 && y > 90 && y < 320; } };
+    const rng = U.makeRng(4321 + isl.grade);
+    const items = [];
+    const free = (x, y, r) => onLand(x, y) && roadDist(x, y, road) > r + 14 && !pts.some(p => Math.hypot(p[0] - x, p[1] - y) < r + 34) && Math.hypot(hut[0] - x, hut[1] - y) > r + 30 && !items.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 4);
+    for (let t = 0; t < 1500 && items.filter(o => o.k === 'tree').length < 14; t++) { const x = 60 + rng() * 500, y = 70 + rng() * 270, r = 13 + rng() * 6; if (free(x, y, r)) items.push({ k: 'tree', x, y, r }); }
+    for (let t = 0; t < 900 && items.filter(o => o.k === 'bush').length < 8; t++) { const x = 60 + rng() * 500, y = 70 + rng() * 270, r = 8; if (free(x, y, r)) items.push({ k: 'bush', x, y, r }); }
+    for (let t = 0; t < 900 && items.filter(o => o.k === 'flower').length < 22; t++) { const x = 60 + rng() * 500, y = 70 + rng() * 270, r = 3; if (free(x, y, r)) items.push({ k: 'flower', x, y, r, c: ['#FF7FA8', '#FFD23C', '#FFFFFF', '#B79CFF'][Math.floor(rng() * 4)] }); }
+    svgTmp.remove();
+    items.sort((p, q) => p.y - q.y);
+    const deco = items.map(o => o.k === 'tree'
+      ? `<g><ellipse cx="${o.x + 3}" cy="${o.y + o.r * 0.95}" rx="${o.r * 0.9}" ry="${o.r * 0.32}" fill="#2F7A3A" opacity=".35"/><rect x="${o.x - 2.5}" y="${o.y}" width="5" height="${o.r * 0.9}" rx="2" fill="#8A5A2B"/><circle cx="${o.x}" cy="${o.y - o.r * 0.15}" r="${o.r}" fill="#3FA34D"/><circle cx="${o.x + o.r * 0.25}" cy="${o.y + o.r * 0.05}" r="${o.r * 0.7}" fill="#2F8A3E" opacity=".55"/><circle cx="${o.x - o.r * 0.35}" cy="${o.y - o.r * 0.5}" r="${o.r * 0.38}" fill="#7DD06A"/></g>`
+      : o.k === 'bush' ? `<g><ellipse cx="${o.x}" cy="${o.y + 5}" rx="11" ry="3" fill="#2F7A3A" opacity=".3"/><circle cx="${o.x - 5}" cy="${o.y}" r="6" fill="#4DB35A"/><circle cx="${o.x + 4}" cy="${o.y - 1}" r="7" fill="#57BF63"/><circle cx="${o.x + 1}" cy="${o.y - 4}" r="3" fill="#8EE07A"/></g>`
+      : `<g><circle cx="${o.x}" cy="${o.y}" r="2.6" fill="${o.c}"/><circle cx="${o.x}" cy="${o.y}" r="1" fill="#FFB020"/></g>`).join('');
+    const sparkle = (x, y, d) => `<path class="adv-twinkle" style="animation-delay:${d}s" d="M${x} ${y - 6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#fff"/>`;
+    const cloud = (x, y, k, d) => `<g class="adv-cloud" style="animation-duration:${d}s;animation-delay:-${(d * 0.4).toFixed(1)}s" opacity=".9"><g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="8" rx="36" ry="12" fill="#fff"/><circle cx="-14" cy="2" r="13" fill="#fff"/><circle cx="6" cy="-4" r="17" fill="#fff"/><circle cx="24" cy="4" r="11" fill="#fff"/></g></g>`;
+    const svg = `<svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="advSea" cx="50%" cy="55%" r="75%"><stop offset="0" stop-color="#7FE3F0"/><stop offset=".55" stop-color="#3FC3D9"/><stop offset="1" stop-color="#1A8FB8"/></radialGradient>
+        <linearGradient id="advGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE07A"/><stop offset="1" stop-color="#6CC257"/></linearGradient></defs>
+      <rect width="600" height="380" fill="url(#advSea)"/>
+      <g class="adv-wave" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"><path d="M20 40q15-8 30 0t30 0"/><path d="M470 330q15-8 30 0t30 0"/><path d="M380 22q15-8 30 0t30 0"/><path d="M30 350q15-8 30 0t30 0"/><path d="M548 230q12-7 24 0"/></g>
+      <g class="adv-wave2" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"><path d="M120 30q12-7 24 0t24 0"/><path d="M300 350q12-7 24 0t24 0"/><path d="M560 300q10-6 20 0"/></g>
+      ${sparkle(90, 80, 0)}${sparkle(560, 30, 1.1)}${sparkle(250, 360, 2.2)}${sparkle(590, 200, 0.6)}
+      <g class="adv-boat"><path d="M510 300h48l-8 12h-32z" fill="#B9773F"/><path d="M532 298v-34l20 30z" fill="#fff"/><path d="M530 298v-26l-14 24z" fill="#FFE08A"/><rect x="531" y="262" width="2" height="38" fill="#7A4A22"/></g>
+      <path d="${ISLAND}" fill="#0F6F8F" opacity=".35" transform="translate(7 11)"/>
+      <path d="${ISLAND}" fill="#F7E3A8"/><path d="${ISLAND}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" class="adv-foam"/>
+      <path d="${GRASS}" fill="url(#advGrass)"/>
+      <g fill="#86D36B" opacity=".7"><ellipse cx="200" cy="250" rx="46" ry="16"/><ellipse cx="440" cy="130" rx="40" ry="14"/><ellipse cx="320" cy="200" rx="34" ry="10"/></g>
+      <path d="${smoothPath(road)}" fill="none" stroke="#B88A4E" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${smoothPath(road)}" fill="none" stroke="#E2BB7E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${smoothPath(road)}" fill="none" stroke="#F6DDAA" stroke-width="2.5" stroke-dasharray="4 10" stroke-linecap="round"/>
+      ${deco}
+      <g transform="translate(${hut[0] - 22} ${hut[1] - 40})"><ellipse cx="22" cy="40" rx="26" ry="5" fill="#2F7A3A" opacity=".3"/><rect x="4" y="16" width="36" height="24" rx="3" fill="#FFF6E5" stroke="#D9C9A8" stroke-width="2"/><path d="M-2 18l24-18 24 18z" fill="#F47A2A" stroke="#C95A14" stroke-width="2" stroke-linejoin="round"/><rect x="17" y="26" width="10" height="14" rx="2" fill="#12A39E"/><path d="M33 22l-4 7h3l-2 6 5-8h-3l2-5z" fill="#FFC93C"/></g>
+      ${cloud(110, 34, 1, 70)}${cloud(420, 70, 0.8, 90)}${cloud(260, 330, 0.7, 80)}
+    </svg>`;
+    return svg;
   }
 
   /* ---------- 1. the island map ---------- */
@@ -412,7 +374,7 @@
     const cleared = s => !!A.cleared[keyOf(isl, s)];
     const nextS = isl.stations.findIndex((_, s) => !cleared(s));
     const map = el('div', 'adv-map');
-    map.append(pixelIsland(isl, A, nextS));
+    map.innerHTML = prettyIsland(isl);
     map.append(h('div', { class: 'adv-title' }, isl.name, h('small', null, isl.sub)));
     isl.stations.forEach((st, s) => {
       const tp = topicOf(isl, s);
@@ -423,7 +385,16 @@
       b.onclick = () => { api.sfx.tap(); if (lock) { api.toast(L('Bé giúp ISA qua trạm trước đã nhé!', 'Help ISA through the stop before first!')); return; } showIntro(iIdx, s); };
       map.append(b);
     });
-    // friends and the paint shop
+    // a waving flag on every fixed stop, the Tangler waiting at the next one, ISA beside the stop it is heading for
+    isl.stations.forEach((st, k) => {
+      if (cleared(k)) { const f = el('div', 'adv-flag'); f.innerHTML = '<svg viewBox="0 0 24 34"><rect x="2" y="2" width="3" height="32" rx="1.5" fill="#7A4A22"/><path class="cloth" d="M5 3h17l-5 6 5 6H5z" fill="#2FB36B" stroke="#1E8F52" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 8l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#FFE978"/></svg>'; f.style.left = (st.at[0] + 4) + '%'; f.style.top = (st.at[1] - 6) + '%'; map.append(f); }
+      else if (k === nextS) { const r = el('div', 'adv-roiwait'); r.innerHTML = roiSvg(st.color, false); r.style.left = (st.at[0] + 8) + '%'; r.style.top = (st.at[1] - 5) + '%'; map.append(r); }
+    });
+    const at = isl.stations[nextS < 0 ? isl.stations.length - 1 : nextS].at;
+    const rover = el('div', 'adv-rover'); rover.append(api.mascot(nextS < 0 ? 'cheer' : 'happy'));
+    rover.style.left = (at[0] - 10.5) + '%'; rover.style.top = (at[1] + 4) + '%';
+    map.append(rover);
+    // friends and the wardrobe
     const pals = el('div', 'adv-pals');
     Object.keys(PALS).forEach(id => {
       const p = PALS[id], has = A.pals.includes(id);
