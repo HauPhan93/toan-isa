@@ -22,6 +22,17 @@
 .adv-map { position: relative; width: 100%; aspect-ratio: 600 / 380; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow);
   background: radial-gradient(ellipse at 50% 120%, #7FE3F0 0%, #3FC3D9 45%, #1FA3C4 100%); }
 .adv-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adv-map { width: calc(100% - 22px); aspect-ratio: 240 / 152; border-radius: 10px; background: #26688F; box-shadow: 0 0 0 4px #1F3A2E, 0 0 0 8px #F4EBD8, 0 0 0 11px #1F3A2E, var(--shadow); margin: 11px; }
+.adv-px { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.adv-map .adv-node { width: 9%; border-radius: 6px; background: #F4EBD8; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .45); font-size: clamp(16px, 3.4vw, 32px); }
+.adv-map .adv-node.done { background: #FFE58A; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .45); }
+.adv-map .adv-node.lock { background: #C9D6DE; }
+.adv-map .adv-node.next { animation: advPxPulse 1s steps(2) infinite; }
+@keyframes advPxPulse { 50% { box-shadow: 0 0 0 3px #1F3A2E, 0 0 0 7px #FFE58A, 4px 4px 0 7px rgba(31, 58, 46, .45); } }
+.adv-map .adv-node .no { border-radius: 3px; top: -16%; left: -16%; box-shadow: 0 0 0 2px #1F3A2E; }
+.adv-map .adv-node .flag { display: none; }
+.adv-map .adv-title { left: 2.5%; top: 4%; padding: 6px 12px 7px; border-radius: 6px; background: #F4EBD8; color: #1F3A2E; text-shadow: none; box-shadow: 0 0 0 3px #1F3A2E, 4px 4px 0 3px rgba(31, 58, 46, .4); font-size: clamp(14px, 2.6vw, 24px); }
+.adv-map .adv-title small { color: #5C7A6A; }
 .adv-wave { animation: advWave 6s ease-in-out infinite; }
 @keyframes advWave { 50% { transform: translateX(14px); } }
 .adv-node { position: absolute; transform: translate(-50%, -50%); width: 13%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0;
@@ -136,6 +147,8 @@
 .adv-paint.on { background: #E3F7EC; box-shadow: inset 0 0 0 3px #2FB36B; }
 .adv-paint .mini { width: 84px; }
 .adv-paint .price { font-size: 14px; color: #B7791F; }
+.adv-paint .slot { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.adv-paint.locked { opacity: .55; } .adv-paint.locked .mini { filter: grayscale(1); }
 .adv-shopisa { width: 150px; margin: 0 auto; }
 @media (max-width: 640px) {
   .adv-wrap { padding: 0 10px calc(12px + var(--safe-b, 0px)); }
@@ -162,6 +175,8 @@
     if (!Array.isArray(A.pals)) A.pals = [];
     if (!Array.isArray(A.paints)) A.paints = ['orange'];
     if (!A.paint) A.paint = 'orange';
+    if (!Array.isArray(A.items)) A.items = [];
+    if (!A.wear || typeof A.wear !== 'object') { A.wear = {}; ownedAcc(A).forEach(id => { const x = accById(id); if (x && !A.wear[x.slot]) A.wear[x.slot] = id; }); }
     return A;
   }
   const adv = () => save(api.state());
@@ -191,32 +206,54 @@
     { id: 'grape', color: '#8B5CF6', name: L('Tím nho', 'Grape'), price: 8 },
     { id: 'sun', color: '#E8A90C', name: L('Vàng nắng', 'Sunshine'), price: 10 },
   ];
-  // ISA levels up with every stop fixed (user, 2026-11-29: "đánh bại robot sẽ nâng cấp lên, là con robot ở màn hình
-  // chính luôn"): each level adds one part, kept on every picture of ISA in the app
-  const UPGRADES = [
-    { name: L('Ăng-ten sao', 'Star antenna'), icon: '⭐' },
-    { name: L('Bánh xe phun lửa', 'Rocket wheels'), icon: '🔥' },
-    { name: L('Huy hiệu anh hùng', 'Hero badge'), icon: '🏅' },
-    { name: L('Đôi cánh bạc', 'Silver wings'), icon: '🪽' },
-    { name: L('Vương miện sáng', 'Shining crown'), icon: '👑' },
+  // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
+  // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
+  // slot. What ISA wears shows on every picture of ISA in the app, the home screen too. Drawn in the rover's 200 × 224
+  // frame; `back` parts go behind the body.
+  const ACC = [
+    { id: 'star', slot: 'top', icon: '⭐', name: L('Ăng-ten sao', 'Star antenna'), from: 0,
+      svg: '<path d="M100 -2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1-7.3-3.8-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>' },
+    { id: 'glasses', slot: 'face', icon: '😎', name: L('Kính râm', 'Sunglasses'), from: 1,
+      svg: '<rect x="58" y="57" width="38" height="25" rx="10" fill="#14232E" stroke="#FFC93C" stroke-width="3.5"/><rect x="104" y="57" width="38" height="25" rx="10" fill="#14232E" stroke="#FFC93C" stroke-width="3.5"/><path d="M96 66h8" stroke="#FFC93C" stroke-width="3.5"/><path d="M66 63l8-3M112 63l8-3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' },
+    { id: 'scarf', slot: 'neck', icon: '🧣', name: L('Khăn quàng đỏ', 'Red scarf'), from: 2,
+      svg: '<path d="M56 101q44 10 88 0v11q-44 10-88 0z" fill="#E04B4B" stroke="#B83232" stroke-width="2"/><path d="M118 109l16 30-12 3-12-30z" fill="#E04B4B" stroke="#B83232" stroke-width="2" stroke-linejoin="round"/>' },
+    { id: 'wings', slot: 'back', icon: '🪽', name: L('Đôi cánh bạc', 'Silver wings'), from: 3, back: true,
+      svg: '<path d="M52 118C26 100 6 104 2 120c14-2 22 2 26 8-12 0-20 6-20 14 12-6 26-4 40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/><path d="M148 118c26-18 46-14 50 2-14-2-22 2-26 8 12 0 20 6 20 14-12-6-26-4-40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>' },
+    { id: 'crown', slot: 'top', icon: '👑', name: L('Vương miện', 'Crown'), from: 4,
+      svg: '<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/><g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>' },
+    { id: 'cap', slot: 'top', icon: '🧢', name: L('Mũ lưỡi trai', 'Cap'), price: 6,
+      svg: '<path d="M58 50q42-40 84 0z" fill="#3B9BE8" stroke="#2A78BD" stroke-width="2.5"/><path d="M134 47h26q5 0 2 5l-4 5h-28z" fill="#2A78BD"/><circle cx="100" cy="28" r="4" fill="#FFC93C"/>' },
+    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 6,
+      svg: '<circle cx="138" cy="164" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M138 158l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>' },
+    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Bánh xe lửa', 'Rocket wheels'), price: 8,
+      svg: '<g class="isa-fire"><path d="M38 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M38 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/><path d="M162 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M162 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/></g>' },
+    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 10, back: true,
+      svg: '<rect x="30" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><rect x="150" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><g class="isa-fire"><path d="M33 164q7 22 14 0z" fill="#FF8A3D"/><path d="M153 164q7 22 14 0z" fill="#FF8A3D"/></g>' },
   ];
-  const levelOf = S => { const A = S && S.adv; return A && A.cleared ? Math.min(UPGRADES.length, Object.keys(A.cleared).length) : 0; };
+  const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), wheels: L('bánh xe', 'wheels') };
+  const accById = id => ACC.find(x => x.id === id);
   const NS = 'http://www.w3.org/2000/svg';
   const svgFrag = (markup, cls) => { const g = document.createElementNS(NS, 'g'); if (cls) g.setAttribute('class', cls); g.innerHTML = markup; return g; };
-  // draw the parts on a rover picture (its 200 × 224 frame): wings behind the body, the rest on top
-  function decorate(el, S) {
-    const lv = levelOf(S);
-    if (!el || !lv) return el;
+  // what ISA owns: the rewards of the stops already fixed, plus what was bought
+  function ownedAcc(A) {
+    const own = new Set(Array.isArray(A.items) ? A.items : []);
+    ISLANDS.forEach(isl => isl.stations.forEach((_, k) => { if (A.cleared && A.cleared[keyOf(isl, k)]) { const r = ACC.find(x => x.from === k); if (r) own.add(r.id); } }));
+    return [...own];
+  }
+  // draw what ISA wears (wear: slot → accessory id) on a rover picture
+  function decorate(el, S, wearOverride) {
+    const A = S && S.adv;
+    let wear = wearOverride || (A && A.wear);
+    if (!wear && A && A.cleared) { wear = {}; ownedAcc(A).forEach(id => { const x = accById(id); if (x && !wear[x.slot]) wear[x.slot] = id; }); }
+    wear = wear || {};
+    const ids = Object.values(wear).filter(Boolean);
+    if (!el || !ids.length) return el;
     const svg = el.tagName && el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg');
     const top = svg && svg.querySelector(':scope > g');
     const bob = top && [...top.children].find(c => c.tagName.toLowerCase() === 'g');
     if (!bob || bob.querySelector('.isa-up')) return el;
-    if (lv >= 4) bob.insertBefore(svgFrag('<path d="M52 118C26 100 6 104 2 120c14-2 22 2 26 8-12 0-20 6-20 14 12-6 26-4 40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/><path d="M148 118c26-18 46-14 50 2-14-2-22 2-26 8 12 0 20 6 20 14-12-6-26-4-40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>', 'isa-up isa-wings'), bob.firstChild);
     let front = '';
-    if (lv >= 1) front += '<path d="M100 -2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1-7.3-3.8-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
-    if (lv >= 2) front += '<g class="isa-fire"><path d="M38 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M38 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/><path d="M162 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M162 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/></g>';
-    if (lv >= 3) front += '<circle cx="138" cy="164" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M138 158l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>';
-    if (lv >= 5) front += '<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/><g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/><path d="M172 150l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></g>';
+    ids.map(accById).filter(Boolean).forEach(x => { if (x.back) bob.insertBefore(svgFrag(x.svg, 'isa-up'), bob.firstChild); else front += x.svg; });
     if (front) bob.appendChild(svgFrag(front, 'isa-up'));
     if (!document.getElementById('isa-up-css')) {
       const st = document.createElement('style'); st.id = 'isa-up-css';
@@ -253,6 +290,103 @@
   const palEl = (id, big) => { const p = PALS[id]; const d = el('div', 'adv-pal' + (big ? ' big' : ''), p.icon); d.setAttribute('aria-hidden', 'true'); return d; };
   const isaEl = (mood, cls) => { const d = el('div', cls || 'isa'); d.append(api.mascot(mood)); return d; };
 
+  /* ---------- the island in pixel art (user, 2026-11-29: "đảo hơi nhàm chán… bắt mắt hơn theo phong cách GBA") ----------
+     Drawn on a 240 × 152 canvas (a hand-held screen of that era) and scaled up with crisp pixels. Our own tiles and
+     sprites, drawn here in code: sea with moving glints, a sandy shore that follows the road, grass, a dirt road from
+     stop to stop, trees, tall grass that sways, flowers, rocks, ISA's charging hut, a flag on every fixed stop, a little
+     Tangler waiting at the next stop and a pixel ISA in its own paint colour, bobbing. */
+  const PW = 240, PH = 152;
+  // sprites: one character per pixel, '.' is empty
+  const SPR = {
+    tree: ['......kkkk......', '....kkGGGGkk....', '...kGGHHGGGGk...', '..kGGHHGGGGGGk..', '..kGGGGGGGGGGk..', '.kGGGGGGGGGGGdk.', '.kGGGGGGGGGGddk.', '.kGGGGGGGGGddk..', '..kGGGGGGddddk..', '..kkGGGddddkk...', '...kkkddddkk....', '.....kktTkk.....', '......tTTt......', '......tTTt......', '.....ttTTtt.....'],
+    grass: ['.g..g...', '.gg.gg.g', 'gGgggGgg', 'gGGgGGGg'],
+    grass2: ['g..g....', 'gg.gg.g.', 'gGgggGgg', 'gGGgGGGg'],
+    flowerR: ['.r.', 'rwr', '.r.'], flowerY: ['.y.', 'ywy', '.y.'],
+    rock: ['..kkkk..', '.kssssk.', 'kssSsssk', 'ksssssdk', '.kkkkkk.'],
+    flag: ['kRRRR', 'kRRRR', 'kRRR.', 'k....', 'k....', 'k....', 'kk...'],
+    hut: ['....kkkkkkkkkkkk....', '...kRRRRRRRRRRRRk...', '..kRRRRRRRRRRRRRRk..', '.kRRRRRRRRRRRRRRRRk.', 'kkkkkkkkkkkkkkkkkkkk', '.kWWWWWWWWWWWWWWWWk.', '.kWWbbWWWWWWWWbbWWk.', '.kWWbbWWkkkkWWbbWWk.', '.kWWWWWWkYYkWWWWWWk.', '.kWWWWWWkYYkWWWWWWk.', '.kkkkkkkkkkkkkkkkkk.'],
+    roi: ['...kkkk...', '..kCCCCk..', '.kCCCCCCk.', 'kCwkCCwkCk', 'kCCCCCCCCk', 'kCCkCkCCCk', '.kCCCCCCk.', '..kkkkkk..'],
+    isa: ['.....y......', '.....k......', '...kkkkkk...', '..kwwwwwwk..', '.kwkkkkkkwk.', '.kwkckkckwk.', '.kwkkkkkkwk.', '..kwwwwwwk..', '..kooooook..', '.lkoWWWWokl.', '.lkoWccWokl.', '..kOOOOOOk..', '.kdddkkdddk.', '.kdLdkkdLdk.', '.kdddkkdddk.'],
+  };
+  const PAL = { k: '#1F3A2E', G: '#3FA34D', H: '#8EE07A', d: '#2E7D3A', t: '#5C3A1C', T: '#8F5A2B', g: '#2E7D3A', r: '#E8475F', y: '#FFD23C', w: '#FFFFFF', s: '#9AA9B3', S: '#C9D6DE', R: '#E04B4B', W: '#F4EBD8', b: '#7FC8F8', Y: '#C98A3A', c: '#5CE4D3', l: '#9AA9B3', L: '#C9D6DE' };
+  function sprite(ctx, rows, x, y, pal, scale) {
+    const k = scale || 1;
+    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = (pal && pal[ch]) || PAL[ch] || '#f0f'; ctx.fillRect(Math.round(x) + i * k, Math.round(y) + j * k, k, k); } });
+  }
+  // distance from a point to the road (the polyline through the stops)
+  function roadDist(x, y, pts) {
+    let best = 1e9;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+      best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+    }
+    return best;
+  }
+  function pixelIsland(isl, A, nextS) {
+    const cv = el('canvas', 'adv-px'); cv.width = PW; cv.height = PH; cv.setAttribute('aria-hidden', 'true');
+    const ctx = cv.getContext('2d');
+    const pts = isl.stations.map(s => [s.at[0] / 100 * PW, s.at[1] / 100 * PH]);
+    // the hut sits before the first stop; the road starts there
+    const hut = [Math.max(4, pts[0][0] - 30), Math.min(PH - 30, pts[0][1] - 4)];
+    const road = [[hut[0] + 10, hut[1] + 12]].concat(pts);
+    const R = (x, y) => 30 + 5 * Math.sin(x * 0.11) + 4 * Math.cos(y * 0.17 + x * 0.05);   // how far the land reaches
+    // ground: computed once (sea depth, shore, grass, road)
+    const kind = new Uint8Array(PW * PH);   // 0 deep sea, 1 sea, 2 shallow, 3 sand, 4 grass, 5 road, 6 road edge
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+      const d = roadDist(x, y, road), r = R(x, y);
+      kind[y * PW + x] = d < 3.2 ? 5 : d < 4.6 ? 6 : d < r - 5 ? 4 : d < r ? 3 : d < r + 5 ? 2 : d < r + 22 ? 1 : 0;
+    }
+    // decorations, placed once with a fixed seed so the island always looks the same
+    const rng = U.makeRng(1234 + isl.grade);
+    const deco = [];
+    const freeAt = (x, y, need) => { for (let j = -need; j <= need; j++) for (let i = -need; i <= need; i++) { const xx = Math.round(x + i), yy = Math.round(y + j); if (xx < 0 || yy < 0 || xx >= PW || yy >= PH || kind[yy * PW + xx] !== 4) return false; } return !pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 16) && Math.hypot(hut[0] + 10 - x, hut[1] + 5 - y) > 18 && !deco.some(o => o.big && Math.hypot(o.x - x, o.y - y) < 14); };
+    for (let t = 0; t < 900 && deco.filter(o => o.big).length < 16; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y + 6, 7)) deco.push({ s: 'tree', x: x - 8, y: y - 8, big: 1 }); }
+    for (let t = 0; t < 600 && deco.length < 46; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y, 3)) deco.push({ s: rng() < 0.5 ? 'tall' : rng() < 0.5 ? 'flowerR' : 'flowerY', x, y }); }
+    for (let t = 0; t < 300 && deco.filter(o => o.s === 'rock').length < 3; t++) { const x = rng() * PW, y = rng() * PH; if (freeAt(x, y, 4)) deco.push({ s: 'rock', x: x - 4, y: y - 3 }); }
+    deco.sort((a, b) => a.y - b.y);
+    const paint = (PAINTS.find(p => p.id === A.paint) || PAINTS[0]).color;
+    const isaAt = pts[nextS < 0 ? pts.length - 1 : nextS];
+    let frame = 0;
+    const img = ctx.createImageData(PW, PH);
+    const COL = [[38, 104, 168], [52, 140, 204], [104, 196, 228], [244, 222, 160], [126, 200, 96], [214, 176, 118], [176, 136, 84]];
+    function draw() {
+      frame++;
+      const D = img.data;
+      for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+        const k = kind[y * PW + x], o = (y * PW + x) * 4;
+        let c = COL[k];
+        if (k <= 1 && ((x * 3 + y * 7 + frame * 2) % 61 === 0 || ((x + frame) % 37 === 0 && y % 9 === 4))) c = [196, 236, 250];   // glints on the sea
+        else if (k === 2 && (x + y + frame) % 13 === 0) c = [220, 246, 252];   // foam on the shallows
+        else if (k === 4 && (x * 7 + y * 13) % 29 === 0) c = [104, 180, 80];   // grass texture
+        else if (k === 3 && (x * 5 + y * 3) % 23 === 0) c = [226, 200, 140];   // sand grains
+        else if (k === 5 && (x * 11 + y * 7) % 17 === 0) c = [196, 158, 100];
+        D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      sprite(ctx, SPR.hut, hut[0], hut[1]);
+      deco.forEach(o => {
+        if (o.s === 'tree') sprite(ctx, SPR.tree, o.x, o.y);
+        else if (o.s === 'tall') sprite(ctx, frame % 4 < 2 ? SPR.grass : SPR.grass2, o.x - 4, o.y - 2);
+        else if (o.s === 'rock') sprite(ctx, SPR.rock, o.x, o.y);
+        else sprite(ctx, SPR[o.s], o.x - 1, o.y - 1);
+      });
+      // a flag on every fixed stop, a little Tangler bobbing at the next one
+      isl.stations.forEach((st, k) => {
+        const [x, y] = pts[k];
+        if (A.cleared[keyOf(isl, k)]) sprite(ctx, SPR.flag, x + 12, y - 19, { R: '#2FB36B' });
+        else if (k === nextS) sprite(ctx, SPR.roi, x + 12, y - 19 - (frame % 4 < 2 ? 0 : 1), { C: st.color });
+      });
+      // pixel ISA (twice the size), in its paint colour, beside the stop it is heading for
+      const bob = frame % 4 < 2 ? 0 : 1;
+      sprite(ctx, SPR.isa, isaAt[0] - 36, isaAt[1] - 22 - bob, { o: paint, O: paint, W: '#FFFFFF', d: '#3E5566' }, 2);
+    }
+    draw();
+    const tick = setInterval(() => { if (!cv.isConnected && frame > 2) { clearInterval(tick); return; } draw(); }, 260);
+    timers.push(tick);
+    return cv;
+  }
+
   /* ---------- 1. the island map ---------- */
   function showMap(iIdx) {
     css(); clearTimers(); api.stopSpeech();
@@ -260,15 +394,7 @@
     const cleared = s => !!A.cleared[keyOf(isl, s)];
     const nextS = isl.stations.findIndex((_, s) => !cleared(s));
     const map = el('div', 'adv-map');
-    // sea, island, path (drawn in the map's own 600 × 380 frame)
-    const pts = isl.stations.map(s => [s.at[0] * 6, s.at[1] * 3.8]);
-    const path = pts.map((p, k) => (k ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
-    map.innerHTML = `<svg viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true">
-      <g class="adv-wave" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"><path d="M20 40q15-8 30 0t30 0"/><path d="M470 330q15-8 30 0t30 0"/><path d="M380 30q15-8 30 0t30 0"/></g>
-      <path d="M40 300C20 240 70 180 140 170C200 160 220 110 300 100C380 90 420 40 500 50C570 60 590 120 560 170C530 220 470 240 420 280C360 330 260 350 170 345C100 342 55 335 40 300Z" fill="#F7E3A8"/>
-      <path d="M58 296C42 246 86 192 146 182C206 172 228 124 302 114C376 104 418 60 494 66C556 74 572 124 546 166C518 210 462 230 414 268C356 314 262 334 172 330C108 327 70 322 58 296Z" fill="#8ED36B"/>
-      <g fill="#5FAF4A"><circle cx="120" cy="215" r="16"/><circle cx="138" cy="205" r="12"/><circle cx="420" cy="200" r="15"/><circle cx="246" cy="300" r="14"/><circle cx="520" cy="120" r="12"/></g>
-      <path d="${path}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" opacity=".95"/></svg>`;
+    map.append(pixelIsland(isl, A, nextS));
     map.append(h('div', { class: 'adv-title' }, isl.name, h('small', null, isl.sub)));
     isl.stations.forEach((st, s) => {
       const tp = topicOf(isl, s);
@@ -279,24 +405,18 @@
       b.onclick = () => { api.sfx.tap(); if (lock) { api.toast(L('Bé giúp ISA qua trạm trước đã nhé!', 'Help ISA through the stop before first!')); return; } showIntro(iIdx, s); };
       map.append(b);
     });
-    // ISA waits by the next stop (or the last one when all are done)
-    const at = isl.stations[nextS < 0 ? isl.stations.length - 1 : nextS].at;
-    const rover = el('div', 'adv-rover'); rover.append(api.mascot(nextS < 0 ? 'cheer' : 'happy'));
-    // above the stop, or beside it (on its left) when the stop is near the top edge of the map
-    if (at[1] < 36) { rover.style.left = (at[0] - 12) + '%'; rover.style.top = (at[1] + 9) + '%'; } else { rover.style.left = at[0] + '%'; rover.style.top = (at[1] - 9) + '%'; }
-    map.append(rover);
     // friends and the paint shop
     const pals = el('div', 'adv-pals');
     Object.keys(PALS).forEach(id => {
       const p = PALS[id], has = A.pals.includes(id);
       pals.append(h('div', { class: 'adv-palcard' + (has ? '' : ' off') }, palEl(id), h('div', null, h('b', null, has ? p.name : '???'), has ? `${p.power}: ${p.about}` : L('Gỡ rối ở một trạm để gặp bạn này', 'Fix a stop to meet this friend'))));
     });
-    const lv = levelOf(api.state());
-    const shop = h('div', { class: 'card adv-box' }, h('h3', null, L('🤖 ISA và tiệm sơn', '🤖 ISA and the paint shop')),
+    const own = ownedAcc(A);
+    const shop = h('div', { class: 'card adv-box' }, h('h3', null, L('🎒 Tủ đồ của ISA', '🎒 ISA\'s wardrobe')),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, isaEl('happy', 'mini-mascot'), h('div', { style: { flex: '1', fontWeight: '700', color: 'var(--ink-2)' } },
-        h('b', { style: { display: 'block', color: 'var(--ink)', fontSize: '17px' } }, `${L('ISA cấp', 'ISA level')} ${lv}/${UPGRADES.length} ` + UPGRADES.slice(0, lv).map(u => u.icon).join('')),
-        lv < UPGRADES.length ? L(`Gỡ rối thêm 1 trạm để có: ${UPGRADES[lv].name}. Dùng ⭐ để sơn màu mới.`, `Fix one more stop for: ${UPGRADES[lv].name}. Use ⭐ to paint ISA.`) : L('ISA đã đủ bộ đồ! Dùng ⭐ để sơn màu mới.', 'ISA has every part! Use ⭐ to paint ISA.'))),
-      h('button', { class: 'btn teal', onclick: () => { api.sfx.tap(); showShop(iIdx); } }, L('Vào tiệm sơn ▶', 'Open the shop ▶')));
+        h('b', { style: { display: 'block', color: 'var(--ink)', fontSize: '17px' } }, `${L('Phụ kiện', 'Accessories')} ${own.length}/${ACC.length} ` + own.map(id => accById(id).icon).join('')),
+        L('Gỡ rối mỗi trạm được một phụ kiện mới. Vào tủ đồ để đeo, tháo, mua thêm và sơn màu cho ISA.', 'Each fixed stop gives a new accessory. Open the wardrobe to wear, buy and paint.'))),
+      h('button', { class: 'btn teal', onclick: () => { api.sfx.tap(); showShop(iIdx); } }, L('Vào tủ đồ ▶', 'Open the wardrobe ▶')));
     shop.querySelector('.mini-mascot').style.width = '74px';
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in');
     inn.append(map, h('div', { class: 'adv-row' }, h('div', { class: 'card adv-box' }, h('h3', null, L('🤖 Bạn đồng hành', '🤖 Robot friends')), pals), shop));
@@ -443,9 +563,10 @@
     function win() {
       clearTimers();
       const first = !A.cleared[keyOf(isl, s)];
-      const lvBefore = levelOf(api.state());
+      const ownBefore = ownedAcc(A);
       A.cleared[keyOf(isl, s)] = 1;
-      const lvNow = levelOf(api.state()), up = lvNow > lvBefore ? UPGRADES[lvNow - 1] : null;
+      const up = ownedAcc(A).map(accById).find(x => !ownBefore.includes(x.id)) || null;
+      if (up) A.wear[up.slot] = up.id;   // the new accessory goes straight on
       const S = api.state(); S.coins += 3;
       const gift = st.pal && !A.pals.includes(st.pal) ? st.pal : null;
       if (gift) A.pals.push(gift);
@@ -459,14 +580,14 @@
       if (gift) later(() => { hero.classList.add('poof'); later(() => { hero.innerHTML = ''; hero.classList.remove('poof'); const pe = palEl(gift, true); pe.classList.add('born'); hero.append(pe); }, 450); }, 1400);
       const card = h('div', { class: 'card adv-end' }, hero, h('h2', null, L('Gỡ rối thành công! 🎉', 'All fixed! 🎉')), h('p', null, text),
         h('p', { style: { color: '#B7791F' } }, '+3 ⭐'),
-        up ? h('div', { class: 'adv-gift adv-up' }, isaEl('cheer', 'adv-upisa'), h('div', null, h('b', null, `${L('ISA lên cấp', 'ISA levels up to')} ${lvNow}! ${up.icon}`), L(`Được gắn thêm: ${up.name}. Bé xem ISA ở màn hình chính nhé!`, `New part: ${up.name}. Look at ISA on the home screen!`))) : null,
+        up ? h('div', { class: 'adv-gift adv-up' }, isaEl('cheer', 'adv-upisa'), h('div', null, h('b', null, `${L('Phụ kiện mới', 'New accessory')}: ${up.icon} ${up.name}!`), L('ISA đeo vào rồi nè! Bé vào Tủ đồ để thay đồ cho ISA nhé.', 'ISA is wearing it! Open the wardrobe to change.'))) : null,
         gift ? h('div', { class: 'adv-gift' }, palEl(gift), h('div', null, h('b', null, `${PALS[gift].name} · ${PALS[gift].power}`), PALS[gift].about)) : null,
         h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
           !last ? h('button', { class: 'btn', onclick: () => { api.sfx.tap(); showIntro(iIdx, s + 1); } }, L('Trạm tiếp ▶', 'Next stop ▶')) : null));
       const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(card); wrap.append(inn);
       api.screen(api.topbar(isl.name, tp ? tp.title : '', api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
-      api.speak(text + (up ? L(` ISA lên cấp ${lvNow}, được gắn thêm ${up.name}!`, ` ISA is now level ${lvNow} with a new part: ${up.name}!`) : '') + (last && first ? L(' Bé đã gỡ rối cả đảo Mầm Xanh!', ' You fixed the whole island!') : ''));
+      api.speak(text + (up ? L(` Bé nhận được phụ kiện mới: ${up.name}!`, ` You got a new accessory: ${up.name}!`) : '') + (last && first ? L(' Bé đã gỡ rối cả đảo Mầm Xanh!', ' You fixed the whole island!') : ''));
     }
     function lose() {
       clearTimers();
@@ -489,22 +610,41 @@
     later(() => say(L('Bé ơi, trả lời đúng để ISA bắn tia sửa lỗi nhé!', 'Answer right and ISA fires the fixing beam!'), 2600), 300);
   }
 
-  /* ---------- 3. the paint shop ---------- */
+  /* ---------- 3. ISA's wardrobe: accessories (wear / take off / buy) and paint ---------- */
   function showShop(iIdx) {
     css(); clearTimers();
     const A = adv(), h = api.h, S = api.state();
+    const own = ownedAcc(A);
     const prev = el('div', 'adv-shopisa'); prev.append(api.mascot('cheer'));
+    const accGrid = el('div', 'adv-paints');
+    ACC.forEach(x => {
+      const has = own.includes(x.id), worn = A.wear[x.slot] === x.id;
+      const mini = el('div', 'mini'); mini.append(decorate(V.render('mascot', { mood: 'happy' }, {}), S, { [x.slot]: x.id }));
+      const how = worn ? L('✓ Đang đeo · chạm để tháo', '✓ Wearing · tap to take off') : has ? L('Chạm để đeo', 'Tap to wear')
+        : x.price ? `${x.price} ⭐` : L(`Gỡ rối trạm ${x.from + 1}`, `Fix stop ${x.from + 1}`);
+      const b = h('button', { class: 'adv-paint' + (worn ? ' on' : '') + (has || x.price ? '' : ' locked') }, mini, `${x.icon} ${x.name}`, h('span', { class: 'price' }, how), h('span', { class: 'slot' }, `(${SLOT_NAME[x.slot]})`));
+      b.onclick = () => {
+        if (worn) { delete A.wear[x.slot]; api.sfx.tap(); api.save(); return showShop(iIdx); }
+        if (!has) {
+          if (!x.price) { api.toast(L(`Bé gỡ rối trạm ${x.from + 1} để nhận ${x.name} nhé!`, `Fix stop ${x.from + 1} to get the ${x.name}!`)); return; }
+          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé gỡ rối thêm để có sao nhé!`, `You need ${x.price} ⭐ — fix more stops to earn stars!`)); return; }
+          S.coins -= x.price; A.items.push(x.id);
+        }
+        api.sfx.good(); A.wear[x.slot] = x.id; api.save(); showShop(iIdx);
+      };
+      accGrid.append(b);
+    });
     const grid = el('div', 'adv-paints');
     PAINTS.forEach(p => {
-      const own = A.paints.includes(p.id);
-      const mini = el('div', 'mini'); mini.append(api.mascot('happy'));
+      const ownP = A.paints.includes(p.id);
+      const mini = el('div', 'mini'); mini.append(V.render('mascot', { mood: 'happy' }, {}));
       // each sample shows its own colour (an inline style wins over the paint in use)
       mini.querySelectorAll('[fill="#F47A2A"], [fill="#f47a2a"]').forEach(n => { n.style.fill = p.color; });
       mini.querySelectorAll('[fill="#E0651A"], [fill="#e0651a"]').forEach(n => { n.style.fill = `color-mix(in srgb, ${p.color} 80%, #000)`; });
-      const b = h('button', { class: 'adv-paint' + (A.paint === p.id ? ' on' : '') }, mini, p.name, h('span', { class: 'price' }, A.paint === p.id ? L('✓ Đang dùng', '✓ In use') : own ? L('Đã có', 'Yours') : `${p.price} ⭐`));
+      const b = h('button', { class: 'adv-paint' + (A.paint === p.id ? ' on' : '') }, mini, p.name, h('span', { class: 'price' }, A.paint === p.id ? L('✓ Đang dùng', '✓ In use') : ownP ? L('Đã có', 'Yours') : `${p.price} ⭐`));
       b.onclick = () => {
         if (A.paint === p.id) return;
-        if (!own) {
+        if (!ownP) {
           if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé gỡ rối thêm để có sao nhé!`, `You need ${p.price} ⭐ — fix more stops to earn stars!`)); return; }
           S.coins -= p.price; A.paints.push(p.id);
         }
@@ -513,9 +653,10 @@
       grid.append(b);
     });
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in');
-    inn.append(h('div', { class: 'card adv-box' }, prev, h('h3', { style: { textAlign: 'center' } }, L('Chọn màu sơn cho ISA', 'Pick a colour for ISA')), grid));
+    inn.append(h('div', { class: 'card adv-box' }, prev, h('h3', { style: { textAlign: 'center' } }, L('🎒 Phụ kiện · mỗi chỗ đeo một món', '🎒 Accessories · one per spot')), accGrid),
+      h('div', { class: 'card adv-box' }, h('h3', { style: { textAlign: 'center' } }, L('🎨 Màu sơn', '🎨 Paint')), grid));
     wrap.append(inn);
-    api.screen(api.topbar(L('🎨 Tiệm sơn', '🎨 Paint shop'), L('Màu mới sẽ có ở mọi màn của ISA', 'The new colour shows on every screen'), api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
+    api.screen(api.topbar(L('🎒 Tủ đồ của ISA', '🎒 ISA\'s wardrobe'), L('Đồ ISA đeo sẽ hiện ở mọi màn, cả màn hình chính', 'What ISA wears shows on every screen'), api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
   }
 
   window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, decorate, _q: () => curQ };
