@@ -407,11 +407,12 @@
       const line = `M${isaN(S.X)},${isaN(S.Y)} L${isaN(W.X)},${isaN(W.Y)}`;
       // drawn flat (no time), the CSS swing and wave still move the arm about its shoulder
       const css = T != null ? '' : (mood === 'cheer' && animate ? ` class="viz-wave" style="transform-origin:${isaN(S.X)}px 130px;animation-delay:${i * 0.25}s"` : ` class="isa-arm-${nm}" style="transform-origin:${isaN(S.X)}px 130px"`);
-      const arm = `<g${css}><path d="${line}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>`
+      // where the near sleeve meets the body, a patch of suit colour (kept inside the body) hides the outline of its
+      // rounded end; it goes under the sleeve's fill and the hand, so a hand near the shoulder is never covered
+      const patch = isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : '';
+      const arm = `<g${css}><path d="${line}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>${patch}`
         + `<path d="${line}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>${band}`
-        + `<circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.5" fill="${ISA_SHOE}"/></g>`
-        // where the near sleeve meets the body, a patch of suit colour (kept inside the body) hides its rounded end
-        + (isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : '');
+        + `<circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.5" fill="${ISA_SHOE}"/></g>`;
       (isNear ? near : far).push({ d: M.d, svg: arm });
     });
     // ear pods on the sides of the head: the outer face shows a ring and an orange light
