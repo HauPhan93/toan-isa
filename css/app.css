@@ -1272,3 +1272,12 @@ body.no-voice .say-btn { display: none; }
 /* landscape tablets about 1080 px wide: "0/11 bài · ⭐ 0" was 4 px too wide for a Học kì button */
 @media (orientation: landscape) and (min-width: 901px) and (max-width: 1150px) { .sem-btn { padding-left: 8px; padding-right: 6px; } .sem-stat { letter-spacing: -.3px; } }
 @media (orientation: landscape) and (min-width: 901px) and (max-width: 1060px) { .sem-stat { font-size: 11px; } }
+
+/* home: the "🗺️ Phiêu lưu" button beside the stars opens ISA's island adventure (js/adventure.js) */
+.adv-pill { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px; border-radius: 22px; flex: none;
+  background: linear-gradient(180deg, #FF9A4D, #F47A2A); color: #fff; font-weight: 900; font-size: 17px; box-shadow: 0 4px 0 #C95A14, 0 6px 14px rgba(0, 0, 0, .15); animation: advPillBob 3s ease-in-out infinite; }
+.adv-pill .e { font-size: 20px; }
+.adv-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 #C95A14; }
+@keyframes advPillBob { 0%, 80%, 100% { transform: none; } 88% { transform: rotate(-4deg) scale(1.06); } 94% { transform: rotate(3deg); } }
+@media (max-width: 640px) { .adv-pill { height: 40px; padding: 0 10px; } .adv-pill .t { display: none; } .adv-pill .e { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .adv-pill { animation: none; } }

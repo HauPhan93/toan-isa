@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v78';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v79';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -727,7 +727,7 @@
       more('📖', '#F47A2A', tx('Lịch sử Toán học', 'History of Maths'), tx('Toán ra đời thế nào các bé nhỉ?', 'How did maths begin, kids?'), () => openStory())));
     const m = h('div', { class: 'mascot-wrap' }, mascot('happy'));
     screen(
-      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [coinPill(), parentBtn()]),
+      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [advBtn(), coinPill(), parentBtn()]),
       h('div', { class: 'home' },
         h('div', { class: 'hero' },
           h('div', { class: 'speech' }, `${hi} ${greet}`),
@@ -2157,6 +2157,9 @@
       grade: gradeOf(kind.grade), topic: null, custom: { back, label: tx('🧩 Về dạng toán', '🧩 Back to the kinds') },
     }),
   });
+  // "ISA phiêu lưu" (js/adventure.js): the island adventure, opened from the button beside the stars on the home screen
+  function openAdventure() { if (window.Adventure) Adventure.open(moduleApi()); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
+  const advBtn = () => h('button', { class: 'adv-pill', 'aria-label': tx('ISA phiêu lưu', 'ISA adventure'), onclick: () => { sfx.tap(); openAdventure(); } }, h('span', { class: 'e' }, '🗺️'), h('span', { class: 't' }, tx('Phiêu lưu', 'Adventure')));
   function openStory(at) { if (window.Story) Story.open(moduleApi(), at); else toast(tx('Cuốn sách đang được soạn…', 'The book is coming soon…')); }
   function showKinds(n, id) { if (window.Kinds) Kinds.open(moduleApi(), n, id); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
 
@@ -2164,6 +2167,7 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache unavailable */ });
   }
+  if (window.Adventure) Adventure.applyPaint(S);   // ISA wears the paint chosen in the adventure's shop
   // Allow deep link for testing: #lesson=<id> or #grade=<n>
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.get('lesson') && LESSONS.has(hash.get('lesson'))) { startLesson(hash.get('lesson')); }
