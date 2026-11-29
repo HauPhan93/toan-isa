@@ -308,13 +308,14 @@
       path(ig, 'M-7,27 Q-10,37 -3,40 M7,27 Q10,37 3,40', 'none', '#7F909B', 5);
     });
     // treads
-    [[42, 98], [102, 158]].forEach(([x0, x1]) => {
+    // the tracks are narrow seen from the front (user, 2026-11-29: half as wide as before)
+    [[50, 78], [122, 150]].forEach(([x0, x1]) => {
       // a crawler track seen from the front: the belt with its shoes across, the idler's rim in the middle
       const cx = (x0 + x1) / 2;
       rect(bob, x0 - 2, 174, x1 - x0 + 4, 34, 6, '#3E5566');
-      [178, 184, 190, 196, 202].forEach(y => rect(bob, cx - 25, y, 50, 2.6, 1.3, '#56708A'));
-      rect(bob, cx - 7, 179, 14, 24, 7, '#C9D6DE', '#9AA9B3', 2);
-      rect(bob, cx - 7, 189.5, 14, 3, 0, '#9AA9B3');
+      [178, 184, 190, 196, 202].forEach(y => rect(bob, cx - 11, y, 22, 2.6, 1.3, '#56708A'));
+      rect(bob, cx - 5, 179, 10, 24, 5, '#C9D6DE', '#9AA9B3', 2);
+      rect(bob, cx - 5, 189.5, 10, 3, 0, '#9AA9B3');
     });
     // neck + body
     rect(bob, 88, 92, 24, 16, 4, '#B7C4CC');

@@ -34,8 +34,8 @@
   const g = (tr, body, extra) => `<g transform="${tr}"${extra || ''}>${body}</g>`;
 
   // the end of a track seen from the front (centred on x = tc): shoes across the belt, the idler's rim in the middle
-  const FRONT_TRACK = tc => [178, 184, 190, 196, 202].map(y => `<rect x="${tc - 25}" y="${y}" width="50" height="2.6" rx="1.3" fill="#56708A"/>`).join('')
-    + `<rect x="${tc - 7}" y="179" width="14" height="24" rx="7" fill="#C9D6DE" stroke="#9AA9B3" stroke-width="2"/><rect x="${tc - 7}" y="189.5" width="14" height="3" fill="#9AA9B3"/>`;
+  const FRONT_TRACK = tc => [178, 184, 190, 196, 202].map(y => `<rect x="${tc - 11}" y="${y}" width="22" height="2.6" rx="1.3" fill="#56708A"/>`).join('')
+    + `<rect x="${tc - 5}" y="179" width="10" height="24" rx="5" fill="#C9D6DE" stroke="#9AA9B3" stroke-width="2"/><rect x="${tc - 5}" y="189.5" width="10" height="3" fill="#9AA9B3"/>`;
   // the side of a track, drawn along u (back −34 … front +34): frame, drive sprocket, road roller, idler, shoes
   const SIDE_TRACK = (() => {
     let teeth = '';
@@ -74,8 +74,8 @@
       });
     }
     if (has('fire')) {
-      [[-62, '<path d="M38 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M38 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
-       [62, '<path d="M162 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M162 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
+      [[-50, '<path d="M50 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M50 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
+       [50, '<path d="M150 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M150 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
         const d = depth(c, s, x, -10);
         (d < 0 ? far : near).push({ d, svg: g(board(c, s, x, -10), `<g class="isa-fire">${f}</g>`) });
       });
@@ -87,8 +87,8 @@
     b.push(`<circle cx="100" cy="10" r="7.5" fill="${mood === 'cheer' ? SUN : ORANGE}" stroke="#FFFFFF" stroke-width="2"/>`);
 
     // treads: the further one first
-    [-30, 30].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
-      const X = projX(c, s, t.x, 0), w = halfW(c, s, 28, 34, 8), tc = 100 + t.x;
+    [-36, 36].map(x => ({ x, d: depth(c, s, x, 0) })).sort((p, q) => p.d - q.d).forEach(t => {
+      const X = projX(c, s, t.x, 0), w = halfW(c, s, 14, 34, 6), tc = 100 + t.x;
       // a crawler track (user, 2026-11-29: front elevation 2 wheels, side elevation 3): seen from the side, the belt
       // with its shoes runs round the drive sprocket at the back, the idler at the front and a road roller under the
       // frame; seen from the front, the belt's shoes cross it and the idler's rim shows in the middle
@@ -96,7 +96,7 @@
       const end = FRONT_TRACK(tc);
       if (front) b.push(g(plane(c, s, 34), end));
       if (back) b.push(g(plane(c, s, -34), end));
-      const sx = t.x + Math.sign(t.x) * 28, facing = -Math.sign(t.x) * s;
+      const sx = t.x + Math.sign(t.x) * 14, facing = -Math.sign(t.x) * s;
       if (facing > 0.12) b.push(g(`matrix(${s.toFixed(4)},0,0,1,${n1(100 + sx * c)},0)`, SIDE_TRACK));
     });
 
