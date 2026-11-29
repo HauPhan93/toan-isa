@@ -220,12 +220,15 @@
   // prices (user, 2026-11-29: too cheap before): a lesson pays up to 15 ⭐ and a test up to 10, so each item takes
   // roughly 3–10 good lessons
   const PAINTS = [
-    { id: 'orange', color: '#F47A2A', name: L('Cam ISA', 'ISA orange'), price: 0 },
-    { id: 'berry', color: '#EC5C8F', name: L('Hồng dâu', 'Berry pink'), price: 40 },
-    { id: 'sky', color: '#3B9BE8', name: L('Xanh trời', 'Sky blue'), price: 40 },
-    { id: 'leaf', color: '#2FB36B', name: L('Xanh lá', 'Leaf green'), price: 60 },
-    { id: 'grape', color: '#8B5CF6', name: L('Tím nho', 'Grape'), price: 60 },
-    { id: 'sun', color: '#E8A90C', name: L('Vàng nắng', 'Sunshine'), price: 80 },
+    // a paint colours ISA's suit; `ink` is the contrasting colour of its name, collar, antenna ball and ear lights
+    // (user, 2026-11-29: the suit takes the paint, the small parts the opposite colour so the two do not clash).
+    // The first is ISA's own white suit with orange (its id stays 'orange' for old saves).
+    { id: 'orange', color: '#F4F8FA', ink: '#F47A2A', name: L('Trắng ISA', 'ISA white'), price: 0 },
+    { id: 'berry', color: '#EC5C8F', ink: '#FFFFFF', name: L('Hồng dâu', 'Berry pink'), price: 40 },
+    { id: 'sky', color: '#3B9BE8', ink: '#FFB547', name: L('Xanh trời', 'Sky blue'), price: 40 },
+    { id: 'leaf', color: '#2FB36B', ink: '#FFFFFF', name: L('Xanh lá', 'Leaf green'), price: 60 },
+    { id: 'grape', color: '#8B5CF6', ink: '#FFD84D', name: L('Tím nho', 'Grape'), price: 60 },
+    { id: 'sun', color: '#E8A90C', ink: '#5B3CC4', name: L('Vàng nắng', 'Sunshine'), price: 80 },
   ];
   // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
   // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
@@ -292,12 +295,21 @@
   const topicOf = (isl, s) => { const g = (window.CURRICULUM || []).find(x => x.grade === isl.grade); return g && g.topics[isl.stations[s].topic]; };
   const keyOf = (isl, s) => `g${isl.grade}s${s}`;
 
-  // ISA's colour on every screen: the rover's orange parts take the chosen paint
+  // one paint shown on one picture of ISA (the paint shop's samples), whatever paint ISA wears now
+  function paintSample(node, p) {
+    const set = (sel, prop, v) => node.querySelectorAll(sel).forEach(n => { n.style[prop] = v; });
+    set('[fill="#F4F8FA"]', 'fill', p.color); set('[stroke="#F4F8FA"]', 'stroke', p.color);
+    set('[stroke="#C8D5DE"]', 'stroke', p.id === 'orange' ? '#C8D5DE' : `color-mix(in srgb, ${p.color} 70%, #000)`);
+    set('[stroke="#B7C4CC"]', 'stroke', p.id === 'orange' ? '#B7C4CC' : `color-mix(in srgb, ${p.color} 72%, #000)`);
+    set('[stroke="#E3ECF1"]', 'stroke', p.id === 'orange' ? '#E3ECF1' : `color-mix(in srgb, ${p.color} 55%, #fff)`);
+    set('[fill="#F47A2A"]', 'fill', p.ink); set('[stroke="#F47A2A"]', 'stroke', p.ink);
+  }
+  // ISA's colour on every screen: the suit takes the chosen paint, the small orange parts its ink
   function applyPaint(S) {
     const A = S && S.adv, p = PAINTS.find(x => A && x.id === A.paint);
     const root = document.documentElement;
-    if (p && p.id !== 'orange') { root.style.setProperty('--isa-paint', p.color); root.classList.add('isa-painted'); } else { root.classList.remove('isa-painted'); root.style.removeProperty('--isa-paint'); }
-    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F47A2A"], .isa-painted .viz-mascot [fill="#f47a2a"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#F47A2A"] { stroke: var(--isa-paint); } .isa-painted .viz-mascot [fill="#E0651A"], .isa-painted .viz-mascot [fill="#e0651a"] { fill: color-mix(in srgb, var(--isa-paint) 80%, #000); }'; document.head.append(st); }
+    if (p && p.id !== 'orange') { root.style.setProperty('--isa-paint', p.color); root.style.setProperty('--isa-ink', p.ink); root.classList.add('isa-painted'); } else { root.classList.remove('isa-painted'); root.style.removeProperty('--isa-paint'); root.style.removeProperty('--isa-ink'); }
+    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F4F8FA"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#F4F8FA"] { stroke: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#C8D5DE"] { stroke: color-mix(in srgb, var(--isa-paint) 70%, #000); } .isa-painted .viz-mascot [stroke="#B7C4CC"] { stroke: color-mix(in srgb, var(--isa-paint) 72%, #000); } .isa-painted .viz-mascot [stroke="#E3ECF1"] { stroke: color-mix(in srgb, var(--isa-paint) 55%, #fff); } .isa-painted .viz-mascot [fill="#F47A2A"] { fill: var(--isa-ink); } .isa-painted .viz-mascot [stroke="#F47A2A"] { stroke: var(--isa-ink); }'; document.head.append(st); }
   }
 
   /* ---------- pictures (our own drawings) ---------- */
@@ -695,8 +707,7 @@
       const ownP = A.paints.includes(p.id);
       const mini = el('div', 'mini'); mini.append(V.render('mascot', { mood: 'happy' }, {}));
       // each sample shows its own colour (an inline style wins over the paint in use)
-      mini.querySelectorAll('[fill="#F47A2A"], [fill="#f47a2a"]').forEach(n => { n.style.fill = p.color; });
-      mini.querySelectorAll('[fill="#E0651A"], [fill="#e0651a"]').forEach(n => { n.style.fill = `color-mix(in srgb, ${p.color} 80%, #000)`; });
+      paintSample(mini, p);
       const b = h('button', { class: 'adv-paint' + (A.paint === p.id ? ' on' : '') }, mini, p.name, h('span', { class: 'price' }, A.paint === p.id ? L('✓ Đang dùng', '✓ In use') : ownP ? L('Đã có', 'Yours') : `${p.price} ⭐`));
       b.onclick = () => {
         if (A.paint === p.id) return;

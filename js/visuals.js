@@ -309,6 +309,9 @@
    * it turns away, parts behind the body swap in front when ISA turns round. `worn` lists the accessories ISA wears
    * (js/adventure.js); the orange accents keep the fill / stroke #F47A2A so the paint chosen in the wardrobe
    * recolours them. */
+  // the suit (#F4F8FA), its outline (#C8D5DE), seams (#B7C4CC) and wrist bands (#E3ECF1 stroke) take the wardrobe's paint;
+  // the orange accents (#F47A2A: name, collar, antenna ball, ear lights) take a contrasting ink (js/adventure.js)
+  const ISA_SUIT_LINE = '#C8D5DE';
   const ISA_OR = '#F47A2A', ISA_SUIT = '#F4F8FA', ISA_LINE = '#C9D6DE', ISA_SEAM = '#B7C4CC', ISA_SHOE = '#2E4454';
   const isaN = v => Math.round(v * 10) / 10;
   const isaHalfW = (c, s, hw, hd, r) => (hw - r) * Math.abs(c) + (hd - r) * Math.abs(s) + r;
@@ -411,7 +414,7 @@
       // where the near sleeve meets the body, a patch of suit colour (kept inside the body) hides the outline of its
       // rounded end; it goes under the sleeve's fill and the hand, so a hand near the shoulder is never covered
       const patch = isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : '';
-      const arm = `<g${css}><path d="${line}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>${patch}`
+      const arm = `<g${css}><path d="${line}" stroke="${ISA_SUIT_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>${patch}`
         + `<path d="${line}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>${band}`
         + `<circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.5" fill="${ISA_SHOE}"/></g>`;
       (isNear ? near : far).push({ d: M.d, svg: arm });
@@ -455,7 +458,7 @@
       const SX = X, sw = w + 1;
       const sl = SX - sw, sr = SX + sw;
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
-      l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
+      l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2"/>`;
       legs.push(T != null ? `<g transform="translate(0,${(-stepUp(x < 0 ? 0 : 0.5)).toFixed(1)})">${l}</g>` : `<g class="isa-leg-${x < 0 ? 'l' : 'r'}">${l}</g>`);
     });
 
@@ -468,7 +471,7 @@
     const kb = Math.sqrt((46 * c) ** 2 + (40 * s) ** 2) / 46;
     const suitD = isaSuitPath(s), suitT = s < 0 ? 'matrix(-1,0,0,1,200,0)' : 'translate(0,0)';
     b.push(`<defs><clipPath id="${id}b"><path d="${suitD}" transform="${suitT}"/></clipPath><clipPath id="${id}h"><path d="${ISA_HEAD}" transform="${squeeze(Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64)}"/></clipPath></defs>`);
-    b.push(g(suitT, `<path d="${suitD}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
+    b.push(g(suitT, `<path d="${suitD}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
     const shade = (hw, hd, y, h, clip, op) => {
       if (Math.abs(s) < 0.04) return '';
       const sx = s > 0 ? -hw : hw, x0 = projX(sx, -hd), x1 = projX(sx, hd);
