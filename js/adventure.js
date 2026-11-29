@@ -216,13 +216,15 @@
       { topic: 4, hp: 6, color: '#34D399', pal: 'trau', at: [87, 26] },
     ],
   }];
+  // prices (user, 2026-11-29: too cheap before): a lesson pays up to 15 ⭐ and a test up to 10, so each item takes
+  // roughly 3–10 good lessons
   const PAINTS = [
     { id: 'orange', color: '#F47A2A', name: L('Cam ISA', 'ISA orange'), price: 0 },
-    { id: 'berry', color: '#EC5C8F', name: L('Hồng dâu', 'Berry pink'), price: 5 },
-    { id: 'sky', color: '#3B9BE8', name: L('Xanh trời', 'Sky blue'), price: 5 },
-    { id: 'leaf', color: '#2FB36B', name: L('Xanh lá', 'Leaf green'), price: 8 },
-    { id: 'grape', color: '#8B5CF6', name: L('Tím nho', 'Grape'), price: 8 },
-    { id: 'sun', color: '#E8A90C', name: L('Vàng nắng', 'Sunshine'), price: 10 },
+    { id: 'berry', color: '#EC5C8F', name: L('Hồng dâu', 'Berry pink'), price: 40 },
+    { id: 'sky', color: '#3B9BE8', name: L('Xanh trời', 'Sky blue'), price: 40 },
+    { id: 'leaf', color: '#2FB36B', name: L('Xanh lá', 'Leaf green'), price: 60 },
+    { id: 'grape', color: '#8B5CF6', name: L('Tím nho', 'Grape'), price: 60 },
+    { id: 'sun', color: '#E8A90C', name: L('Vàng nắng', 'Sunshine'), price: 80 },
   ];
   // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
   // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
@@ -239,13 +241,13 @@
       svg: '<path d="M52 118C26 100 6 104 2 120c14-2 22 2 26 8-12 0-20 6-20 14 12-6 26-4 40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/><path d="M148 118c26-18 46-14 50 2-14-2-22 2-26 8 12 0 20 6 20 14-12-6-26-4-40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>' },
     { id: 'crown', slot: 'top', icon: '👑', name: L('Vương miện', 'Crown'), from: 4,
       svg: '<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/><g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>' },
-    { id: 'cap', slot: 'top', icon: '🧢', name: L('Mũ lưỡi trai', 'Cap'), price: 6,
+    { id: 'cap', slot: 'top', icon: '🧢', name: L('Mũ lưỡi trai', 'Cap'), price: 60,
       svg: '<path d="M58 50q42-40 84 0z" fill="#3B9BE8" stroke="#2A78BD" stroke-width="2.5"/><path d="M134 47h26q5 0 2 5l-4 5h-28z" fill="#2A78BD"/><circle cx="100" cy="28" r="4" fill="#FFC93C"/>' },
-    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 6,
+    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 80,
       svg: '<circle cx="138" cy="164" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M138 158l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>' },
-    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Bánh xe lửa', 'Rocket wheels'), price: 8,
+    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Bánh xe lửa', 'Rocket wheels'), price: 120,
       svg: '<g class="isa-fire"><path d="M38 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M38 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/><path d="M162 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M162 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/></g>' },
-    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 10, back: true,
+    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true,
       svg: '<rect x="30" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><rect x="150" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><g class="isa-fire"><path d="M33 164q7 22 14 0z" fill="#FF8A3D"/><path d="M153 164q7 22 14 0z" fill="#FF8A3D"/></g>' },
   ];
   const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), wheels: L('bánh xe', 'wheels') };
@@ -676,7 +678,7 @@
         if (worn) { delete A.wear[x.slot]; api.sfx.tap(); api.save(); return showShop(iIdx); }
         if (!has) {
           if (!x.price) { api.toast(L(`Bé gỡ rối trạm ${x.from + 1} để nhận ${x.name} nhé!`, `Fix stop ${x.from + 1} to get the ${x.name}!`)); return; }
-          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé gỡ rối thêm để có sao nhé!`, `You need ${x.price} ⭐ — fix more stops to earn stars!`)); return; }
+          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé còn thiếu ${x.price - S.coins} ⭐. Làm thêm bài luyện tập để có sao nhé!`, `You need ${x.price} ⭐ — ${x.price - S.coins} more. Practise more lessons to earn stars!`)); return; }
           S.coins -= x.price; A.items.push(x.id);
         }
         api.sfx.good(); A.wear[x.slot] = x.id; api.save(); showShop(iIdx);
@@ -694,7 +696,7 @@
       b.onclick = () => {
         if (A.paint === p.id) return;
         if (!ownP) {
-          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé gỡ rối thêm để có sao nhé!`, `You need ${p.price} ⭐ — fix more stops to earn stars!`)); return; }
+          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé còn thiếu ${p.price - S.coins} ⭐. Làm thêm bài luyện tập để có sao nhé!`, `You need ${p.price} ⭐ — ${p.price - S.coins} more. Practise more lessons to earn stars!`)); return; }
           S.coins -= p.price; A.paints.push(p.id);
         }
         api.sfx.good(); A.paint = p.id; api.save(); applyPaint(S); showShop(iIdx);
