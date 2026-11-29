@@ -102,6 +102,17 @@
 .adv-bat { position: absolute; left: 4%; top: 10px; display: flex; gap: 3px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .85); }
 .adv-bat i { width: 12px; height: 18px; border-radius: 3px; background: #2FB36B; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .08); transition: background .3s; }
 .adv-bat i.empty { background: #D9E2E4; }
+.adv-zap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+.adv-ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #7FF3FF; box-shadow: 0 0 14px #7FF3FF, inset 0 0 10px #FFE14D; pointer-events: none; z-index: 3; animation: advRing .6s ease-out forwards; }
+@keyframes advRing { to { transform: scale(5); opacity: 0; } }
+.adv-spark { position: absolute; width: 14px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #FFE14D; box-shadow: 0 0 6px #FFE14D; transform-origin: left center; pointer-events: none; z-index: 3; animation: advSpark .55s ease-out forwards; }
+@keyframes advSpark { from { transform: rotate(var(--a)) translateX(4px) scaleX(1); opacity: 1; } to { transform: rotate(var(--a)) translateX(46px) scaleX(.3); opacity: 0; } }
+.roi.zapped svg { animation: advZapped .7s steps(2) 1, advHit .45s ease; filter: drop-shadow(0 0 6px #7FF3FF) drop-shadow(0 0 2px #fff); }
+@keyframes advZapped { 0%, 100% { filter: drop-shadow(0 0 8px #7FF3FF) brightness(1.9); } 50% { filter: drop-shadow(0 0 4px #FFE14D) brightness(1); } }
+.adv-arena.jolt { animation: advJolt .3s linear; }
+@keyframes advJolt { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+.adv-fly { position: absolute; font-size: 18px; pointer-events: none; z-index: 4; animation: advFly .85s ease-in forwards; }
+@keyframes advFly { to { transform: translate(-30px, -60px) rotate(-360deg) scale(.3); opacity: 0; } }
 .adv-beam { position: absolute; height: 12px; border-radius: 6px; transform-origin: left center; pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 233, 120, .2), #FFE978 30%, #9FF3FF); box-shadow: 0 0 14px #FFE978, 0 0 28px rgba(159, 243, 255, .8); animation: advBeam .55s ease-out forwards; }
 @keyframes advBeam { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
@@ -120,7 +131,10 @@
 .adv-msg.hint { background: #FFF6DB; color: #7A5600; } .adv-msg.how { background: #E3F7EC; color: #13693E; white-space: pre-line; }
 .adv-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .adv-disp { min-height: 58px; border-radius: 16px; background: #F2FAFA; box-shadow: inset 0 0 0 3px #D6EFED; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 32px; font-weight: 900; color: var(--ink); }
-.adv-disp .ph { color: #B4CBCF; } .adv-disp .unit { font-size: 18px; color: var(--ink-2); }
+.adv-disp .ph { color: #B4CBCF; }
+.adv-disp .caret { color: var(--orange, #F47A2A); font-weight: 400; animation: advCaret 1s steps(2) infinite; margin-right: -4px; }
+@keyframes advCaret { 50% { opacity: 0; } }
+.adv-ones { font-size: 14px; font-weight: 800; color: #0E6E6A; background: #E9F8F7; border-radius: 10px; padding: 6px 10px; text-align: center; } .adv-disp .unit { font-size: 18px; color: var(--ink-2); }
 .adv-disp.wrong { box-shadow: inset 0 0 0 3px var(--bad, #E5484D); animation: shake .4s; }
 .adv-row1 { display: flex; gap: 10px; align-items: stretch; } .adv-row1 .adv-disp { flex: 1; min-width: 0; } .adv-row1 .btn { flex: none; }
 .adv-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -458,15 +472,50 @@
     const say = (text, ms) => { arena.querySelectorAll('.adv-say').forEach(e => e.remove()); const b = el('div', 'adv-say', text); arena.append(b); later(() => b.remove(), ms || 2200); };
     const setIsa = mood => { isa.innerHTML = ''; isa.append(api.mascot(mood)); };
     const drawBars = () => { [...hpBar.children].forEach((e, k) => e.classList.toggle('gone', k >= hp)); [...batBar.children].forEach((e, k) => e.classList.toggle('empty', k >= bat)); };
-    // the beam from ISA to the Tangler, and a burst where it lands
+    // ISA's electric blast (user, 2026-11-29: "lúc trừ điểm rối số phải có hiệu ứng chưởng điện"): a jagged bolt that
+    // flickers from ISA to the Tangler, a ring and sparks where it lands, the Tangler lit up and shaking, and one tangle
+    // flying off the bar
+    const jag = (x0, y0, x1, y1, amp, n) => {
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      const out = [[x0, y0]];
+      for (let i = 1; i < n; i++) { const t = i / n, o = (Math.random() * 2 - 1) * amp * Math.sin(Math.PI * t); out.push([x0 + dx * t + nx * o, y0 + dy * t + ny * o]); }
+      out.push([x1, y1]);
+      return out.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    };
     const beam = () => {
       const ar = arena.getBoundingClientRect(), a = isa.getBoundingClientRect(), r = roi.getBoundingClientRect();
-      const x0 = a.right - ar.left - a.width * 0.25, y0 = a.top - ar.top + a.height * 0.42, x1 = r.left - ar.left + r.width * 0.45, y1 = r.top - ar.top + r.height * 0.55;
-      const b = el('div', 'adv-beam'); b.style.left = x0 + 'px'; b.style.top = y0 + 'px'; b.style.width = Math.hypot(x1 - x0, y1 - y0) + 'px';
-      b.style.transform = `rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`; b.style.setProperty('transform-origin', 'left center');
-      b.style.animationName = 'none'; void b.offsetWidth; b.style.animationName = '';
-      arena.append(b); later(() => b.remove(), 700);
-      later(() => { const bm = el('div', 'adv-boom', '✨'); bm.style.left = x1 + 'px'; bm.style.top = y1 + 'px'; arena.append(bm); later(() => bm.remove(), 800); roi.classList.remove('hit'); void roi.offsetWidth; roi.classList.add('hit'); }, 320);
+      const x0 = a.right - ar.left - a.width * 0.22, y0 = a.top - ar.top + a.height * 0.45, x1 = r.left - ar.left + r.width * 0.5, y1 = r.top - ar.top + r.height * 0.55;
+      const zap = document.createElementNS(NS, 'svg');
+      zap.setAttribute('class', 'adv-zap'); zap.setAttribute('viewBox', `0 0 ${ar.width} ${ar.height}`);
+      arena.append(zap);
+      setIsa('cheer');
+      const amp = Math.max(10, Math.hypot(x1 - x0, y1 - y0) * 0.07);
+      let k = 0;
+      const flick = () => {
+        if (!zap.isConnected) return;
+        const main = jag(x0, y0, x1, y1, amp, 12);
+        const mid = main.split(' ')[5].split(',').map(Number);
+        const fork = jag(mid[0], mid[1], mid[0] + (x1 - x0) * 0.22, mid[1] + (Math.random() < 0.5 ? -1 : 1) * amp * 2.2, amp * 0.5, 5);
+        zap.innerHTML = `<polyline points="${main}" fill="none" stroke="#7FF3FF" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
+          <polyline points="${main}" fill="none" stroke="#FFE14D" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline points="${main}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <polyline points="${fork}" fill="none" stroke="#FFE14D" stroke-width="3.5" stroke-linejoin="round" opacity=".9"/>
+          <circle cx="${x0}" cy="${y0}" r="${8 + (k % 2) * 4}" fill="#FFF7B0" opacity=".9"/>`;
+        if (++k < 6) later(flick, 70); else later(() => zap.remove(), 90);
+      };
+      flick();
+      later(() => {
+        // where it lands: a ring, sparks, a ⚡, the Tangler lit up and shaking
+        const ring = el('div', 'adv-ring'); ring.style.left = x1 + 'px'; ring.style.top = y1 + 'px'; arena.append(ring); later(() => ring.remove(), 650);
+        for (let i = 0; i < 8; i++) { const sp = el('i', 'adv-spark'); sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; sp.style.setProperty('--a', (i * 45 + Math.random() * 20) + 'deg'); arena.append(sp); later(() => sp.remove(), 600); }
+        const bm = el('div', 'adv-boom', '⚡'); bm.style.left = x1 + 'px'; bm.style.top = y1 + 'px'; arena.append(bm); later(() => bm.remove(), 800);
+        roi.classList.remove('hit', 'zapped'); void roi.offsetWidth; roi.classList.add('hit', 'zapped');
+        arena.classList.remove('jolt'); void arena.offsetWidth; arena.classList.add('jolt');
+        // one tangle flies off the bar
+        const left = [...hpBar.children].filter(e => !e.classList.contains('gone')), t = left[left.length - 1];
+        if (t) { const tr = t.getBoundingClientRect(), fly = el('div', 'adv-fly', '🌀'); fly.style.left = (tr.left - ar.left) + 'px'; fly.style.top = (tr.top - ar.top) + 'px'; arena.append(fly); later(() => fly.remove(), 900); }
+      }, 260);
+      later(() => setIsa('happy'), 900);
     };
     // question board and answer pad
     const board = el('div', 'adv-board'), pad = el('div', 'card adv-pad');
@@ -484,16 +533,27 @@
       const A2 = q.answer;
       if (A2.kind === 'number') {
         const disp = el('div', 'adv-disp');
-        const draw = () => { disp.innerHTML = ''; disp.append(input ? document.createTextNode(api.prettyInput(input)) : el('span', 'ph', '?')); if (A2.unit) disp.append(el('span', 'unit', A2.unit)); fire.disabled = !input; };
+        // Lớp 1–2 type the ones first, as in a written column sum (user, 2026-11-29: "toán lớp 2 phải là gõ hàng đơn vị trước"):
+        // each new digit goes in on the left of the ones already typed
+        const onesFirst = isl.grade <= 2;
+        const draw = () => {
+          disp.innerHTML = '';
+          if (onesFirst) disp.append(el('span', 'caret', '▏'));
+          disp.append(input ? document.createTextNode(api.prettyInput(input)) : el('span', 'ph', '?'));
+          if (A2.unit) disp.append(el('span', 'unit', A2.unit));
+          fire.disabled = !input;
+        };
         const fire = h('button', { class: 'btn', disabled: true, onclick: () => answer(Math.abs(U.parseNum(input) - A2.value) < 1e-9, disp) }, L('Bắn tia ⚡', 'Fire ⚡'));
         const keys = el('div', 'adv-keys keypad');
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].forEach(c => keys.append(h('button', { class: 'key' + (c === ',' || c === '⌫' ? ' fn' : ''), onclick: () => {
           if (busy) return; api.sfx.tap(); disp.classList.remove('wrong');
-          if (c === '⌫') input = input.slice(0, -1); else if (c === ',') { if (!input.includes(',')) input = (input || '0') + ','; } else if (input.replace(',', '').length < 7) input = (input === '0' ? '' : input) + c;
+          if (onesFirst) { if (c === '⌫') input = input.slice(1); else if (/\d/.test(c) && input.length < 7) input = c + input; }
+          else if (c === '⌫') input = input.slice(0, -1); else if (c === ',') { if (!input.includes(',')) input = (input || '0') + ','; } else if (input.replace(',', '').length < 7) input = (input === '0' ? '' : input) + c;
           draw();
         } }, c)));
         draw();
         pad.append(h('div', { class: 'adv-row1' }, disp, fire), keys);
+        if (onesFirst) { pad.insertBefore(el('div', 'adv-ones', L('✍️ Gõ hàng đơn vị trước, rồi đến hàng chục, hàng trăm', '✍️ Type the ones first, then the tens and hundreds')), pad.firstChild); const ck = [...keys.children].find(k => k.textContent === ','); if (ck) { ck.disabled = true; ck.style.visibility = 'hidden'; } }
         onUsePower.clear = () => { input = ''; draw(); };
       } else {
         const opts = el('div', 'adv-opts');
