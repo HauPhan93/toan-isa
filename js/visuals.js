@@ -233,6 +233,17 @@
 .viz-wave{animation:viz-wave .9s ease-in-out infinite}
 @keyframes viz-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .viz-blink{transform-box:fill-box;transform-origin:center;animation:viz-blink 4.5s ease-in-out infinite}
+@keyframes isa-step{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-4px)}}
+.isa-walk .isa-leg-l{animation:isa-step .8s ease-in-out infinite}
+.isa-walk .isa-leg-r{animation:isa-step .8s ease-in-out -.4s infinite}
+@keyframes isa-swing{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+.isa-walk .isa-arm-l{animation:isa-swing .8s ease-in-out infinite}
+.isa-walk .isa-arm-r{animation:isa-swing .8s ease-in-out -.4s infinite}
+.isa-fire{animation:isa-fire .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes isa-fire{to{transform:scaleX(1.25);opacity:.8}}
+.isa-glow{animation:isa-glow 1.6s ease-in-out infinite}
+@keyframes isa-glow{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.isa-walk *,.isa-fire,.isa-glow{animation:none!important}}
 @keyframes viz-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .viz-pulse{animation:viz-pulse 1.6s ease-in-out infinite}
 .viz-sel{transition:opacity .2s}
@@ -290,72 +301,178 @@
   /* =====================================================================
    * mascot — the original ISA rover
    * ===================================================================== */
+  /* ISA, the robot in a white one-piece suit (user's sketches, 2026-11-29): a round helmet head with an antenna, a
+   * dark visor dipped at the top whose cheeks follow the head, two ear pods, a pear-shaped suit (the fullness low at
+   * the hips) with seams round the trousers, sturdy arms with round dark hands, short legs and U-shaped shoes that
+   * can walk. Drawn for a turn angle θ (0 = facing the child) so the same picture serves the flat mascot and the 3D
+   * spin (js/isa3d.js): volumes widen and narrow with the angle, flat details sit on a face of the body and squash as
+   * it turns away, parts behind the body swap in front when ISA turns round. `worn` lists the accessories ISA wears
+   * (js/adventure.js); the orange accents keep the fill / stroke #F47A2A so the paint chosen in the wardrobe
+   * recolours them. */
+  const ISA_OR = '#F47A2A', ISA_SUIT = '#F4F8FA', ISA_LINE = '#C9D6DE', ISA_SEAM = '#B7C4CC', ISA_SHOE = '#2E4454';
+  const isaN = v => Math.round(v * 10) / 10;
+  const isaHalfW = (c, s, hw, hd, r) => (hw - r) * Math.abs(c) + (hd - r) * Math.abs(s) + r;
+  const ISA_HEAD = 'M36,80 C36,50 56,36 100,36 C144,36 164,50 164,80 V100 C164,116 148,122 100,122 C52,122 36,116 36,100 Z';
+  const ISA_VISOR = 'M54,57 Q70,55 85,66 Q100,74 115,66 Q130,55 146,57 Q156,58 156,70 V98 C156,110 142,116 100,116 C58,116 44,110 44,98 V70 Q44,58 54,57 Z';
+  const ISA_SUIT_PATH = 'M80,119 H120 C130,121 136,130 139,142 C143,156 146,168 145,176 C144.5,179 143,181 141,182 H103 L100,177 L97,182 H59 C57,181 55.5,179 55,176 C54,168 57,156 61,142 C64,130 70,121 80,119 Z';
+  function isaFace(mood, animate) {
+    const CY = '#5CE4D3', INKC = '#1E3A4C';
+    const brows = {
+      cheer: 'M66,68 Q76,60 88,65 M112,65 Q124,60 134,68',
+      think: 'M66,72 Q76,67 88,71 M112,66 Q124,59 134,65',
+      oops: 'M66,67 Q76,69 88,74 M112,74 Q124,69 134,67',
+    }[mood] || 'M66,72 Q76,65 88,70 M112,70 Q124,65 134,72';
+    let eyes;
+    if (mood === 'cheer') eyes = `<path d="M70,92 Q78,80 86,92 M114,92 Q122,80 130,92" fill="none" stroke="${CY}" stroke-width="4.5" stroke-linecap="round"/>`;
+    else if (mood === 'oops') eyes = `<path d="M72,84 L84,94 M72,94 L84,84 M116,84 L128,94 M116,94 L128,84" fill="none" stroke="${CY}" stroke-width="3.5" stroke-linecap="round"/>`;
+    else {
+      const dx = mood === 'think' ? 3 : 0, dy = mood === 'think' ? -3 : 0;
+      eyes = `<g${animate ? ' class="viz-blink"' : ''}><ellipse cx="${78 + dx}" cy="${89 + dy}" rx="7" ry="9" fill="${CY}"/><ellipse cx="${122 + dx}" cy="${89 + dy}" rx="7" ry="9" fill="${CY}"/>`
+        + `<circle cx="${80.5 + dx}" cy="${85 + dy}" r="2.4" fill="#fff"/><circle cx="${124.5 + dx}" cy="${85 + dy}" r="2.4" fill="#fff"/></g>`;
+    }
+    const mouth = mood === 'oops' ? `<circle cx="100" cy="107" r="3.2" fill="none" stroke="${CY}" stroke-width="2.4"/>`
+      : mood === 'think' ? `<path d="M94,107 L106,106" stroke="${CY}" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<path d="${mood === 'cheer' ? 'M90,103 Q100,114 110,103' : 'M93,105 Q100,110 107,105'}" fill="none" stroke="${CY}" stroke-width="2.6" stroke-linecap="round"/>`;
+    return `<path d="${ISA_VISOR}" fill="${INKC}"/><path d="${brows}" fill="none" stroke="#8FB3C4" stroke-width="3" stroke-linecap="round"/>${eyes}${mouth}`;
+  }
+  let isaUid = 0;
+  function isaDraw(th, mood, worn, o) {
+    o = o || {};
+    const id = o.id || ('isa' + (++isaUid)), animate = o.animate !== false;
+    const c = Math.cos(th), s = Math.sin(th);
+    const front = c > 0.12, back = c < -0.12;
+    const has = k => (worn || []).includes(k);
+    const projX = (x, z) => 100 + x * c + z * s;
+    const depth = (x, z) => -x * s + z * c;
+    // a flat piece of the front drawing laid on a plane z = z0 of the body
+    const plane = z0 => `matrix(${c.toFixed(4)},0,0,1,${(100 - 100 * c + z0 * s).toFixed(2)},0)`;
+    const board = (x, z) => `translate(${isaN(projX(x, z) - (100 + x))},0)`;
+    const squeeze = k => `matrix(${k.toFixed(4)},0,0,1,${(100 - 100 * k).toFixed(2)},0)`;
+    const g = (tr, body, clip) => clip ? `<g clip-path="url(#${id}${clip})"><g transform="${tr}">${body}</g></g>` : `<g transform="${tr}">${body}</g>`;
+    const far = [], near = [], legs = [], fx = [], b = [];
+
+    // arms: from the shoulders, out and down; the mood lifts them
+    const armAng = { happy: [64, -64], think: [58, -150], cheer: [150, -150], oops: [22, -22] }[mood] || [64, -64];
+    [[-24, armAng[0], 'l'], [24, armAng[1], 'r']].forEach(([x, deg, side], i) => {
+      const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const P = (lx, ly) => isaN((lx * ca - ly * sa) * c) + ',' + isaN(lx * sa + ly * ca);
+      const sx = isaN(projX(x, -4));
+      const wave = animate && mood === 'cheer' ? ` class="viz-wave" style="transform-origin:0px 0px;animation-delay:${i * 0.25}s"` : '';
+      const arm = `<g class="isa-arm-${side}" style="transform-origin:${sx}px 130px"><g transform="translate(${sx},130)"><g${wave}>
+        <path d="M0,0 L${P(0, 44)}" stroke="${ISA_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>
+        <path d="M0,0 L${P(0, 44)}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>
+        <path d="M${P(-8, 40)} L${P(8, 40)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="${P(0, 51).split(',')[0]}" cy="${P(0, 51).split(',')[1]}" r="10.5" fill="${ISA_SHOE}"/></g></g></g>`;
+      (depth(x, -4) < 0 ? far : near).push({ d: depth(x, -4), svg: arm });
+    });
+    // ear pods on the sides of the head: the outer face shows a ring and an orange light
+    [-66, 66].forEach(x => {
+      const w = isaHalfW(c, s, 6.5, 17, 5), X = projX(x, 0), facing = -Math.sign(x) * s;
+      let e = `<rect x="${isaN(X - w)}" y="70" width="${isaN(2 * w)}" height="34" rx="${isaN(Math.min(w, 5 + 7 * Math.abs(s)))}" fill="#E3ECF1" stroke="${ISA_LINE}" stroke-width="2"/>`;
+      if (Math.abs(c) > 0.3) e += `<rect x="${isaN(X - 2 * Math.abs(c) + Math.sign(x) * 1.5 * Math.abs(c))}" y="80" width="${isaN(4 * Math.abs(c))}" height="14" rx="${isaN(2 * Math.abs(c))}" fill="${ISA_OR}"/>`;
+      if (facing > 0.15) e += g(`matrix(${s.toFixed(4)},0,0,1,${isaN(100 + (x + Math.sign(x) * 6.5) * c)},0)`,
+        `<rect x="-9" y="76" width="18" height="22" rx="7" fill="none" stroke="${ISA_LINE}" stroke-width="2"/><rect x="-4" y="81" width="8" height="12" rx="4" fill="${ISA_OR}"/>`);
+      (depth(x, 0) < 0 ? far : near).push({ d: depth(x, 0) - 100, svg: e });
+    });
+    // what ISA wears behind or beside the body
+    if (has('jet')) {
+      [[-48, 42], [48, 138]].forEach(([x, x0]) => {
+        const d = depth(x, -40);
+        const t = `<rect x="${x0}" y="116" width="20" height="50" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><g class="isa-fire"><path d="M${x0 + 3} 168q7 22 14 0z" fill="#FF8A3D"/></g>`;
+        (d < 0 ? far : near).push({ d, svg: g(board(x, -40), t) });
+      });
+    }
+    if (has('fire')) {
+      [[-40, '<path d="M58 204c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M58 201c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
+       [40, '<path d="M142 204c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M142 201c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
+        fx.push(g(board(x, -14), `<g class="isa-fire">${f}</g>`));
+      });
+    }
+
+    // legs: a trouser leg and a U-shaped shoe whose toe points forward
+    [-22, 22].map(x => ({ x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ x }) => {
+      const X = projX(x, 0), w = isaHalfW(c, s, 19.5, 18, 9);
+      const xs = [[-19, -16], [19, -16], [-19, 24], [19, 24]].map(([dx, dz]) => projX(x + dx, dz));
+      const sl = Math.min(...xs), sr = Math.max(...xs);
+      let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
+      l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
+      const seam = `<path d="M${100 + (x < 0 ? -21 : 21)},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`;
+      if (front) l += g(plane(18), seam);
+      if (back) l += g(plane(-18), seam);
+      legs.push(`<g class="isa-leg-${x < 0 ? 'l' : 'r'}">${l}</g>`);
+    });
+
+    far.sort((p, q) => p.d - q.d).forEach(p => b.push(p.svg));
+    // antenna (behind the head) — the star or the bobble hat take the ball's place
+    b.push(`<line x1="100" y1="38" x2="100" y2="20" stroke="#9AA9B3" stroke-width="3.5" stroke-linecap="round"/>`);
+    if (!has('star')) b.push(`<circle cx="100" cy="15" r="7" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="2"/>`);
+
+    // the suit
+    const kb = Math.sqrt((46 * c) ** 2 + (36 * s) ** 2) / 46;
+    b.push(`<defs><clipPath id="${id}b"><path d="${ISA_SUIT_PATH}" transform="${squeeze(kb)}"/></clipPath><clipPath id="${id}h"><path d="${ISA_HEAD}" transform="${squeeze(Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64)}"/></clipPath></defs>`);
+    b.push(g(squeeze(kb), `<path d="${ISA_SUIT_PATH}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
+    const shade = (hw, hd, y, h, clip, op) => {
+      if (Math.abs(s) < 0.04) return '';
+      const sx = s > 0 ? -hw : hw, x0 = projX(sx, -hd), x1 = projX(sx, hd);
+      return `<rect x="${isaN(Math.min(x0, x1))}" y="${y}" width="${isaN(Math.abs(x1 - x0))}" height="${h}" fill="#1E3A4C" opacity="${op}" clip-path="url(#${clip})"/>`;
+    };
+    b.push(shade(46, 36, 116, 70, id + 'b', 0.07));
+    const SEAMS = `<path d="M63,138 Q66,154 77,162 M137,138 Q134,154 123,162 M77,162 Q100,170 123,162 M79,163 V183 M121,163 V183" fill="none" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`;
+    if (front) b.push(g(plane(36), `${SEAMS}<path d="M64,150 Q60,162 61,173" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+      <path d="M84,124.5 Q100,120.5 116,124.5" fill="none" stroke="${ISA_OR}" stroke-width="3" stroke-linecap="round"/>
+      <text x="100" y="147" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="${ISA_OR}" letter-spacing="1.2" font-family='"Nunito", -apple-system, "Segoe UI", sans-serif'>ISA</text>`, 'b'));
+    if (back) b.push(g(plane(-36), `${SEAMS}<rect x="88" y="134" width="24" height="18" rx="5" fill="#E3ECF1"/><circle cx="100" cy="160" r="3.5" fill="#5CE4D3"/>`, 'b'));
+    // armour: a belt round the waist with a gold buckle, rounded pads on the shoulders
+    if (has('armor')) {
+      b.push(g(squeeze(kb), '<rect x="55" y="157" width="90" height="11" rx="5" fill="#B7C4CC" stroke="#8A9BA6" stroke-width="2"/>', 'b'));
+      if (front) b.push(g(plane(38), '<rect x="93" y="156" width="14" height="13" rx="3" fill="#FFC93C" stroke="#E8A90C" stroke-width="1.5"/><path d="M100 159l4 1.5v2.5q0 2.5-4 4-4-1.5-4-4v-2.5z" fill="#5CE4D3"/>'));
+    }
+    if (front && has('badge')) b.push(g(plane(37), '<circle cx="127" cy="137" r="8" fill="#FFC93C" stroke="#fff" stroke-width="2"/><path d="M127 132.2l1.4 3 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4z" fill="#fff"/>'));
+    if (has('armor')) {
+      [[-26, 'M56,136 Q55,119 74,116 H84 V131 Q70,128 56,136 Z'], [26, 'M144,136 Q145,119 126,116 H116 V131 Q130,128 144,136 Z']]
+        .map(([x, p]) => ({ d: depth(x, 0), x, p })).sort((p, q) => p.d - q.d)
+        .forEach(({ x, p }) => { const kk = Math.max(0.55, Math.abs(c)); b.push(g(`translate(${isaN(projX(x, 0))},0) scale(${kk.toFixed(3)},1) translate(${-(100 + x)},0)`, `<path d="${p}" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/>`)); });
+    }
+    // scarf: a band round the neck, its tail on the chest
+    if (has('scarf')) {
+      const k = Math.sqrt((34 * c) ** 2 + (30 * s) ** 2) / 34;
+      b.push(g(squeeze(k), '<path d="M66 117q34 10 68 0v11q-34 10-68 0z" fill="#E04B4B" stroke="#B83232" stroke-width="2"/>'));
+      if (front) b.push(g(plane(36), '<path d="M114 125l14 26-11 3-11-26z" fill="#E04B4B" stroke="#B83232" stroke-width="2" stroke-linejoin="round"/>'));
+    }
+
+    // the head
+    const kh = Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64;
+    b.push(g(squeeze(kh), `<path d="${ISA_HEAD}" fill="#FFFFFF" stroke="${ISA_LINE}" stroke-width="2.5"/>`));
+    b.push(shade(64, 58, 30, 96, id + 'h', 0.05));
+    if (front) {
+      b.push(g(plane(36), `<path d="M72,40 Q70,50 72,60 M128,40 Q130,50 128,60" fill="none" stroke="${ISA_LINE}" stroke-width="2.2" stroke-linecap="round"/><path d="M50,52 Q58,43 70,41" fill="none" stroke="#EEF3F6" stroke-width="5" stroke-linecap="round"/>`, 'h'));
+      b.push(g(plane(52), isaFace(mood, animate) + (has('glasses') ? '<circle cx="78" cy="89" r="13.5" fill="#E8FBFF" fill-opacity=".15" stroke="#F2F5F8" stroke-width="3"/><circle cx="122" cy="89" r="13.5" fill="#E8FBFF" fill-opacity=".15" stroke="#F2F5F8" stroke-width="3"/><path d="M91.5 87q8.5-5 17 0M64.5 86H48M135.5 86H152" fill="none" stroke="#F2F5F8" stroke-width="3" stroke-linecap="round"/><path d="M70 82q3-4 8-4M114 82q3-4 8-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>' : ''), 'h'));
+    }
+    // seen from the side, the visor wraps round the front of the head
+    if (Math.abs(c) < 0.38) b.push(g(s > 0 ? 'translate(0,0)' : 'matrix(-1,0,0,1,200,0)', `<g opacity="${Math.min(1, (0.38 - Math.abs(c)) * 6).toFixed(2)}"><path d="M150,58 C163,72 164,100 152,114 Q146,117 142,113 C151,98 151,76 140,64 Q144,56 150,58 Z" fill="#1E3A4C"/><ellipse cx="153" cy="88" rx="3.5" ry="9" fill="#5CE4D3"/></g>`, 'h'));
+    if (back) b.push(g(plane(-52), `<path d="M72,40 Q66,80 72,120 M128,40 Q134,80 128,120 M37,96 Q100,108 163,96" fill="none" stroke="#DCE6EC" stroke-width="2"/>
+      <rect x="84" y="62" width="32" height="20" rx="10" fill="#EEF3F6" stroke="#DCE6EC" stroke-width="2"/>${[92, 100, 108].map(x => `<circle cx="${x}" cy="72" r="2.2" fill="#B7C4CC"/>`).join('')}`, 'h'));
+    // on top of the head
+    if (has('star')) b.push('<path d="M100 2l3.8 7.8 8.6 1.2-6.2 6.1 1.5 8.5-7.7-4-7.7 4 1.5-8.5-6.2-6.1 8.6-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>');
+    if (has('crown')) b.push(g(squeeze(Math.max(0.6, kh)), '<path d="M74 46l6-16 10 10 10-16 10 16 10-10 6 16z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/>') + (front ? g(plane(30), '<circle cx="100" cy="38" r="2.6" fill="#EC5C8F"/>') : '') + '<g class="isa-glow" fill="#FFE978"><path d="M18 64l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M184 48l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>');
+    if (has('beanie')) {
+      b.push(g(squeeze(kh), '<path d="M40 60Q40 24 100 24Q160 24 160 60Z" fill="#E04B6A" stroke="#B8324F" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 56Q60 36 80 29M100 56V25M142 56Q140 36 120 29" fill="none" stroke="#B8324F" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="36" y="50" width="128" height="14" rx="7" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M46 53v8M56 53v8M66 53v8M76 53v8M86 53v8M96 53v8M106 53v8M116 53v8M126 53v8M136 53v8M146 53v8M156 53v8" stroke="#C9D6DE" stroke-width="2" stroke-linecap="round"/>'));
+      b.push('<circle cx="100" cy="18" r="9" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M95 15l3 2M101 13l2 3M104 19l-3 1M96 21l2-2" stroke="#C9D6DE" stroke-width="1.6" stroke-linecap="round"/>');
+    }
+    near.sort((p, q) => p.d - q.d).forEach(p => b.push(p.svg));
+
+    // what ISA is thinking or feeling (always seen from the front)
+    const F = '"Nunito", -apple-system, "Segoe UI", sans-serif';
+    if (mood === 'think') b.push(`<circle cx="166" cy="34" r="3.5" fill="#FFFFFF" stroke="#C9D6DE" stroke-width="1.5"/><circle cx="175" cy="22" r="5" fill="#FFFFFF" stroke="#C9D6DE" stroke-width="1.5"/><circle cx="188" cy="7" r="10" fill="#FFFFFF" stroke="#C9D6DE" stroke-width="1.5"/><text x="188" y="8" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#12A39E" font-family='${F}'>?</text>`);
+    else if (mood === 'cheer') b.push([[20, 34, 1], [182, 30, 0.8], [186, 120, 0.6]].map(([x, y, k]) => `<path d="${star(x, y, 9 * k, 4 * k)}" fill="#FFC93C" stroke="#fff" stroke-width="1.2"/>`).join(''));
+    else if (mood === 'oops') b.push('<path d="M172,34 Q166,44 172,48 Q178,44 172,34 Z" fill="#4DA3FF" stroke="#fff" stroke-width="1.2"/>');
+
+    const shadow = `<ellipse cx="100" cy="212" rx="${isaN(isaHalfW(c, s, 58, 46, 30))}" ry="6.5" fill="#1E3A4C" opacity=".12"/>`;
+    return `${shadow}<g class="isa-legs">${legs.join('')}${fx.join('')}</g><g${animate ? ' class="viz-bob"' : ''}>${b.join('')}</g>`;
+  }
   function drawRover(p, mood, animate) {
-    const L = LIGHT;          // the rover always keeps its own colours
-    const g = mk('g', null, p);
-    mk('ellipse', { cx: 100, cy: 213, rx: 64, ry: 7, fill: '#1E3A4C', opacity: 0.12 }, g);
-    const bob = animate ? A(g, 'viz-bob') : mk('g', null, g);
-    // antenna
-    line(bob, 100, 30, 100, 12, '#8A9BA6', 4);
-    circle(bob, 100, 10, 7.5, mood === 'cheer' ? L.sun : L.orange, '#FFFFFF', 2);
-    // arms (behind body)
-    const armAng = { happy: [32, -32], think: [30, -138], cheer: [150, -150], oops: [12, -12] }[mood] || [32, -32];
-    [[50, armAng[0]], [150, armAng[1]]].forEach(([sx, ang], i) => {
-      const og = G(bob, `translate(${sx},128) rotate(${ang})`);
-      const ig = mk('g', { class: animate && mood === 'cheer' ? 'viz-wave' : null }, og);
-      if (animate && mood === 'cheer') { ig.style.transformOrigin = '0px 0px'; ig.style.animationDelay = (i * 0.25) + 's'; }
-      line(ig, 0, 0, 0, 27, '#9AA9B3', 9);
-      path(ig, 'M-7,27 Q-10,37 -3,40 M7,27 Q10,37 3,40', 'none', '#7F909B', 5);
-    });
-    // treads
-    // the tracks are narrow seen from the front and sit under the body (user, 2026-11-29)
-    [[60, 88], [112, 140]].forEach(([x0, x1]) => {
-      // a crawler track seen from the front: the belt with its shoes across, the idler's rim in the middle
-      const cx = (x0 + x1) / 2;
-      rect(bob, x0 - 2, 174, x1 - x0 + 4, 34, 6, '#3E5566');
-      [178, 184, 190, 196, 202].forEach(y => rect(bob, cx - 11, y, 22, 2.6, 1.3, '#56708A'));
-      rect(bob, cx - 5, 179, 10, 24, 5, '#C9D6DE', '#9AA9B3', 2);
-      rect(bob, cx - 5, 189.5, 10, 3, 0, '#9AA9B3');
-    });
-    // neck + body
-    rect(bob, 88, 92, 24, 16, 4, '#B7C4CC');
-    rect(bob, 48, 104, 104, 76, 22, '#E0651A');
-    rect(bob, 48, 104, 104, 66, 22, L.orange);
-    rect(bob, 58, 110, 34, 8, 4, '#FFFFFF', null, 0, { opacity: 0.3 });
-    rect(bob, 70, 124, 60, 28, 9, '#FFFFFF');
-    mk('text', { x: 100, y: 139, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 17, 'font-weight': 800, fill: L.teal, 'letter-spacing': 1.5, 'font-family': FONT, text: 'ISA' }, bob);
-    // head
-    path(bob, 'M54,92 L54,72 A46,44 0 0 1 146,72 L146,92 Q146,99 139,99 L61,99 Q54,99 54,92 Z', '#FFFFFF', '#D3DFE5', 2.5);
-    path(bob, 'M66,46 Q78,36 94,34', 'none', '#E9F1F4', 5);
-    rect(bob, 62, 56, 76, 28, 14, L.ink);
-    const eyes = mk('g', { class: animate && (mood === 'happy' || mood === 'think') ? 'viz-blink' : null }, bob);
-    const cy = L.cyan;
-    if (mood === 'cheer') {
-      path(eyes, 'M79,74 Q86,62 93,74 M107,74 Q114,62 121,74', 'none', cy, 4.5);
-    } else if (mood === 'oops') {
-      path(eyes, 'M80,66 L91,74 M80,74 L91,66 M109,66 L120,74 M109,74 L120,66', 'none', cy, 3.5);
-    } else if (mood === 'think') {
-      circle(eyes, 90, 67, 5.5, cy); circle(eyes, 118, 67, 5.5, cy);
-      circle(eyes, 92, 65, 1.8, '#FFFFFF'); circle(eyes, 120, 65, 1.8, '#FFFFFF');
-    } else {
-      circle(eyes, 86, 70, 6.5, cy); circle(eyes, 114, 70, 6.5, cy);
-      circle(eyes, 88.5, 67.5, 2, '#FFFFFF'); circle(eyes, 116.5, 67.5, 2, '#FFFFFF');
-    }
-    // mouth
-    if (mood === 'oops') circle(bob, 100, 91, 3.2, 'none', L.ink, 2.4);
-    else if (mood === 'think') line(bob, 94, 91, 106, 90, L.ink, 2.4);
-    else path(bob, mood === 'cheer' ? 'M91,88 Q100,97 109,88' : 'M93,89 Q100,94 107,89', 'none', L.ink, 2.6);
-    // extras
-    if (mood === 'think') {
-      circle(bob, 156, 50, 3.5, '#FFFFFF', '#C9D6DE', 1.5);
-      circle(bob, 166, 37, 5, '#FFFFFF', '#C9D6DE', 1.5);
-      circle(bob, 181, 20, 10, '#FFFFFF', '#C9D6DE', 1.5);
-      mk('text', { x: 181, y: 21, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 13, 'font-weight': 800, fill: L.teal, 'font-family': FONT, text: '?' }, bob);
-    } else if (mood === 'cheer') {
-      [[30, 58, 1], [170, 52, 0.8], [162, 92, 0.6]].forEach(([x, y, s]) => path(bob, star(x, y, 9 * s, 4 * s), L.sun, '#FFFFFF', 1.2));
-    } else if (mood === 'oops') {
-      path(bob, 'M153,52 Q147,62 153,66 Q159,62 153,52 Z', L.sky, '#FFFFFF', 1.2);
-    }
+    const g = mk('g', { class: 'isa-rig', 'data-mood': mood }, p);
+    g.innerHTML = isaDraw(0, mood, [], { animate });
     return g;
   }
   function star(cx, cy, R1, r1, n) {
@@ -2770,5 +2887,5 @@
     }
   }
 
-  window.V = { render, types: Object.keys(R) };
+  window.V = { render, types: Object.keys(R), isaDraw };
 })();

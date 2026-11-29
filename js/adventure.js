@@ -229,36 +229,27 @@
   ];
   // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
   // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
-  // slot. What ISA wears shows on every picture of ISA in the app, the home screen too. Drawn in the rover's 200 × 224
-  // frame; `back` parts go behind the body.
+  // slot. What ISA wears shows on every picture of ISA in the app, the home screen too. The pictures are drawn by
+  // V.isaDraw (js/visuals.js), which places each one on ISA from every side.
   const ACC = [
-    { id: 'star', slot: 'top', icon: '⭐', name: L('Ăng-ten sao', 'Star antenna'), from: 0,
-      svg: '<path d="M100 -2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1-7.3-3.8-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>' },
+    { id: 'star', slot: 'top', icon: '⭐', name: L('Ăng-ten sao', 'Star antenna'), from: 0 },
     // prescription glasses with clear lenses (user, 2026-11-29: "bỏ kính đen thay bằng kính cận")
-    { id: 'glasses', slot: 'face', icon: '👓', name: L('Kính cận', 'Glasses'), from: 1,
-      svg: '<circle cx="86" cy="70" r="12.5" fill="#E8FBFF" fill-opacity=".18" stroke="#F2F5F8" stroke-width="3"/><circle cx="114" cy="70" r="12.5" fill="#E8FBFF" fill-opacity=".18" stroke="#F2F5F8" stroke-width="3"/><path d="M98.5 68q1.5-3 3 0M73.5 67H62M126.5 67H138" fill="none" stroke="#F2F5F8" stroke-width="3" stroke-linecap="round"/><path d="M79 64q3-4 8-4M107 64q3-4 8-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>' },
-    { id: 'scarf', slot: 'neck', icon: '🧣', name: L('Khăn quàng đỏ', 'Red scarf'), from: 2,
-      svg: '<path d="M56 101q44 10 88 0v11q-44 10-88 0z" fill="#E04B4B" stroke="#B83232" stroke-width="2"/><path d="M118 109l16 30-12 3-12-30z" fill="#E04B4B" stroke="#B83232" stroke-width="2" stroke-linejoin="round"/>' },
+    { id: 'glasses', slot: 'face', icon: '👓', name: L('Kính cận', 'Glasses'), from: 1 },
+    { id: 'scarf', slot: 'neck', icon: '🧣', name: L('Khăn quàng đỏ', 'Red scarf'), from: 2 },
     // the wings became armour (user, 2026-11-29: "cánh gắn chưa phù hợp chuyển thành áo giáp bảo vệ"): shoulder pads,
     // side plates, a belt and a shield badge, leaving the ISA plate in view
-    { id: 'armor', slot: 'armor', icon: '🛡️', name: L('Áo giáp bảo vệ', 'Guard armour'), from: 3,
-      svg: '<path d="M42 124q-2-20 18-22h10v22q-14-6-28 0z" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/><path d="M158 124q2-20-18-22h-10v22q14-6 28 0z" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 116h10v48h-10z M140 116h10v48h-10z" fill="#C9D6DE" stroke="#8A9BA6" stroke-width="2" stroke-linejoin="round"/><circle cx="55" cy="124" r="1.8" fill="#8A9BA6"/><circle cx="55" cy="156" r="1.8" fill="#8A9BA6"/><circle cx="145" cy="124" r="1.8" fill="#8A9BA6"/><circle cx="145" cy="156" r="1.8" fill="#8A9BA6"/><rect x="50" y="160" width="100" height="10" rx="4" fill="#B7C4CC" stroke="#8A9BA6" stroke-width="2"/><rect x="93" y="159" width="14" height="12" rx="3" fill="#FFC93C" stroke="#E8A90C" stroke-width="1.5"/><path d="M100 106l8 3v5q0 5-8 8-8-3-8-8v-5z" fill="#5CE4D3" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>' },
-    { id: 'crown', slot: 'top', icon: '👑', name: L('Vương miện', 'Crown'), from: 4,
-      svg: '<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/><g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>' },
+    { id: 'armor', slot: 'armor', icon: '🛡️', name: L('Áo giáp bảo vệ', 'Guard armour'), from: 3 },
+    { id: 'crown', slot: 'top', icon: '👑', name: L('Vương miện', 'Crown'), from: 4 },
     // a knitted beanie with a bobble (user, 2026-11-29: "bỏ mũ lưỡi trai chuyển sang nón len")
-    { id: 'beanie', slot: 'top', icon: '🧶', name: L('Nón len', 'Bobble hat'), price: 60,
-      svg: '<path d="M54 54Q54 18 100 18Q146 18 146 54Z" fill="#E04B6A" stroke="#B8324F" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 50Q72 30 86 24M100 50V22M130 50Q128 30 114 24" fill="none" stroke="#B8324F" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="51" y="44" width="98" height="14" rx="7" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M61 47v8M71 47v8M81 47v8M91 47v8M101 47v8M111 47v8M121 47v8M131 47v8M141 47v8" stroke="#C9D6DE" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="14" r="9" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M95 11l3 2M101 9l2 3M104 15l-3 1M96 17l2-2" stroke="#C9D6DE" stroke-width="1.6" stroke-linecap="round"/>' },
-    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 80,
-      svg: '<circle cx="136" cy="142" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M136 136l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>' },
-    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Bánh xe lửa', 'Rocket wheels'), price: 120,
-      svg: '<g class="isa-fire"><path d="M60 200c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M60 197c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/><path d="M140 200c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M140 197c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/></g>' },
-    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true,
-      svg: '<rect x="30" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><rect x="150" y="110" width="20" height="52" rx="9" fill="#C9D6DE" stroke="#3E5566" stroke-width="3"/><g class="isa-fire"><path d="M33 164q7 22 14 0z" fill="#FF8A3D"/><path d="M153 164q7 22 14 0z" fill="#FF8A3D"/></g>' },
+    { id: 'beanie', slot: 'top', icon: '🧶', name: L('Nón len', 'Bobble hat'), price: 60 },
+    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 80 },
+    // ISA walks now, so the rocket wheels became rocket boots (flames at the heels)
+    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Giày tên lửa', 'Rocket boots'), price: 120 },
+    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true },
   ];
-  const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), armor: L('thân', 'body'), wheels: L('bánh xe', 'wheels') };
+  const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), armor: L('thân', 'body'), wheels: L('chân', 'feet') };
   const accById = id => ACC.find(x => x.id === id);
   const NS = 'http://www.w3.org/2000/svg';
-  const svgFrag = (markup, cls) => { const g = document.createElementNS(NS, 'g'); if (cls) g.setAttribute('class', cls); g.innerHTML = markup; return g; };
   // what ISA owns: the rewards of the stops already fixed, plus what was bought
   // saves from before v89 may still hold the wings: they are the armour now
   function fixOld(A) {
@@ -289,18 +280,12 @@
     wear = wear || {};
     const ids = Object.values(wear).filter(Boolean);
     if (!el || !ids.length) return el;
+    // ISA is drawn again with what it wears (V.isaDraw places each accessory on the new body)
     const svg = el.tagName && el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg');
-    const top = svg && svg.querySelector(':scope > g');
-    const bob = top && [...top.children].find(c => c.tagName.toLowerCase() === 'g');
-    if (!bob || bob.querySelector('.isa-up')) return el;
-    let front = '';
-    ids.map(accById).filter(Boolean).sort((p, q) => (q.id === 'armor') - (p.id === 'armor')).forEach(x => { if (x.back) bob.insertBefore(svgFrag(x.svg, 'isa-up'), bob.firstChild); else front += x.svg; });
-    if (front) bob.appendChild(svgFrag(front, 'isa-up'));
-    if (!document.getElementById('isa-up-css')) {
-      const st = document.createElement('style'); st.id = 'isa-up-css';
-      st.textContent = '.isa-fire{animation:isaFire .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes isaFire{to{transform:scaleX(1.25);opacity:.8}}.isa-glow{animation:isaGlow 1.6s ease-in-out infinite}@keyframes isaGlow{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.isa-fire,.isa-glow{animation:none}}';
-      document.head.append(st);
-    }
+    const rig = svg && svg.querySelector('.isa-rig');
+    if (!rig || rig.getAttribute('data-worn')) return el;
+    rig.setAttribute('data-worn', ids.join(','));
+    rig.innerHTML = V.isaDraw(0, rig.getAttribute('data-mood') || 'happy', ids, { animate: !!rig.querySelector('.viz-bob') });
     svg.style.overflow = 'visible';
     return el;
   }
@@ -312,7 +297,7 @@
     const A = S && S.adv, p = PAINTS.find(x => A && x.id === A.paint);
     const root = document.documentElement;
     if (p && p.id !== 'orange') { root.style.setProperty('--isa-paint', p.color); root.classList.add('isa-painted'); } else { root.classList.remove('isa-painted'); root.style.removeProperty('--isa-paint'); }
-    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F47A2A"], .isa-painted .viz-mascot [fill="#f47a2a"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [fill="#E0651A"], .isa-painted .viz-mascot [fill="#e0651a"] { fill: color-mix(in srgb, var(--isa-paint) 80%, #000); }'; document.head.append(st); }
+    if (!document.getElementById('adv-paint-css')) { const st = el('style'); st.id = 'adv-paint-css'; st.textContent = '.isa-painted .viz-mascot [fill="#F47A2A"], .isa-painted .viz-mascot [fill="#f47a2a"] { fill: var(--isa-paint); } .isa-painted .viz-mascot [stroke="#F47A2A"] { stroke: var(--isa-paint); } .isa-painted .viz-mascot [fill="#E0651A"], .isa-painted .viz-mascot [fill="#e0651a"] { fill: color-mix(in srgb, var(--isa-paint) 80%, #000); }'; document.head.append(st); }
   }
 
   /* ---------- pictures (our own drawings) ---------- */
@@ -423,7 +408,7 @@
       else if (k === nextS) { const r = el('div', 'adv-roiwait'); r.innerHTML = roiSvg(st.color, false); r.style.left = (st.at[0] + 8) + '%'; r.style.top = (st.at[1] - 5) + '%'; map.append(r); }
     });
     const at = isl.stations[nextS < 0 ? isl.stations.length - 1 : nextS].at;
-    const rover = el('div', 'adv-rover'); rover.append(api.mascot(nextS < 0 ? 'cheer' : 'happy'));
+    const rover = el('div', 'adv-rover isa-walk'); rover.append(api.mascot(nextS < 0 ? 'cheer' : 'happy'));
     rover.style.left = (at[0] - 10.5) + '%'; rover.style.top = (at[1] + 4) + '%';
     map.append(rover);
     // friends and the wardrobe
@@ -684,7 +669,7 @@
     const own = ownedAcc(A);
     // the big ISA at the top turns slowly in 3D, and the child can spin it to see every side (js/isa3d.js)
     const prev = el('div', 'adv-shopisa');
-    let p3 = null; try { if (window.Isa3D) p3 = Isa3D.make({ mood: 'cheer', S, auto: true }); } catch (e) { p3 = null; }
+    let p3 = null; try { if (window.Isa3D) p3 = Isa3D.make({ mood: 'cheer', S, auto: true, walk: true }); } catch (e) { p3 = null; }
     prev.append(p3 || api.mascot('cheer'));
     if (p3) prev.append(el('div', 'adv-spinhint', L('👆 Vuốt sang hai bên để xoay ISA', '👆 Swipe sideways to spin ISA')));
     const accGrid = el('div', 'adv-paints');
