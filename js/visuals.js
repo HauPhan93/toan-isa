@@ -380,13 +380,13 @@
       (d > 8 ? near : far).push({ d, svg: arm });
     });
     // ear pods on the sides of the head: the outer face shows a ring and an orange light
-    [-66, 66].forEach(x => {
-      const w = isaHalfW(c, s, 6.5, 17, 5), X = projX(x, 0), facing = -Math.sign(x) * s;
-      let e = `<rect x="${isaN(X - w)}" y="70" width="${isaN(2 * w)}" height="34" rx="${isaN(Math.min(w, 5 + 7 * Math.abs(s)))}" fill="#E3ECF1" stroke="${ISA_LINE}" stroke-width="2"/>`;
+    [-69, 69].forEach(x => {
+      const w = isaHalfW(c, s, 8, 17, 5), X = projX(x, 0), facing = -Math.sign(x) * s;
+      let e = `<rect x="${isaN(X - w)}" y="70" width="${isaN(2 * w)}" height="34" rx="${isaN(Math.min(w, 5 + 7 * Math.abs(s)))}" fill="#D3DFE6" stroke="#A7B6C0" stroke-width="2"/>`;
       if (Math.abs(c) > 0.3) e += `<rect x="${isaN(X - 2 * Math.abs(c) + Math.sign(x) * 1.5 * Math.abs(c))}" y="80" width="${isaN(4 * Math.abs(c))}" height="14" rx="${isaN(2 * Math.abs(c))}" fill="${ISA_OR}"/>`;
-      if (facing > 0.15) e += g(`matrix(${s.toFixed(4)},0,0,1,${isaN(100 + (x + Math.sign(x) * 6.5) * c)},0)`,
+      if (facing > 0.15) e += g(`matrix(${s.toFixed(4)},0,0,1,${isaN(100 + (x + Math.sign(x) * 8) * c)},0)`,
         `<rect x="-9" y="76" width="18" height="22" rx="7" fill="none" stroke="${ISA_LINE}" stroke-width="2"/><rect x="-4" y="81" width="8" height="12" rx="4" fill="${ISA_OR}"/>`);
-      (depth(x, 0) < 0 ? far : near).push({ d: depth(x, 0) - 100, svg: e });
+      (depth(x, 0) < 20 ? far : near).push({ d: depth(x, 0) - 100, svg: e });
     });
     // what ISA wears behind or beside the body
     // the jetpack sits on the middle of the back (user, 2026-11-29): two tanks on a plate, flames under them; from the
