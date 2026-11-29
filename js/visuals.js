@@ -445,12 +445,14 @@
       });
     }
 
-    // legs: a trouser leg and a U-shaped shoe whose toe points forward
+    // the half-width of the hips as the suit's outline draws them (41 from the front, 33 side-on, blended the same way)
+    const hipW = 41 - 8 * s * s;
+    // legs: a trouser leg and a U-shaped shoe
     [-22, 22].map(x => ({ x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ x }) => {
-      // the trouser leg and the shoe are round in plan (ovals, not boxes), so at a slant they keep to the width of the
-      // hips instead of spreading out (user's sketch, 2026-11-29); the shoe's oval reaches further forward (the toe)
-      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (33 * s) ** 2);
-      const SX = projX(x, 4), sw = Math.sqrt((19.5 * c) ** 2 + (31 * s) ** 2);
+      // each trouser leg's outer edge lies on the edge of the hips at every angle, so the legs never stick out past
+      // the suit (user, 2026-11-29); side-on the two legs overlap, each as deep as the hips
+      const X = projX(x, 0), w = hipW - 22 * Math.abs(c);
+      const SX = X, sw = w + 1;
       const sl = SX - sw, sr = SX + sw;
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
       l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
@@ -491,13 +493,14 @@
     // leg hides the line across the hips, so the sides of the suit run straight on into the legs; only the crotch and
     // the shoes stay drawn, and the two seams run on down the legs
     [-22, 22].forEach(x => {
-      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (33 * s) ** 2);
+      const X = projX(x, 0), w = hipW - 22 * Math.abs(c);
       b.push(`<rect x="${isaN(X - w + 1.3)}" y="172" width="${isaN(Math.max(0, 2 * w - 2.6))}" height="16" fill="${ISA_SUIT}"/>`);
     });
     [[c > -0.3, false], [c < 0.3, true]].forEach(([show, onBack]) => {
       if (!show) return;
-      const W = wrap(44, 38, onBack);
-      b.push([79, 121].map(x => (W.vis(x) > 0.1 ? `<path d="M${isaN(W.X(x))},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
+      // the leg seams wrap round the hips (narrower than the chest), and fade out before they reach the edge
+      const W = wrap(41, 33, onBack);
+      b.push([79, 121].map(x => (W.vis(x) > 0.3 ? `<path d="M${isaN(W.X(x))},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
     });
     // armour: a belt round the waist with a gold buckle, rounded pads on the shoulders
     if (has('armor')) {
