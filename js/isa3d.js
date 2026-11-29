@@ -52,14 +52,6 @@
       (depth(c, s, x, -6) < 0 ? far : near).push({ d: depth(c, s, x, -6), svg: arm });
     });
     // what ISA wears on its back and wheels
-    if (has('wings')) {
-      const W1 = '<path d="M52 118C26 100 6 104 2 120c14-2 22 2 26 8-12 0-20 6-20 14 12-6 26-4 40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>';
-      const W2 = '<path d="M148 118c26-18 46-14 50 2-14-2-22 2-26 8 12 0 20 6 20 14-12-6-26-4-40 2z" fill="#E6EEF2" stroke="#9AA9B3" stroke-width="2.5" stroke-linejoin="round"/>';
-      [[W1, 52, 0.6, -48], [W2, 148, -0.6, 48]].forEach(([w, ax, sw, x]) => {
-        const d = depth(c, s, x, -30);
-        (d < 0 ? far : near).push({ d, svg: g(plane(c, s, -30, sw, ax), w) });
-      });
-    }
     if (has('jet')) {
       [[-60, 30], [60, 150]].forEach(([x, x0]) => {
         const d = depth(c, s, x, -40);
@@ -109,7 +101,22 @@
     if (front) b.push(g(plane(c, s, 38), `<rect x="58" y="110" width="34" height="8" rx="4" fill="#FFFFFF" opacity=".3"/>
       <rect x="70" y="124" width="60" height="28" rx="9" fill="#FFFFFF"/>
       <text x="100" y="139" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="${TEAL}" letter-spacing="1.5" font-family='${FONT}'>ISA</text>
-      ${has('badge') ? '<circle cx="138" cy="164" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M138 158l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>' : ''}`));
+`));
+    // armour: side plates on the front and the back, a belt round the waist, pads on the shoulders, a shield badge
+    if (has('armor')) {
+      const plates = '<path d="M50 116h10v42h-10z M140 116h10v42h-10z" fill="#C9D6DE" stroke="#8A9BA6" stroke-width="2" stroke-linejoin="round"/><circle cx="55" cy="124" r="1.8" fill="#8A9BA6"/><circle cx="55" cy="150" r="1.8" fill="#8A9BA6"/><circle cx="145" cy="124" r="1.8" fill="#8A9BA6"/><circle cx="145" cy="150" r="1.8" fill="#8A9BA6"/>';
+      if (front) b.push(g(plane(c, s, 39), plates + '<path d="M100 106l8 3v5q0 5-8 8-8-3-8-8v-5z" fill="#5CE4D3" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>'));
+      if (back) b.push(g(plane(c, s, -39), plates));
+      const k = (bw + 1) / 53;
+      b.push(g(`matrix(${k.toFixed(4)},0,0,1,${(100 - 100 * k).toFixed(2)},0)`, '<rect x="47" y="160" width="106" height="10" rx="4" fill="#B7C4CC" stroke="#8A9BA6" stroke-width="2"/>'));
+      if (front) b.push(g(plane(c, s, 40), '<rect x="93" y="159" width="14" height="12" rx="3" fill="#FFC93C" stroke="#E8A90C" stroke-width="1.5"/>'));
+      // shoulder pads: rounded caps that stay on the shoulders from every side
+      [[-50, '<path d="M38 124q-2-20 18-22h14v22q-16-6-32 0z" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/>'],
+       [50, '<path d="M162 124q2-20-18-22h-14v22q16-6 32 0z" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/>']]
+        .map(([x, p]) => ({ d: depth(c, s, x, 0), x, p })).sort((p, q) => p.d - q.d)
+        .forEach(({ x, p }) => { const kk = Math.max(0.55, Math.abs(c)); b.push(g(`translate(${n1(projX(c, s, x, 0))},0) scale(${kk.toFixed(3)},1) translate(${-(100 + x)},0)`, p)); });
+    }
+    if (front && has('badge')) b.push(g(plane(c, s, 41), '<circle cx="136" cy="142" r="10" fill="#FFC93C" stroke="#fff" stroke-width="2.5"/><path d="M136 136l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff"/>'));
     // the back: vents and a little battery light
     if (back) b.push(g(plane(c, s, -38), `<rect x="58" y="110" width="34" height="8" rx="4" fill="#FFFFFF" opacity=".25"/>
       ${[122, 134, 146].map(y => `<rect x="74" y="${y}" width="52" height="6" rx="3" fill="#FFFFFF" opacity=".4"/>`).join('')}
@@ -120,7 +127,7 @@
     b.push(side(46, 40, 26, 74, id + 'h', 0.06));
     if (front) {
       b.push(g(plane(c, s, 34), `<path d="M66,46 Q78,36 94,34" fill="none" stroke="#E9F1F4" stroke-width="5" stroke-linecap="round"/>`));
-      b.push(g(plane(c, s, 40), face(mood) + (has('glasses') ? '<rect x="58" y="57" width="38" height="25" rx="10" fill="#14232E" stroke="#FFC93C" stroke-width="3.5"/><rect x="104" y="57" width="38" height="25" rx="10" fill="#14232E" stroke="#FFC93C" stroke-width="3.5"/><path d="M96 66h8" stroke="#FFC93C" stroke-width="3.5"/><path d="M66 63l8-3M112 63l8-3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>' : '')));
+      b.push(g(plane(c, s, 40), face(mood) + (has('glasses') ? '<circle cx="86" cy="70" r="12.5" fill="#E8FBFF" fill-opacity=".18" stroke="#F2F5F8" stroke-width="3"/><circle cx="114" cy="70" r="12.5" fill="#E8FBFF" fill-opacity=".18" stroke="#F2F5F8" stroke-width="3"/><path d="M98.5 68q1.5-3 3 0M73.5 67H62M126.5 67H138" fill="none" stroke="#F2F5F8" stroke-width="3" stroke-linecap="round"/><path d="M79 64q3-4 8-4M107 64q3-4 8-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>' : '')));
     }
     if (back) b.push(g(plane(c, s, -40), `<path d="M134,46 Q122,36 106,34" fill="none" stroke="#E9F1F4" stroke-width="5" stroke-linecap="round"/>
       <rect x="78" y="58" width="44" height="24" rx="12" fill="#E9F1F4" stroke="#D3DFE5" stroke-width="2"/>
@@ -139,11 +146,11 @@
     // on top of the head
     if (has('star')) b.push('<path d="M100 -2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1-7.3-3.8-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>');
     if (has('crown')) b.push('<path d="M76 34l6-14 9 10 9-14 9 14 9-10 6 14z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/>' + (front ? g(plane(c, s, 16), '<circle cx="100" cy="27" r="2.6" fill="#EC5C8F"/>') : '') + '<g class="isa-glow" fill="#FFE978"><path d="M24 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M178 54l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>');
-    if (has('cap')) {
-      const k = Math.sqrt((42 * c) ** 2 + (40 * s) ** 2) / 42;
-      b.push(g(`matrix(${k.toFixed(4)},0,0,1,${(100 - 100 * k).toFixed(2)},0)`, '<path d="M58 50q42-40 84 0z" fill="#3B9BE8" stroke="#2A78BD" stroke-width="2.5"/>'));
-      b.push(g(plane(c, s, 0), '<path d="M134 47h26q5 0 2 5l-4 5h-28z" fill="#2A78BD"/>'));
-      b.push('<circle cx="100" cy="28" r="4" fill="#FFC93C"/>');
+    if (has('beanie')) {
+      // the knitted hat hugs the head, so it widens and narrows with it; the bobble looks the same from every side
+      const k = Math.sqrt((46 * c) ** 2 + (40 * s) ** 2) / 46;
+      b.push(g(`matrix(${k.toFixed(4)},0,0,1,${(100 - 100 * k).toFixed(2)},0)`, '<path d="M54 54Q54 18 100 18Q146 18 146 54Z" fill="#E04B6A" stroke="#B8324F" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 50Q72 30 86 24M100 50V22M130 50Q128 30 114 24" fill="none" stroke="#B8324F" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="51" y="44" width="98" height="14" rx="7" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M61 47v8M71 47v8M81 47v8M91 47v8M101 47v8M111 47v8M121 47v8M131 47v8M141 47v8" stroke="#C9D6DE" stroke-width="2" stroke-linecap="round"/>'));
+      b.push('<circle cx="100" cy="14" r="9" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><path d="M95 11l3 2M101 9l2 3M104 15l-3 1M96 17l2-2" stroke="#C9D6DE" stroke-width="1.6" stroke-linecap="round"/>');
     }
 
     near.sort((p, q) => p.d - q.d).forEach(p => b.push(p.svg));
