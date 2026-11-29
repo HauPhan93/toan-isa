@@ -15,6 +15,9 @@
   const CSS = `
 .adv-wrap { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 18px calc(18px + var(--safe-b, 0px)); }
 .adv-in { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+/* every ISA picture in the adventure fits the box it is put in (the rover drawing has its own minimum size, which
+   made ISA on the phone map 125 px wide over a 41 px spot — user, 2026-11-29) */
+.adv-wrap .viz-mascot, .adv-wrap .viz-mascot svg { width: 100% !important; height: auto !important; min-width: 0 !important; max-width: none !important; display: block; }
 /* the island map */
 .adv-map { position: relative; width: 100%; aspect-ratio: 600 / 380; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow);
   background: radial-gradient(ellipse at 50% 120%, #7FE3F0 0%, #3FC3D9 45%, #1FA3C4 100%); }
