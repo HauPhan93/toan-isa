@@ -314,6 +314,17 @@
   const isaHalfW = (c, s, hw, hd, r) => (hw - r) * Math.abs(c) + (hd - r) * Math.abs(s) + r;
   const ISA_HEAD = 'M36,80 C36,50 56,36 100,36 C144,36 164,50 164,80 V100 C164,116 148,122 100,122 C52,122 36,116 36,100 Z';
   const ISA_VISOR = 'M54,57 Q70,55 85,66 Q100,74 115,66 Q130,55 146,57 Q156,58 156,70 V98 C156,110 142,116 100,116 C58,116 44,110 44,98 V70 Q44,58 54,57 Z';
+  // the suit seen side-on (its front to the right): the belly rounder in front, the back straighter, no crotch notch
+  const ISA_SUIT_SIDE = 'M84,119 H116 C127,121 134,130 137,142 C142,156 144,168 143,176 C142.5,179 141,181 139,182 H103 L100,182 L97,182 H64 C62,181 60.5,179 60,176 C59,168 60,156 62,142 C64,130 72,121 84,119 Z';
+  // the suit for a turn: the front outline blends into the side one as ISA turns, mirrored when it faces left
+  function isaSuitPath(s) {
+    const w = s * s, A = ISA_SUIT_PATH.match(/-?\d+(\.\d+)?/g).map(Number), B = ISA_SUIT_SIDE.match(/-?\d+(\.\d+)?/g).map(Number);
+    let i = 0;
+    return ISA_SUIT_PATH.replace(/-?\d+(\.\d+)?/g, () => {
+      const k = i++;
+      return isaN(A[k] + (B[k] - A[k]) * w);
+    });
+  }
   const ISA_SUIT_PATH = 'M80,119 H120 C130,121 136,130 139,142 C143,156 146,168 145,176 C144.5,179 143,181 141,182 H103 L100,177 L97,182 H59 C57,181 55.5,179 55,176 C54,168 57,156 61,142 C64,130 70,121 80,119 Z';
   function isaFace(mood, animate) {
     const CY = '#5CE4D3', INKC = '#1E3A4C';
@@ -399,8 +410,8 @@
 
     // legs: a trouser leg and a U-shaped shoe whose toe points forward
     [-22, 22].map(x => ({ x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ x }) => {
-      const X = projX(x, 0), w = isaHalfW(c, s, 19.5, 18, 9);
-      const xs = [[-19, -16], [19, -16], [-19, 24], [19, 24]].map(([dx, dz]) => projX(x + dx, dz));
+      const X = projX(x, 0), w = isaHalfW(c, s, 19.5, 31, 9);
+      const xs = [[-19, -30], [19, -30], [-19, 36], [19, 36]].map(([dx, dz]) => projX(x + dx, dz));
       const sl = Math.min(...xs), sr = Math.max(...xs);
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
       l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
@@ -416,15 +427,16 @@
     if (!has('star')) b.push(`<circle cx="100" cy="15" r="7" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="2"/>`);
 
     // the suit
-    const kb = Math.sqrt((46 * c) ** 2 + (36 * s) ** 2) / 46;
-    b.push(`<defs><clipPath id="${id}b"><path d="${ISA_SUIT_PATH}" transform="${squeeze(kb)}"/></clipPath><clipPath id="${id}h"><path d="${ISA_HEAD}" transform="${squeeze(Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64)}"/></clipPath></defs>`);
-    b.push(g(squeeze(kb), `<path d="${ISA_SUIT_PATH}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
+    const kb = Math.sqrt((46 * c) ** 2 + (40 * s) ** 2) / 46;
+    const suitD = isaSuitPath(s), suitT = s < 0 ? 'matrix(-1,0,0,1,200,0)' : 'translate(0,0)';
+    b.push(`<defs><clipPath id="${id}b"><path d="${suitD}" transform="${suitT}"/></clipPath><clipPath id="${id}h"><path d="${ISA_HEAD}" transform="${squeeze(Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64)}"/></clipPath></defs>`);
+    b.push(g(suitT, `<path d="${suitD}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
     const shade = (hw, hd, y, h, clip, op) => {
       if (Math.abs(s) < 0.04) return '';
       const sx = s > 0 ? -hw : hw, x0 = projX(sx, -hd), x1 = projX(sx, hd);
       return `<rect x="${isaN(Math.min(x0, x1))}" y="${y}" width="${isaN(Math.abs(x1 - x0))}" height="${h}" fill="#1E3A4C" opacity="${op}" clip-path="url(#${clip})"/>`;
     };
-    b.push(shade(46, 36, 116, 70, id + 'b', 0.07));
+    b.push(shade(46, 40, 116, 70, id + 'b', 0.05));
     const SEAMS = `<path d="M63,138 Q66,154 77,162 M137,138 Q134,154 123,162 M77,162 Q100,170 123,162 M79,163 V183 M121,163 V183" fill="none" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`;
     if (front) b.push(g(plane(36), `${SEAMS}<path d="M64,150 Q60,162 61,173" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
       <path d="M84,124.5 Q100,120.5 116,124.5" fill="none" stroke="${ISA_OR}" stroke-width="3" stroke-linecap="round"/>
