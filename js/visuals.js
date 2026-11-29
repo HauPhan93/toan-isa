@@ -316,7 +316,7 @@
   const ISA_VISOR = 'M54,57 Q70,55 85,66 Q100,74 115,66 Q130,55 146,57 Q156,58 156,70 L156,98 C156,110 142,116 100,116 C58,116 44,110 44,98 L44,70 Q44,58 54,57 Z';
   // the suit seen side-on (its front to the right), no crotch notch
   // (user's sketch of the side, 2026-11-29: straight sides under the head, flaring a little to the hips)
-  const ISA_SUIT_SIDE = 'M80,121 H124 C129,123 131,130 133,142 C135,156 137,168 137.5,176 C137.5,179 137,181 136,183 H103 L100,183 L97,183 H68 C67,181 66.5,179 66.5,176 C66,168 66,156 68,142 C70,130 74,123 80,121 Z';
+  const ISA_SUIT_SIDE = 'M80,121 H124 C129,123 131,130 133,142 C135,156 136,168 135,176 C134.5,179 134,181 133,183 H103 L100,183 L97,183 H67 C66.5,181 66,179 66,176 C66,168 66,156 68,142 C70,130 74,123 80,121 Z';
   // the suit for a turn: the front outline blends into the side one as ISA turns, mirrored when it faces left
   function isaSuitPath(s) {
     const w = s * s, A = ISA_SUIT_PATH.match(/-?\d+(\.\d+)?/g).map(Number), B = ISA_SUIT_SIDE.match(/-?\d+(\.\d+)?/g).map(Number);
@@ -449,14 +449,11 @@
     [-22, 22].map(x => ({ x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ x }) => {
       // the trouser leg and the shoe are round in plan (ovals, not boxes), so at a slant they keep to the width of the
       // hips instead of spreading out (user's sketch, 2026-11-29); the shoe's oval reaches further forward (the toe)
-      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (27 * s) ** 2);
+      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (33 * s) ** 2);
       const SX = projX(x, 4), sw = Math.sqrt((19.5 * c) ** 2 + (31 * s) ** 2);
       const sl = SX - sw, sr = SX + sw;
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
       l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
-      const seam = `<path d="M${100 + (x < 0 ? -21 : 21)},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`;
-      if (front) l += g(plane(18), seam);
-      if (back) l += g(plane(-18), seam);
       legs.push(T != null ? `<g transform="translate(0,${(-stepUp(x < 0 ? 0 : 0.5)).toFixed(1)})">${l}</g>` : `<g class="isa-leg-${x < 0 ? 'l' : 'r'}">${l}</g>`);
     });
 
@@ -490,6 +487,18 @@
       b.push(g(ID, `<path d="${W.path(SEAMS)}" fill="none" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`
         + (W.vis(100) > 0.15 ? `<rect x="${isaN(Math.min(x0, x1))}" y="134" width="${isaN(Math.abs(x1 - x0))}" height="18" rx="5" fill="#E3ECF1"/><ellipse cx="${isaN(W.X(100))}" cy="160" rx="${isaN(3.5 * W.K(100))}" ry="3.5" fill="#5CE4D3"/>` : ''), 'b'));
     }
+    // one piece from the neck to the shoes (user, 2026-11-29): a strip of suit colour over the top of each trouser
+    // leg hides the line across the hips, so the sides of the suit run straight on into the legs; only the crotch and
+    // the shoes stay drawn, and the two seams run on down the legs
+    [-22, 22].forEach(x => {
+      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (33 * s) ** 2);
+      b.push(`<rect x="${isaN(X - w + 1.3)}" y="172" width="${isaN(Math.max(0, 2 * w - 2.6))}" height="16" fill="${ISA_SUIT}"/>`);
+    });
+    [[c > -0.3, false], [c < 0.3, true]].forEach(([show, onBack]) => {
+      if (!show) return;
+      const W = wrap(44, 38, onBack);
+      b.push([79, 121].map(x => (W.vis(x) > 0.1 ? `<path d="M${isaN(W.X(x))},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
+    });
     // armour: a belt round the waist with a gold buckle, rounded pads on the shoulders
     if (has('armor')) {
       b.push(g(squeeze(kb), '<rect x="55" y="157" width="90" height="11" rx="5" fill="#B7C4CC" stroke="#8A9BA6" stroke-width="2"/>', 'b'));
