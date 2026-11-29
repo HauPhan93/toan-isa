@@ -12,8 +12,6 @@
   'use strict';
   const TAU = Math.PI * 2;
   let uid = 0;
-  const n1 = v => Math.round(v * 10) / 10;
-  const draw = (th, mood, worn, id) => V.isaDraw(th, mood, worn, { id });
 
   function make(o) {
     o = o || {};
@@ -26,9 +24,14 @@
     const w = worn();
     root.classList.add('isa3d');
     svg.style.overflow = 'visible';
-    let th = 0, last = null;
-    const paint = () => { const k = n1(th * 100); if (k === last) return; last = k; svg.innerHTML = draw(th, mood, w, id); };
-    paint();
+    let th = 0;
+    // while ISA turns it is redrawn every frame, with its animations worked out from the time (CSS animations would
+    // restart each frame); standing still it is drawn once and the CSS animations run
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paint = still => {
+      svg.innerHTML = V.isaDraw(th, mood, w, { id, walk: !!o.walk, t: still ? null : (reduce ? 0 : performance.now() / 1000) });
+    };
+    paint(true);
     if (!document.getElementById('isa3d-css')) {
       const st = document.createElement('style'); st.id = 'isa3d-css';
       st.textContent = '.isa3d{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}';
@@ -37,7 +40,6 @@
     if (o.walk) root.classList.add('isa-walk');
 
     // spinning: drag sideways; the spin carries on a little and slows down
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let vel = 0, drag = null, moved = false, idleAt = performance.now(), raf = 0, tPrev = 0;
     let seen = false;
     const loop = t => {
@@ -57,7 +59,7 @@
           if (Math.abs(diff) < 0.003) { th = 0; more = false; } else if (idle > 1500) th += diff * Math.min(1, dt * 4);
         } else more = false;
       }
-      paint();
+      paint(!more);
       if (more) raf = requestAnimationFrame(loop);
     };
     const kick = () => { if (!raf) { tPrev = 0; raf = requestAnimationFrame(loop); } };
@@ -93,5 +95,5 @@
     return root;
   }
 
-  window.Isa3D = { make, _draw: draw };
+  window.Isa3D = { make };
 })();
