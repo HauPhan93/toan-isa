@@ -447,9 +447,11 @@
 
     // legs: a trouser leg and a U-shaped shoe whose toe points forward
     [-22, 22].map(x => ({ x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ x }) => {
-      const X = projX(x, 0), w = isaHalfW(c, s, 19.5, 31, 9);
-      const xs = [[-19, -30], [19, -30], [-19, 36], [19, 36]].map(([dx, dz]) => projX(x + dx, dz));
-      const sl = Math.min(...xs), sr = Math.max(...xs);
+      // the trouser leg and the shoe are round in plan (ovals, not boxes), so at a slant they keep to the width of the
+      // hips instead of spreading out (user's sketch, 2026-11-29); the shoe's oval reaches further forward (the toe)
+      const X = projX(x, 0), w = Math.sqrt((19.5 * c) ** 2 + (27 * s) ** 2);
+      const SX = projX(x, 4), sw = Math.sqrt((19.5 * c) ** 2 + (31 * s) ** 2);
+      const sl = SX - sw, sr = SX + sw;
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`;
       l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_LINE}" stroke-width="2"/>`;
       const seam = `<path d="M${100 + (x < 0 ? -21 : 21)},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>`;
