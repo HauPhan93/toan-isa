@@ -314,8 +314,9 @@
   const isaHalfW = (c, s, hw, hd, r) => (hw - r) * Math.abs(c) + (hd - r) * Math.abs(s) + r;
   const ISA_HEAD = 'M36,80 C36,50 56,36 100,36 C144,36 164,50 164,80 V100 C164,116 148,122 100,122 C52,122 36,116 36,100 Z';
   const ISA_VISOR = 'M54,57 Q70,55 85,66 Q100,74 115,66 Q130,55 146,57 Q156,58 156,70 L156,98 C156,110 142,116 100,116 C58,116 44,110 44,98 L44,70 Q44,58 54,57 Z';
-  // the suit seen side-on (its front to the right): the belly rounder in front, the back straighter, no crotch notch
-  const ISA_SUIT_SIDE = 'M84,119 H116 C127,121 134,130 137,142 C142,156 144,168 143,176 C142.5,179 141,181 139,182 H103 L100,182 L97,182 H64 C62,181 60.5,179 60,176 C59,168 60,156 62,142 C64,130 72,121 84,119 Z';
+  // the suit seen side-on (its front to the right), no crotch notch
+  // (user's sketch of the side, 2026-11-29: straight sides under the head, flaring a little to the hips)
+  const ISA_SUIT_SIDE = 'M80,121 H124 C129,123 131,130 133,142 C135,156 137,168 137.5,176 C137.5,179 137,181 136,183 H103 L100,183 L97,183 H68 C67,181 66.5,179 66.5,176 C66,168 66,156 68,142 C70,130 74,123 80,121 Z';
   // the suit for a turn: the front outline blends into the side one as ISA turns, mirrored when it faces left
   function isaSuitPath(s) {
     const w = s * s, A = ISA_SUIT_PATH.match(/-?\d+(\.\d+)?/g).map(Number), B = ISA_SUIT_SIDE.match(/-?\d+(\.\d+)?/g).map(Number);
