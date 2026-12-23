@@ -465,6 +465,15 @@
         + '<g ' + fireAttr + '><path d="M77 173q5 18 10 0z" fill="#FF8A3D"/><path d="M113 173q5 18 10 0z" fill="#FF8A3D"/></g>');
       if (depth(0, -42) < 0) far.push({ d: depth(0, -42), svg: pack });
     }
+    // a hero's cape (v118): from the front only its edges show beside the body, from behind the whole cloth with its star
+    if (has('cape')) {
+      const k = Math.max(0.4, Math.abs(c));
+      const cloth = g(`translate(${isaN(projX(0, -36))},0) scale(${k.toFixed(3)},1) translate(-100,0)`,
+        '<path d="M70 114Q100 124 130 114L154 186Q141 196 128 188Q114 198 100 189Q86 198 72 188Q59 196 46 186Z" fill="#7C5CD6" stroke="#54389F" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 122L64 184M100 124V186M122 122L136 184" stroke="#54389F" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M70 114Q100 124 130 114L154 186Q141 196 128 188Q114 198 100 189Q86 198 72 188Q59 196 46 186Z" fill="url(#' + id + 'gb)"/>'
+        + (c < 0 ? '<path d="M100 134l6 12 13 2-9.500 9 2.200 13-11.700-6-11.700 6 2.200-13-9.500-9 13-2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>' : ''));
+      pack = depth(0, -42) < 0 ? '' : cloth;
+      if (depth(0, -42) < 0) far.push({ d: depth(0, -42), svg: cloth });
+    }
     if (has('noelsack')) {
       const k = Math.max(0.62, Math.abs(c));
       pack = g(`translate(${isaN(projX(0, -44))},0) scale(${k.toFixed(3)},1) translate(-100,0)`,
@@ -500,7 +509,7 @@
     // antenna (behind the head) — the star or the bobble hat take the ball's place
     const ax = isaN(100 + ant), ay = isaN(15 + Math.abs(ant) * 0.18);
     headBack.push(`<path d="M100,38 Q100,27 ${ax},${isaN(ay + 5)}" fill="none" stroke="#8496A2" stroke-width="3.8" stroke-linecap="round"/><path d="M99,37 Q99,27 ${isaN(ax - 1)},${isaN(ay + 6)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`);
-    if (!has('star') && !has('beanie') && !has('noelhat')) headBack.push(`<g ${glowAttr}><circle cx="${ax}" cy="${ay}" r="12.5" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" opacity=".22"/></g><circle cx="${ax}" cy="${ay}" r="7.2" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="7.2" fill="url(#${id}gs)"/>`);
+    if (!has('star') && !has('beanie') && !has('noelhat') && !has('propeller')) headBack.push(`<g ${glowAttr}><circle cx="${ax}" cy="${ay}" r="12.5" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" opacity=".22"/></g><circle cx="${ax}" cy="${ay}" r="7.2" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="7.2" fill="url(#${id}gs)"/>`);
     if (has('antlers')) {
       const k = Math.max(0.4, Math.abs(c)), horn = 'M0,50 Q-3,32 -15,12 M-5,33 Q-17,32 -25,22 M-10,22 Q-5,13 -5,3';
       [[-1, -34], [1, 34]].map(([m, x]) => ({ m, x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ m, x }) => headBack.push(
@@ -582,6 +591,10 @@
       if (front) b.push(g(plane(36), '<g transform="translate(-9,-1)"><path d="M80 126l-9 30 13 3 8-30z" fill="#2E9E5B" stroke="#1D6E3E" stroke-width="2" stroke-linejoin="round"/><path d="M78 139l11 3" stroke="#fff" stroke-width="3.5"/><path d="M76 146l11 3" stroke="#E8323F" stroke-width="3.5"/><path d="M72 156l-1 5M76 157l-1 5M80 158l-1 5" stroke="#1D6E3E" stroke-width="2" stroke-linecap="round"/></g>'));
       b.push(g(squeeze(k), '<path d="M66 117q34 10 68 0v11q-34 10-68 0z" fill="#2E9E5B" stroke="#1D6E3E" stroke-width="2"/><path d="M76 120.5v9M97 122.5v9M118 121v9" stroke="#fff" stroke-width="4"/><path d="M82.500 121.500v9M103.500 122.500v9M124.500 119.500v9" stroke="#E8323F" stroke-width="4"/><path d="M66 117q34 10 68 0v11q-34 10-68 0z" fill="url(#' + id + 'gb)"/>'));
     }
+    // a medal on a ribbon (v118)
+    if (c > 0.3 && has('medal')) b.push(g(plane(37), '<path d="M117 122l8 14h6l8-14z" fill="#4486F4" stroke="#2C5FBE" stroke-width="1.5" stroke-linejoin="round"/><path d="M126 122l2 9 2-9z" fill="#fff"/><circle cx="128" cy="143" r="9" fill="#FFC93C" stroke="#D99A12" stroke-width="1.8"/><circle cx="128" cy="143" r="6" fill="#FFE07A"/><text x="128" y="143.500" text-anchor="middle" dominant-baseline="central" font-size="9.500" font-weight="900" fill="#B9770E" font-family="Nunito, sans-serif">1</text>'));
+    // a spotted bow tie (v118)
+    if (c > 0.3 && has('bow')) b.push(g(plane(37), '<g transform="translate(0,6)"><path d="M100 124L82 114Q77 124 82 134Z M100 124L118 114Q123 124 118 134Z" fill="#F2567E" stroke="#B8324F" stroke-width="2" stroke-linejoin="round"/><g fill="#fff"><circle cx="86" cy="120" r="1.800"/><circle cx="87" cy="128" r="1.800"/><circle cx="92" cy="124" r="1.500"/><circle cx="114" cy="120" r="1.800"/><circle cx="113" cy="128" r="1.800"/><circle cx="108" cy="124" r="1.500"/></g><circle cx="100" cy="124" r="4.600" fill="#FF86A6" stroke="#B8324F" stroke-width="2"/></g>'));
     // scarf: a band round the neck, its tail on the chest
     if (has('scarf')) {
       const k = Math.sqrt((34 * c) ** 2 + (30 * s) ** 2) / 34;
@@ -590,7 +603,7 @@
     }
 
     if (pack && depth(0, -42) >= 0) b.push(pack);
-    if (pack && c > -0.3 && !(has('noelsack') && has('noelcoat'))) b.push(g(ID, `<path d="${wrap(44, 38, false).path('M83,121 Q80,136 77,152 M117,121 Q120,136 123,152')}" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>`, 'b'));
+    if (pack && !has('cape') && c > -0.3 && !(has('noelsack') && has('noelcoat'))) b.push(g(ID, `<path d="${wrap(44, 38, false).path('M83,121 Q80,136 77,152 M117,121 Q120,136 123,152')}" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>`, 'b'));
     // the head
     const kh = Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64;
     const headAt = b.length;   // everything from here to the near arms is the head: it tilts as one
@@ -618,6 +631,12 @@
         + `<path d="M${isaN(100 + (tx - 100) * 0.35)},22 Q${isaN(100 + (tx - 100) * 0.75)},18 ${isaN(tx - (tx - 100) * 0.12)},${isaN(ty - 4)}" fill="none" stroke="#A3212C" stroke-width="2" stroke-linecap="round" opacity=".55"/>`
         + `<circle cx="${isaN(tx)}" cy="${isaN(ty)}" r="10.5" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="1.8"/><circle cx="${isaN(tx)}" cy="${isaN(ty)}" r="10.5" fill="url(#${id}gh)" opacity=".8"/>`);
       b.push(g(squeeze(kh), '<rect x="35" y="49" width="130" height="16" rx="8" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="2"/><rect x="35" y="49" width="130" height="16" rx="8" fill="url(#' + id + 'gf)"/><path d="M50 55q5 4 10 0M74 59q5-4 10 0M98 55q5 4 10 0M122 59q5-4 10 0M144 55q4 4 8 0" fill="none" stroke="#D3DDE5" stroke-width="1.8" stroke-linecap="round"/>'));
+    }
+    // a propeller cap (v118): coloured panels, a peak at the front and two blades that turn with ISA
+    if (has('propeller')) {
+      const pw = 30 * Math.max(0.35, Math.abs(Math.cos(Math.atan2(s, c) * 2 + 0.5)));
+      b.push(g(squeeze(kh), '<path d="M42 60Q42 24 100 24Q158 24 158 60Z" fill="#4486F4"/><path d="M42 60Q44 34 78 27Q68 42 67 60Z" fill="#FFC93C"/><path d="M158 60Q156 34 122 27Q132 42 133 60Z" fill="#F2567E"/><path d="M42 60Q42 24 100 24Q158 24 158 60Z" fill="url(#' + id + 'gh)" opacity=".6"/><path d="M42 60Q42 24 100 24Q158 24 158 60Z" fill="none" stroke="#2C4E8F" stroke-width="2.500" stroke-linejoin="round"/><path d="M67 60Q68 42 78 27M133 60Q132 42 122 27" fill="none" stroke="#2C4E8F" stroke-width="1.800" opacity=".5"/><rect x="38" y="54" width="124" height="9" rx="4.500" fill="#fff" stroke="#C9D6DE" stroke-width="2"/>'));
+      b.push(`<path d="M100 25V12" stroke="#6E7F8C" stroke-width="4" stroke-linecap="round"/><g stroke="#fff" stroke-width="1.500"><ellipse cx="${isaN(100 - pw * 0.55)}" cy="11" rx="${isaN(pw * 0.6)}" ry="5" fill="#F47A2A" transform="rotate(-8 100 11)"/><ellipse cx="${isaN(100 + pw * 0.55)}" cy="11" rx="${isaN(pw * 0.6)}" ry="5" fill="#2FB59B" transform="rotate(-8 100 11)"/></g><circle cx="100" cy="11" r="4.500" fill="#FFC93C" stroke="#fff" stroke-width="1.500"/>`);
     }
     if (has('beanie')) {
       b.push(g(squeeze(kh), '<path d="M40 60Q40 24 100 24Q160 24 160 60Z" fill="#E04B6A" stroke="#B8324F" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 56Q60 36 80 29M100 56V25M142 56Q140 36 120 29" fill="none" stroke="#B8324F" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M40 60Q40 24 100 24Q160 24 160 60Z" fill="url(#' + id + 'gh)" opacity=".75"/><rect x="36" y="50" width="128" height="14" rx="7" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><rect x="36" y="50" width="128" height="14" rx="7" fill="url(#' + id + 'gf)"/><path d="M46 53v8M56 53v8M66 53v8M76 53v8M86 53v8M96 53v8M106 53v8M116 53v8M126 53v8M136 53v8M146 53v8M156 53v8" stroke="#C9D6DE" stroke-width="2" stroke-linecap="round"/>'));
