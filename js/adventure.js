@@ -224,8 +224,7 @@
       { topic: 4, hp: 6, color: '#34D399', pal: 'trau', at: [87, 26] },
     ],
   }];
-  // prices (user, 2026-11-29: too cheap before): a lesson pays up to 15 ⭐ and a test up to 10, so each item takes
-  // roughly 3–10 good lessons
+  // prices (user, 2026-11-29: too cheap before); how stars are earned: see starPay below
   const PAINTS = [
     // a paint colours ISA's suit; `ink` is the contrasting colour of its name, collar, antenna ball and ear lights
     // (user, 2026-11-29: the suit takes the paint, the small parts the opposite colour so the two do not clash).
@@ -257,6 +256,14 @@
     { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Giày tên lửa', 'Rocket boots'), price: 120 },
     { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true },
   ];
+  // Stars to spend (user, 2026-12-23) come from two places only: the stops of the adventure pay 30 % of everything the
+  // wardrobe costs, shared out by the tangles of each stop, and the rest is earned in tests — the mark is the stars.
+  const SHOP_TOTAL = PAINTS.concat(ACC).reduce((n, x) => n + (x.price || 0), 0);
+  function starPay(isl, s) {
+    const all = [].concat(...ISLANDS.map(i => i.stations)), sum = all.reduce((n, x) => n + x.hp, 0), at = all.indexOf(isl.stations[s]);
+    const upTo = k => Math.round(SHOP_TOTAL * 0.3 * all.slice(0, k).reduce((n, x) => n + x.hp, 0) / sum);
+    return upTo(at + 1) - upTo(at);
+  }
   const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), armor: L('thân', 'body'), wheels: L('chân', 'feet') };
   const accById = id => ACC.find(x => x.id === id);
   const NS = 'http://www.w3.org/2000/svg';
@@ -487,6 +494,7 @@
     const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false);
     const line = L(`Hi hi! Tớ là Rối Số. Tớ đã làm rối ${st.hp} chỗ ở trạm "${tp ? tp.title : ''}". Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled ${st.hp} things at "${tp ? tp.title : ''}". Can you fix them?`);
     const card = h('div', { class: 'card adv-end' }, roi, h('h2', null, `${L('Trạm', 'Stop')} ${s + 1} · ${(tp && tp.icon) || ''}`), h('p', null, line),
+      !(adv().paid || {})[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L(`Phần thưởng: +${starPay(isl, s)} ⭐`, `Reward: +${starPay(isl, s)} ⭐`)) : null,
       st.pal && !adv().pals.includes(st.pal) ? h('p', { style: { color: '#B7791F' } }, L('🎁 Gỡ xong trạm này, Rối Số sẽ thành bạn đồng hành của ISA!', '🎁 Fix this stop and the Tangler becomes ISA\'s robot friend!')) : null,
       h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
@@ -668,7 +676,11 @@
       A.cleared[keyOf(isl, s)] = 1;
       const up = ownedAcc(A).map(accById).find(x => !ownBefore.includes(x.id)) || null;
       if (up) A.wear[up.slot] = up.id;   // the new accessory goes straight on
-      const S = api.state(); S.coins += 3;
+      const S = api.state();
+      // a stop pays its stars once (stops fixed before v112 paid only 3, so they pay on the next win)
+      if (!A.paid || typeof A.paid !== 'object') A.paid = {};
+      const pay = A.paid[keyOf(isl, s)] ? 0 : starPay(isl, s);
+      A.paid[keyOf(isl, s)] = 1; S.coins += pay;
       const gift = st.pal && !A.pals.includes(st.pal) ? st.pal : null;
       if (gift) A.pals.push(gift);
       api.save();
@@ -680,7 +692,7 @@
       const hero = el('div', 'adv-morph'); hero.append(roi2);
       if (gift) later(() => { hero.classList.add('poof'); later(() => { hero.innerHTML = ''; hero.classList.remove('poof'); const pe = palEl(gift, true); pe.classList.add('born'); hero.append(pe); }, 450); }, 1400);
       const card = h('div', { class: 'card adv-end' }, hero, h('h2', null, L('Gỡ rối thành công! 🎉', 'All fixed! 🎉')), h('p', null, text),
-        h('p', { style: { color: '#B7791F' } }, '+3 ⭐'),
+        h('p', { style: { color: '#B7791F' } }, pay ? `+${pay} ⭐` : L('Bé đã nhận sao của trạm này rồi. Qua trạm mới hoặc làm bài kiểm tra để có thêm ⭐ nhé!', 'You already have this stop\'s stars. Fix a new stop or take a test for more ⭐!')),
         up ? h('div', { class: 'adv-gift adv-up' }, isaEl('cheer', 'adv-upisa'), h('div', null, h('b', null, `${L('Phụ kiện mới', 'New accessory')}: ${up.icon} ${up.name}!`), L('ISA đeo vào rồi nè! Bé vào Tủ đồ để thay đồ cho ISA nhé.', 'ISA is wearing it! Open the wardrobe to change.'))) : null,
         gift ? h('div', { class: 'adv-gift' }, palEl(gift), h('div', null, h('b', null, `${PALS[gift].name} · ${PALS[gift].power}`), PALS[gift].about)) : null,
         h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
@@ -732,7 +744,7 @@
         if (worn) { delete A.wear[x.slot]; api.sfx.tap(); api.save(); return showShop(iIdx); }
         if (!has) {
           if (!x.price) { api.toast(L(`Bé gỡ rối trạm ${x.from + 1} để nhận ${x.name} nhé!`, `Fix stop ${x.from + 1} to get the ${x.name}!`)); return; }
-          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé còn thiếu ${x.price - S.coins} ⭐. Làm thêm bài luyện tập để có sao nhé!`, `You need ${x.price} ⭐ — ${x.price - S.coins} more. Practise more lessons to earn stars!`)); return; }
+          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé còn thiếu ${U.fmt(x.price - S.coins)} ⭐. Làm bài kiểm tra (mấy điểm được bấy nhiêu sao) hoặc qua trạm mới để có sao nhé!`, `You need ${x.price} ⭐ — ${U.fmt(x.price - S.coins)} more. Take a test (your mark is your stars) or fix a new stop to earn stars!`)); return; }
           S.coins -= x.price; A.items.push(x.id);
         }
         api.sfx.good(); A.wear[x.slot] = x.id; api.save(); showShop(iIdx);
@@ -749,7 +761,7 @@
       b.onclick = () => {
         if (A.paint === p.id) return;
         if (!ownP) {
-          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé còn thiếu ${p.price - S.coins} ⭐. Làm thêm bài luyện tập để có sao nhé!`, `You need ${p.price} ⭐ — ${p.price - S.coins} more. Practise more lessons to earn stars!`)); return; }
+          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé còn thiếu ${U.fmt(p.price - S.coins)} ⭐. Làm bài kiểm tra (mấy điểm được bấy nhiêu sao) hoặc qua trạm mới để có sao nhé!`, `You need ${p.price} ⭐ — ${U.fmt(p.price - S.coins)} more. Take a test (your mark is your stars) or fix a new stop to earn stars!`)); return; }
           S.coins -= p.price; A.paints.push(p.id);
         }
         api.sfx.good(); A.paint = p.id; api.save(); applyPaint(S); showShop(iIdx);

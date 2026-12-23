@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v111';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v112';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -706,7 +706,7 @@
       h('div', { class: 'title' }, title, sub ? h('div', { class: 'sub' }, sub) : null),
       ...(right || []));
   }
-  const coinPill = () => h('div', { class: 'pill' }, h('span', { class: 'e' }, '⭐'), String(S.coins));
+  const coinPill = () => h('div', { class: 'pill' }, h('span', { class: 'e' }, '⭐'), U.fmt(S.coins));
   // before(): a screen's own clean-up (timers, speech) run before going home
   const homeBtn = before => h('button', { class: 'icon-btn', 'aria-label': tx('Trang chủ', 'Home'), onclick: () => { sfx.tap(); stopSpeech(true); if (before) before(); showHome(); } }, '🏠');
   const backBtn = fn => h('button', { class: 'icon-btn', 'aria-label': tx('Quay lại', 'Back'), onclick: () => { sfx.tap(); stopSpeech(true); fn(); }, html: BACK_SVG });
@@ -1235,8 +1235,7 @@
     S.stars[L.id] = Math.max(prevStars, stars);
     S.best[L.id] = Math.max(S.best[L.id] || 0, sc);
     S.plays[L.id] = (S.plays[L.id] || 0) + 1;
-    const earned = Math.round(sc) + (stars === 3 ? 5 : 0);
-    S.coins += earned;
+    // practice gives the lesson its 1–3 stars but no stars to spend: those come from the adventure and from tests (user, 2026-12-23)
     S.totals.seconds += Math.round((Date.now() - run.t0) / 1000);
     save();
     if (!run.rec.custom) writeNote(L.id, true);
@@ -1256,7 +1255,7 @@
           h('div', { class: 'mascot-wrap' }, mascot(stars >= 2 ? 'cheer' : stars === 1 ? 'happy' : 'think')),
           h('h2', null, msg),
           bs,
-          h('p', null, tx(`Đúng ${U.fmt(sc)}/${QUESTIONS_PER_LESSON} câu · thời gian ${fmtTime(Date.now() - run.t0)} · +${earned} ⭐`, `${U.fmt(sc)}/${QUESTIONS_PER_LESSON} correct · time ${fmtTime(Date.now() - run.t0)} · +${earned} ⭐`)),
+          h('p', null, tx(`Đúng ${U.fmt(sc)}/${QUESTIONS_PER_LESSON} câu · thời gian ${fmtTime(Date.now() - run.t0)}`, `${U.fmt(sc)}/${QUESTIONS_PER_LESSON} correct · time ${fmtTime(Date.now() - run.t0)}`)),
           h('div', { class: 'result-actions' },
             h('button', { class: 'btn ghost', onclick: () => { sfx.tap(); showPractice(run.rec); } }, tx('↻ Làm lại', '↻ Try again')),
             stars === 0 && L.learn && L.learn.length ? h('button', { class: 'btn teal', onclick: () => { sfx.tap(); showLearn(run.rec, 0); } }, tx('💡 Xem lại', '💡 Look again')) : null,
@@ -1371,7 +1370,7 @@
         h('div', { class: 'stat' }, h('b', null, T.answered), h('span', null, 'câu đã làm')),
         h('div', { class: 'stat' }, h('b', null, T.answered ? Math.round(T.correct / T.answered * 100) + '%' : '–'), h('span', null, 'đúng ngay lần đầu')),
         h('div', { class: 'stat' }, h('b', null, Math.round(T.seconds / 60)), h('span', null, 'phút luyện tập')),
-        h('div', { class: 'stat' }, h('b', null, S.coins), h('span', null, 'sao tích lũy'))),
+        h('div', { class: 'stat' }, h('b', null, U.fmt(S.coins)), h('span', null, 'sao tích lũy'))),
       h('h3', null, 'Tiến độ theo lớp (SGK Kết nối tri thức)'), ...gradeRows,
       h('h3', null, 'Bài cần ôn thêm'),
       weak.length ? h('div', null, ...weak.slice(0, 8).map(w => h('div', { class: 'row weak' },
@@ -1964,7 +1963,8 @@
       const key = examKey(n, term, no, mode);
       const prev = S.exams[key] || {};
       S.exams[key] = { best: Math.max(prev.best ?? 0, final), last: final, raw, at: Date.now(), tries: (prev.tries || 0) + 1 };
-      S.coins += Math.floor(final); S.totals.seconds += Math.round((Date.now() - t0) / 1000);
+      S.coins = U.round(S.coins + final, 2);   // the mark is the stars, 9,5 too (user, 2026-12-23)
+      S.totals.seconds += Math.round((Date.now() - t0) / 1000);
       logPaper({ n, term, mode, minutes: bp.minutes, took: Date.now() - t0, auto: !!auto, final, got, total, cmt, parts, states });
       save();
       if (final >= 9) { sfx.win(); confetti(110); } else sfx.good();
@@ -1977,8 +1977,8 @@
         h('div', { class: 'es-body' },
           h('div', { class: 'es-score' }, U.fmt(final), h('small', null, tx('/10 điểm', '/10'))),
           h('div', { class: 'es-cheer' }, cheer),
-          h('div', null, auto ? tx('Hết giờ, bài đã tự nộp. ', 'Time is up, so your test was handed in. ') : '', EN ? `${cmt} (${U.fmt(got)}/${U.fmt(total)} marks` + (raw !== final ? `, rounded ${U.fmt(raw)} → ${final}` : '') + `) · +${Math.floor(final)} ⭐`
-            : `${cmt} (đúng ${U.fmt(got)}/${U.fmt(total)} điểm` + (raw !== final ? `, làm tròn ${U.fmt(raw)} → ${final}` : '') + `) · +${Math.floor(final)} ⭐`),
+          h('div', null, auto ? tx('Hết giờ, bài đã tự nộp. ', 'Time is up, so your test was handed in. ') : '', EN ? `${cmt} (${U.fmt(got)}/${U.fmt(total)} marks` + (raw !== final ? `, rounded ${U.fmt(raw)} → ${final}` : '') + `) · +${U.fmt(final)} ⭐`
+            : `${cmt} (đúng ${U.fmt(got)}/${U.fmt(total)} điểm` + (raw !== final ? `, làm tròn ${U.fmt(raw)} → ${final}` : '') + `) · +${U.fmt(final)} ⭐`),
           weak.length ? h('div', { class: 'es-weak' }, tx('Nên ôn lại: ', 'Review: '), ...weak.slice(0, 4).map(r => h('button', { class: 'chip', onclick: () => { sfx.tap(); startLesson(r.lesson.id); } }, `${r.lesson.book || ''} ${r.lesson.title}`))) : null,
           h('div', { class: 'result-actions', style: { justifyContent: 'flex-start' } },
             h('button', { class: 'btn small', onclick: () => { sfx.tap(); startExam(n, term, 1, mode); } }, bp.sheet ? tx('↻ Làm phiếu mới', '↻ New sheet') : tx('↻ Làm đề mới', '↻ New test')),

@@ -674,9 +674,9 @@ body:has(.bk-wrap.one) .topbar .sub { display: none; }
     if (k < total()) right.append(ear(1));
     sp.append(left, right);
     autoFit(body);
-    // the first time a story is opened it counts as read and earns a star
+    // the first time a story is opened it counts as read
     const read = readMap();
-    if (!read[s.id]) { read[s.id] = 1; api.state().coins += 1; api.save(); }
+    if (!read[s.id]) { read[s.id] = 1; api.save(); }
     return sp;
   }
   // what page p shows: its spread on a tablet; on a phone that page alone, with its own dog-ears

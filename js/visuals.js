@@ -331,7 +331,7 @@
       return isaN(A[k] + (B[k] - A[k]) * w);
     });
   }
-  const ISA_SUIT_PATH = 'M80,119 H120 C130,121 136,130 139,142 C143,156 146,168 145,176 C144.5,179 143,181 141,182 H103 L100,177 L97,182 H59 C57,181 55.5,179 55,176 C54,168 57,156 61,142 C64,130 70,121 80,119 Z';
+  const ISA_SUIT_PATH = 'M80,119 H120 C130,121 136,130 139,142 C143,155 145.6,164 145,171 C144.6,176 142.6,180 141.4,185 H103 L100,177 L97,185 H58.6 C57.4,180 55.4,176 55,171 C54.4,164 57,155 61,142 C64,130 70,121 80,119 Z';
   // the face, drawn through W: a mapping of x that wraps it round the head (identity for the flat picture)
   const ISA_FLAT = { X: x => x, K: () => 1, vis: () => 1, path: d => d };
   function isaFace(mood, animate, T, W, glasses, id, look, shut) {
@@ -481,7 +481,7 @@
       const sl = SX - sw, sr = SX + sw;
       let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`
         + `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="url(#${id}gs)"/><path d="M${isaN(sl + 5)},205.2 H${isaN(sr - 5)}" stroke="#6E8FA3" stroke-width="2.2" stroke-linecap="round"/>`;
-      l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2"/><rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="url(#${id}gb)"/><rect x="${isaN(X - w)}" y="185" width="${isaN(2 * w)}" height="12" rx="${isaN(Math.min(w, 6))}" fill="url(#${id}gf)"/>`;
+      l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2"/><rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="url(#${id}gb)"/><rect x="${isaN(X - w)}" y="188" width="${isaN(2 * w)}" height="9" rx="${isaN(Math.min(w, 6))}" fill="url(#${id}gf)"/>`;
       legs.push(T != null ? `<g transform="translate(0,${(-stepUp(x < 0 ? 0 : 0.5)).toFixed(1)})">${l}</g>` : `<g class="isa-leg-${x < 0 ? 'l' : 'r'}">${l}</g>`);
     });
 
@@ -508,7 +508,7 @@
       + `<radialGradient id="${id}ge"><stop offset="0" stop-color="#5CE4D3" stop-opacity=".75"/><stop offset="1" stop-color="#5CE4D3" stop-opacity="0"/></radialGradient></defs>`);
     b.push(g(suitT, `<path d="${suitD}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2" stroke-linejoin="round"/>`));
     // the suit's seams, collar, name and battery wrap round the body as ISA turns
-    const SEAMS = 'M63,138 Q66,154 77,162 M137,138 Q134,154 123,162 M77,162 Q100,170 123,162 M79,163 L79,183 M121,163 L121,183';
+    const SEAMS = 'M63,138 Q66,154 77,162 M137,138 Q134,154 123,162 M77,162 Q100,170 123,162';
     const ID = 'translate(0,0)';
     if (c > -0.3) {
       const W = wrap(44, 38, false), k = W.K(100);
@@ -529,13 +529,14 @@
       const X = projX(x, 0), w = hipW - 22 * Math.abs(c);
       b.push(`<rect x="${isaN(X - w + 1.3)}" y="172" width="${isaN(Math.max(0, 2 * w - 2.6))}" height="16" fill="${ISA_SUIT}"/>`);
     });
-    const strips = [-22, 22].map(x => { const X = projX(x, 0), w = hipW - 22 * Math.abs(c); return `<rect x="${isaN(X - w + 1.3)}" y="172" width="${isaN(Math.max(0, 2 * w - 2.6))}" height="16"/>`; }).join('');
-    b.push(`<clipPath id="${id}u"><path d="${suitD}" transform="${suitT}"/>${strips}</clipPath><g clip-path="url(#${id}u)"><rect x="50" y="117" width="100" height="71" fill="url(#${id}gb)"/><rect x="50" y="117" width="100" height="21" fill="url(#${id}gn)"/></g>`);
+    const strips = [-22, 22].map(x => { const X = projX(x, 0), w = hipW - 22 * Math.abs(c); return `<rect x="${isaN(X - w + 1.3)}" y="172" width="${isaN(Math.max(0, 2 * w - 2.6))}" height="16.2"/>`; }).join('');
+    b.push(`<clipPath id="${id}u"><path d="${suitD}" transform="${suitT}"/>${strips}</clipPath><g clip-path="url(#${id}u)"><rect x="50" y="117" width="100" height="71.2" fill="url(#${id}gb)"/><rect x="50" y="117" width="100" height="21" fill="url(#${id}gn)"/></g>`);
     [[c > -0.3, false], [c < 0.3, true]].forEach(([show, onBack]) => {
       if (!show) return;
       // the leg seams wrap round the hips (narrower than the chest), and fade out before they reach the edge
-      const W = wrap(41, 33, onBack);
-      b.push([79, 121].map(x => (W.vis(x) > 0.3 ? `<path d="M${isaN(W.X(x))},170 V195" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
+      // one unbroken line from the seam across the hips (on the chest's curve) to the shoe (on the leg's own)
+      const W = wrap(41, 33, onBack), C = wrap(44, 38, onBack);
+      b.push([79, 121].map(x => (W.vis(x) > 0.3 ? `<path d="M${isaN(C.X(x))},163 C${isaN(C.X(x))},172 ${isaN(W.X(x))},172 ${isaN(W.X(x))},181 V194" fill="none" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
     });
     // armour: a belt round the waist with a gold buckle, rounded pads on the shoulders
     if (has('armor')) {
