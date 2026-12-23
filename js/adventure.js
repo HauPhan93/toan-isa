@@ -73,14 +73,12 @@
   .adv-battle .adv-arena { height: clamp(220px, 40vh, 320px); }
 }
 @media (orientation: portrait) and (min-width: 641px) { .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } .adv-battle .adv-arena { height: 240px; } }
-.adv-arena { position: relative; height: 190px; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow);
+.adv-arena { position: relative; isolation: isolate; height: 190px; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow);
   background: linear-gradient(180deg, #8FE3F2 0%, #C9F2F7 58%, #9BD873 58%, #7CC35A 100%); }
 /* the characters are sized by the arena's height and keep their drawings' proportions (ISA 200 × 224, the Tangler
    172 × 176), so they match on every screen and stand below the battery and tangle bars (user, 2026-11-29) */
 .adv-arena .isa { position: absolute; left: 7%; bottom: 6%; height: 66%; aspect-ratio: 200 / 224; width: auto; }
 .adv-arena .isa > .viz, .adv-arena .isa svg { width: 100% !important; height: 100% !important; display: block; }
-.adv-arena .isa.oops { animation: advOops .5s ease; }
-@keyframes advOops { 30% { transform: translateX(-10px) rotate(-6deg); } 60% { transform: translateX(4px) rotate(3deg); } }
 .adv-arena .mates { position: absolute; left: 2%; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
 .adv-arena .mates .adv-pal { width: 34px; height: 34px; border-radius: 12px; font-size: 19px; }
 .adv-arena .mates .adv-pal::before { top: -6px; height: 6px; } .adv-arena .mates .adv-pal::after { top: -10px; width: 7px; height: 7px; margin-left: -3.5px; }
@@ -91,10 +89,6 @@
 @keyframes advSquish { 50% { transform: scale(1.05, .95); } }
 .roi .dig { animation: advSpin 5s linear infinite; transform-origin: 80px 78px; }
 @keyframes advSpin { to { transform: rotate(360deg); } }
-.roi.hit svg { animation: advHit .45s ease; }
-@keyframes advHit { 20% { transform: translateX(10px) rotate(6deg); filter: brightness(1.8); } 60% { transform: translateX(-6px); } }
-.roi.dodge svg { animation: advDodge .6s ease; }
-@keyframes advDodge { 40% { transform: translate(18px, -26px) rotate(12deg); } }
 .roi.calm .body { animation: advHappy 1s ease-in-out infinite; }
 @keyframes advHappy { 50% { transform: translateY(-6px); } }
 .adv-hp { position: absolute; right: 4%; top: 10px; display: flex; gap: 3px; padding: 4px 8px; border-radius: 12px; background: rgba(255, 255, 255, .85); font-size: 17px; }
@@ -102,22 +96,6 @@
 .adv-bat { position: absolute; left: 4%; top: 10px; display: flex; gap: 3px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .85); }
 .adv-bat i { width: 12px; height: 18px; border-radius: 3px; background: #2FB36B; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .08); transition: background .3s; }
 .adv-bat i.empty { background: #D9E2E4; }
-.adv-zap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
-.adv-ring { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #7FF3FF; box-shadow: 0 0 14px #7FF3FF, inset 0 0 10px #FFE14D; pointer-events: none; z-index: 3; animation: advRing .6s ease-out forwards; }
-@keyframes advRing { to { transform: scale(5); opacity: 0; } }
-.adv-spark { position: absolute; width: 14px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #FFE14D; box-shadow: 0 0 6px #FFE14D; transform-origin: left center; pointer-events: none; z-index: 3; animation: advSpark .55s ease-out forwards; }
-@keyframes advSpark { from { transform: rotate(var(--a)) translateX(4px) scaleX(1); opacity: 1; } to { transform: rotate(var(--a)) translateX(46px) scaleX(.3); opacity: 0; } }
-.roi.zapped svg { animation: advZapped .7s steps(2) 1, advHit .45s ease; filter: drop-shadow(0 0 6px #7FF3FF) drop-shadow(0 0 2px #fff); }
-@keyframes advZapped { 0%, 100% { filter: drop-shadow(0 0 8px #7FF3FF) brightness(1.9); } 50% { filter: drop-shadow(0 0 4px #FFE14D) brightness(1); } }
-.adv-arena.jolt { animation: advJolt .3s linear; }
-@keyframes advJolt { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
-.adv-fly { position: absolute; font-size: 18px; pointer-events: none; z-index: 4; animation: advFly .85s ease-in forwards; }
-@keyframes advFly { to { transform: translate(-30px, -60px) rotate(-360deg) scale(.3); opacity: 0; } }
-.adv-beam { position: absolute; height: 12px; border-radius: 6px; transform-origin: left center; pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 233, 120, .2), #FFE978 30%, #9FF3FF); box-shadow: 0 0 14px #FFE978, 0 0 28px rgba(159, 243, 255, .8); animation: advBeam .55s ease-out forwards; }
-@keyframes advBeam { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-.adv-boom { position: absolute; font-size: 38px; pointer-events: none; animation: advBoom .7s ease-out forwards; }
-@keyframes advBoom { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
 .adv-say { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 46%; padding: 8px 12px; border-radius: 16px; background: #fff; font-size: 15px; font-weight: 800; color: var(--ink); text-align: center; box-shadow: 0 4px 12px rgba(0, 40, 60, .18); animation: advPop .3s ease both; }
 @keyframes advPop { from { transform: translateX(-50%) scale(.8); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 .adv-board { border-radius: 20px; padding: 14px 18px; min-height: 96px; border: 9px solid var(--wood, #B9773F);
@@ -169,6 +147,35 @@
 .adv-paint.locked { opacity: .55; } .adv-paint.locked .mini { filter: grayscale(1); }
 .adv-shopisa { width: 150px; margin: 0 auto; }
 .adv-spinhint { font-size: 13px; font-weight: 700; color: #5B7480; text-align: center; margin-top: 4px; white-space: nowrap; }
+.roi .f-hit { display: none; } .roi.hit .f-ok, .roi.dizzy .f-ok { display: none; } .roi.hit .f-hit, .roi.dizzy .f-hit { display: inline; }
+.roi .swirl { transform-box: fill-box; transform-origin: center; animation: advSpin .7s linear infinite; }
+.roi .pupil { animation: advPeer 3.4s ease-in-out infinite; } @keyframes advPeer { 0%, 40%, 100% { transform: none; } 50%, 85% { transform: translateX(-4px); } }
+.roi .tuft { transform-origin: 82px 26px; animation: advTuft 1.4s ease-in-out infinite; } @keyframes advTuft { 50% { transform: rotate(9deg); } }
+.roi .hl { transform-origin: 27px 92px; animation: advHandL 1.1s ease-in-out infinite; } @keyframes advHandL { 50% { transform: rotate(46deg); } }
+.roi .hr { transform-origin: 133px 92px; animation: advHandR 1.1s ease-in-out -.3s infinite; } @keyframes advHandR { 50% { transform: rotate(-46deg); } }
+.roi .yarn { transition: opacity .3s, transform .4s; transform-origin: 80px 80px; } .roi .yarn.off { opacity: 0; transform: scale(1.5) rotate(24deg); }
+.adv-arena .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+/* the round patch of ground under each of them (part of the character's box, so it stays under its feet at any size) */
+.adv-arena .isa::before, .adv-arena .roi::before { content: ''; position: absolute; left: -28%; right: -28%; bottom: -5%; height: 20%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #E2F9BC, #BFE88F 70%); box-shadow: 0 5px 0 rgba(63, 130, 55, .45); z-index: -1; }
+.adv-arena .roi::before { background: radial-gradient(ellipse at 50% 40%, #fff, var(--roi, #ccc) 85%); opacity: .75; }
+@media (orientation: landscape) and (min-width: 900px) { .adv-arena .adv-say { top: 46px; } }
+.adv-arena .drift { animation: advDrift 26s ease-in-out infinite alternate; } .adv-arena .drift.b { animation-duration: 38s; animation-direction: alternate-reverse; }
+@keyframes advDrift { from { transform: translateX(-24px); } to { transform: translateX(34px); } }
+.adv-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.adv-arena .adv-hp, .adv-arena .adv-bat { z-index: 4; } .adv-arena .adv-say { z-index: 5; }
+.adv-arena .isa .isa3d { overflow: visible; }
+/* the Tangler: comes hopping in, is thrown back by a hit, cheers after a miss, and bursts out of its yarn at the end */
+.adv-arena .roi { animation: advEnter .8s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes advEnter { from { transform: translate(140%, -40%) rotate(80deg); } to { transform: none; } }
+.adv-arena .roi.hit svg { animation: advKnock .7s cubic-bezier(.2, .8, .3, 1); }
+@keyframes advKnock { 0% { transform: none; filter: brightness(2.4); } 14% { transform: translateX(6px) scale(1.22, .72); filter: brightness(2.4); } 38% { transform: translate(26px, -20px) rotate(20deg) scale(.94, 1.08); filter: none; } 62% { transform: translate(16px, 0) rotate(-9deg) scale(1.1, .88); } 82% { transform: translate(4px, -5px) rotate(4deg); } 100% { transform: none; } }
+.adv-arena .roi.taunt svg { animation: advTaunt .9s ease; } @keyframes advTaunt { 20%, 60% { transform: translateY(-15px) rotate(-9deg); } 40%, 80% { transform: translateY(0) rotate(9deg) scale(1.05, .95); } }
+.adv-arena .roi.fin svg { animation: advFin 1s cubic-bezier(.3, .1, .6, 1) forwards; } @keyframes advFin { 0% { filter: brightness(2.6); } 45% { transform: translateY(-34px) rotate(560deg) scale(1.15); filter: brightness(1.8); } 100% { transform: translateY(0) rotate(1080deg) scale(1); filter: none; } }
+.adv-arena.jolt { animation: advJolt .42s linear; }
+@keyframes advJolt { 12% { transform: translate(7px, -4px) scale(1.012); } 28% { transform: translate(-6px, 4px); } 44% { transform: translate(5px, 2px); } 62% { transform: translate(-3px, -2px); } 80% { transform: translate(2px, 1px); } }
+.adv-combo { position: absolute; left: 50%; bottom: 8%; z-index: 4; padding: 3px 14px 4px; border-radius: 16px; background: linear-gradient(180deg, #FFC93C, #F47A2A); color: #fff; font: 900 clamp(15px, 2.4vw, 22px)/1.25 var(--font); white-space: nowrap; text-shadow: 0 2px 0 rgba(140, 60, 0, .4); box-shadow: 0 4px 0 #C95A14, 0 0 18px rgba(255, 201, 60, .8); pointer-events: none; animation: advCombo 1.2s cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes advCombo { 0% { transform: translateX(-50%) scale(.2) rotate(-14deg); opacity: 0; } 25%, 78% { transform: translateX(-50%) scale(1) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -26px) scale(.9) rotate(-4deg); opacity: 0; } }
+.adv-hp i.pop { animation: advPopOff .5s ease; } @keyframes advPopOff { 40% { transform: scale(1.8) rotate(90deg); opacity: 1; } }
+.adv-bat i.pop { animation: advBatPop .5s steps(2) 2; } @keyframes advBatPop { 50% { background: #F2545B; transform: scale(1.3); } }
 @media (max-width: 640px) {
   .adv-wrap { padding: 0 10px calc(12px + var(--safe-b, 0px)); }
   .adv-battle .adv-arena { height: 170px; }
@@ -315,17 +322,30 @@
   }
 
   /* ---------- pictures (our own drawings) ---------- */
-  // Rối Số: a soft blob that tangled the numbers — cheeky when tangled, smiling once fixed
-  function roiSvg(color, calm) {
-    const eyes = calm
-      ? '<path d="M54 72q8-9 16 0M90 72q8-9 16 0" fill="none" stroke="#1E3A4C" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="92" r="7" fill="#FF9DB5" opacity=".7"/><circle cx="112" cy="92" r="7" fill="#FF9DB5" opacity=".7"/><path d="M62 98q18 16 36 0" fill="none" stroke="#1E3A4C" stroke-width="5" stroke-linecap="round"/>'
-      : '<ellipse cx="62" cy="76" rx="11" ry="13" fill="#fff"/><ellipse cx="98" cy="76" rx="11" ry="13" fill="#fff"/><circle cx="65" cy="79" r="5.5" fill="#1E3A4C"/><circle cx="95" cy="79" r="5.5" fill="#1E3A4C"/><path d="M48 58l22 8M112 58l-22 8" stroke="#1E3A4C" stroke-width="5" stroke-linecap="round"/><path d="M62 104l8-7 8 7 8-7 8 7" fill="none" stroke="#1E3A4C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  // Rối Số: a soft round ball of yarn that tangled the numbers — cheeky when tangled, dizzy when hit, smiling once fixed.
+  // The loops of yarn round its body (class "yarn") are the tangles left: one comes off with every right answer.
+  let roiId = 0;
+  const YARN = ['M25 70Q80 38 136 74', 'M23 92Q82 122 138 88', 'M40 45Q92 72 118 124', 'M122 44Q66 66 40 122', 'M30 108Q80 84 131 110', 'M58 29Q42 84 66 134', 'M102 29Q118 84 94 134', 'M28 58Q84 98 128 56'];
+  function roiSvg(color, calm, hp) {
+    const id = 'roi' + (++roiId), INK = '#1E3A4C', BODY = 'M80 22c40 0 60 30 58 62-2 34-28 52-58 52s-58-16-58-50c0-34 20-64 58-64z';
+    const pen = 'fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+    const eye = (x, look) => `<ellipse cx="${x}" cy="76" rx="13" ry="15" fill="#fff"/><g class="pupil"><circle cx="${x + look}" cy="79" r="6.8" fill="${INK}"/><circle cx="${x + look - 2}" cy="76" r="2.4" fill="#fff"/></g>`;
+    const swirl = x => `<ellipse cx="${x}" cy="77" rx="13" ry="14" fill="#fff"/><path class="swirl" d="M${x} 77c2-3 6 0 4 4s-9 3-9-3 7-10 12-6" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    const face = calm
+      ? `<path d="M54 74q8-10 16 0M90 74q8-10 16 0" ${pen}/><path d="M62 96q18 20 36 0z" fill="#8E2A4A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`
+      : `<g class="f-ok">${eye(61, 3)}${eye(99, -3)}<path d="M46 57l24 8M114 57l-24 8" ${pen}/><path d="M60 100q20 14 42-4-2 20-22 20-16 0-20-16z" fill="#7A2342" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M66 104l5 6 5-4 6 5 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>
+        <g class="f-hit">${swirl(61)}${swirl(99)}<path d="M50 60q8-6 16-2M110 60q-8-6-16-2" ${pen}/><ellipse cx="80" cy="106" rx="9" ry="11" fill="#7A2342" stroke="${INK}" stroke-width="4"/></g>`;
     const digs = calm
       ? '<g font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="20" fill="#2FB36B" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle"><text x="56" y="14">1</text><text x="80" y="8">2</text><text x="104" y="14">3</text></g>'
-      : '<g class="dig" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="22" text-anchor="middle"><g stroke="#fff" stroke-width="4" paint-order="stroke"><text x="80" y="0" fill="#F47A2A" transform="rotate(-20 80 0)">7</text><text x="152" y="80" fill="#7C5CE0" transform="rotate(25 152 80)">?</text><text x="80" y="160" fill="#F47A2A" transform="rotate(160 80 160)">3</text><text x="8" y="80" fill="#7C5CE0" transform="rotate(-70 8 80)">5</text></g></g>';
-    return `<svg viewBox="-6 -14 172 176" aria-hidden="true">${digs}<g class="body"><path d="M80 22c40 0 60 30 58 62-2 34-28 52-58 52s-58-16-58-50c0-34 20-64 58-64z" fill="${color}"/>
-      <path d="M66 24c-4-10 2-18 10-14M84 22c2-12 12-14 16-6" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="62" cy="44" rx="16" ry="8" fill="#fff" opacity=".3"/>${eyes}</g></svg>`;
+      : '<g class="dig" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="24" text-anchor="middle"><g stroke="#fff" stroke-width="4.5" paint-order="stroke"><text x="80" y="0" fill="#F47A2A" transform="rotate(-20 80 0)">7</text><text x="152" y="80" fill="#7C5CE0" transform="rotate(25 152 80)">?</text><text x="80" y="160" fill="#12A39E" transform="rotate(160 80 160)">3</text><text x="8" y="80" fill="#EC5C8F" transform="rotate(-70 8 80)">5</text></g></g>';
+    const yarn = calm ? '' : `<g clip-path="url(#${id}c)">` + YARN.slice(0, hp == null ? 5 : Math.min(YARN.length, hp)).map((d, k) => `<g class="yarn" data-k="${k}"><path d="${d}" fill="none" stroke="${INK}" stroke-opacity=".28" stroke-width="8.5" transform="translate(0 2.5)"/><path d="${d}" fill="none" stroke="${color}" stroke-width="6.5"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"/><path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="2.4 4.6" opacity=".75"/></g>`).join('') + '</g>';
+    return `<svg viewBox="-6 -14 172 176" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".34" cy=".24" r=".86"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#14283A" stop-opacity=".42"/></radialGradient><clipPath id="${id}c"><path d="${BODY}"/></clipPath></defs>
+      <ellipse cx="80" cy="146" rx="46" ry="6" fill="#14283A" opacity=".2"/>${digs}<g class="body"><g class="tuft"><path d="M66 26c-6-14 2-24 12-18M84 24c2-16 16-18 20-6" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"/><path d="M66 26c-6-14 2-24 12-18M84 24c2-16 16-18 20-6" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/></g>
+      <path d="M40 128q-4 14 8 14t12-10M120 128q4 14-8 14t-12-10" fill="${color}" stroke="#14283A" stroke-opacity=".25" stroke-width="2"/>
+      <path class="hand hl" d="M27 92q-20 4-18 18" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"/><path class="hand hr" d="M133 92q20 4 18 18" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"/>
+      <path d="${BODY}" fill="${color}"/><g fill="none" stroke="#14283A" stroke-opacity=".13" stroke-width="2.4"><path d="M30 62Q80 30 130 62M23 84Q80 54 137 84M27 106Q80 132 133 106M46 36Q28 84 54 130M114 36Q132 84 106 130"/></g>${yarn}
+      <path d="${BODY}" fill="url(#${id}g)" stroke="#14283A" stroke-opacity=".28" stroke-width="2.5"/>
+      <circle cx="42" cy="95" r="7.5" fill="#FF7FA0" opacity=".6"/><circle cx="118" cy="95" r="7.5" fill="#FF7FA0" opacity=".6"/>${face}</g></svg>`;
   }
   const palEl = (id, big) => { const p = PALS[id]; const d = el('div', 'adv-pal' + (big ? ' big' : ''), p.icon); d.setAttribute('aria-hidden', 'true'); return d; };
   const isaEl = (mood, cls) => { const d = el('div', cls || 'isa'); d.append(api.mascot(mood)); return d; };
@@ -396,6 +416,21 @@
       ${cloud(110, 34, 1, 70)}${cloud(420, 70, 0.8, 90)}${cloud(260, 330, 0.7, 80)}
     </svg>`;
     return svg;
+  }
+
+  // the place where ISA meets the Tangler: sky with sun and drifting clouds, two rows of hills, a meadow with flowers and
+  // (the round patches of ground under the characters are in the stylesheet)
+  function sceneSvg() {
+    const cl = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><ellipse cx="0" cy="8" rx="36" ry="11"/><circle cx="-13" cy="2" r="13"/><circle cx="7" cy="-4" r="17"/><circle cx="24" cy="4" r="11"/></g>`;
+    const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3" y="0" width="6" height="16" fill="#8A5A2B"/><circle cy="-8" r="16" fill="#3FA34D"/><circle cx="-5" cy="-13" r="7" fill="#7DD06A"/></g>`;
+    const fl = [[36, 226, '#FF7FA8'], [70, 288, '#fff'], [292, 276, '#FFD23C'], [330, 236, '#FF7FA8'], [262, 224, '#fff'], [560, 286, '#fff'], [430, 290, '#FFD23C'], [585, 230, '#B79CFF'], [206, 292, '#B79CFF']];
+    return `<svg class="scene" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="advSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CC8EE"/><stop offset=".55" stop-color="#C6F1F8"/><stop offset="1" stop-color="#FDF6D8"/></linearGradient><linearGradient id="advMead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E27F"/><stop offset="1" stop-color="#5FB650"/></linearGradient><radialGradient id="advSun"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".35" stop-color="#FFE98A"/><stop offset="1" stop-color="#FFE98A" stop-opacity="0"/></radialGradient></defs>
+      <rect width="600" height="300" fill="url(#advSky)"/><circle cx="300" cy="66" r="74" fill="url(#advSun)"/>
+      <g class="drift" opacity=".95">${cl(120, 78, 0.9)}${cl(420, 50, 0.75)}</g><g class="drift b" opacity=".7">${cl(250, 112, 0.5)}${cl(540, 96, 0.6)}</g>
+      <path d="M0 190Q70 120 160 166T330 150T480 160T600 136V300H0z" fill="#8FD3C4" opacity=".85"/><path d="M0 206Q110 150 220 194T430 186T600 180V300H0z" fill="#7CCB86"/>
+      ${tree(24, 190, 0.8)}${tree(322, 186, 0.7)}${tree(350, 190, 0.55)}${tree(584, 182, 0.9)}
+      <path d="M0 214Q150 196 300 210T600 204V300H0z" fill="url(#advMead)"/>
+      ${fl.map(([x, y, c]) => `<g><path d="M${x} ${y}v8" stroke="#3F8F3A" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.8" fill="#FFB020"/></g>`).join('')}</svg>`;
   }
 
   /* ---------- 1. the island map ---------- */
@@ -481,58 +516,53 @@
     const used = {}; let shield = false, dbl = false;
     // arena
     const arena = el('div', 'adv-arena');
-    const isa = isaEl('happy'); const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false);
+    arena.innerHTML = sceneSvg(); arena.style.setProperty('--roi', st.color);
+    // ISA is an actor here (js/isa3d.js): it stands half turned towards the Tangler and plays its gestures
+    const isa = el('div', 'isa'), actor = window.Isa3D ? Isa3D.make({ mood: 'happy', S: api.state(), act: true, face: 0.42 }) : null;
+    isa.append(actor || api.mascot('happy'));
+    const play = name => { if (actor) actor.isa.play(name); };
+    const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false, st.hp);
     const hpBar = el('div', 'adv-hp'); for (let k = 0; k < st.hp; k++) hpBar.append(el('i', null, '🌀'));
     const batBar = el('div', 'adv-bat'); for (let k = 0; k < 5; k++) batBar.append(el('i'));
     const mates = el('div', 'mates'); A.pals.forEach(id => mates.append(palEl(id)));
     arena.append(isa, mates, roi, hpBar, batBar);
+    const fx = window.BattleFx ? BattleFx.make(arena) : null;
     const say = (text, ms) => { arena.querySelectorAll('.adv-say').forEach(e => e.remove()); const b = el('div', 'adv-say', text); arena.append(b); later(() => b.remove(), ms || 2200); };
-    const setIsa = mood => { isa.innerHTML = ''; isa.append(api.mascot(mood)); };
-    const drawBars = () => { [...hpBar.children].forEach((e, k) => e.classList.toggle('gone', k >= hp)); [...batBar.children].forEach((e, k) => e.classList.toggle('empty', k >= bat)); };
-    // ISA's electric blast (user, 2026-11-29: "lúc trừ điểm rối số phải có hiệu ứng chưởng điện"): a jagged bolt that
-    // flickers from ISA to the Tangler, a ring and sparks where it lands, the Tangler lit up and shaking, and one tangle
-    // flying off the bar
-    const jag = (x0, y0, x1, y1, amp, n) => {
-      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-      const out = [[x0, y0]];
-      for (let i = 1; i < n; i++) { const t = i / n, o = (Math.random() * 2 - 1) * amp * Math.sin(Math.PI * t); out.push([x0 + dx * t + nx * o, y0 + dy * t + ny * o]); }
-      out.push([x1, y1]);
-      return out.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-    };
-    const beam = () => {
+    const drawBars = () => { [...hpBar.children].forEach((e, k) => { const g = k >= hp; if (g && !e.classList.contains('gone')) e.classList.add('pop'); e.classList.toggle('gone', g); }); [...batBar.children].forEach((e, k) => { const g = k >= bat; if (g && !e.classList.contains('empty')) e.classList.add('pop'); e.classList.toggle('empty', g); }); roi.querySelectorAll('.yarn').forEach((e, k) => e.classList.toggle('off', k >= hp)); };
+    // A right answer is a real attack (user, 2026-12-23: "hiệu ứng đánh Rối Số tốt hơn, sinh động hơn"; before that,
+    // 2026-11-29: "hiệu ứng chưởng điện"): light gathers in ISA's hand, ISA throws the answer itself, a spinning sign,
+    // lightning or a rain of digits (js/battlefx.js), the Tangler is knocked back dizzy and one loop of yarn comes off.
+    // A run of right answers gets a combo badge; the last tangle (or Trâu Tí's double beam) gets the rainbow beam.
+    let combo = 0, moves = 0;
+    const flag = (node, cls, ms) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); later(() => node.classList.remove(cls), ms); };
+    const spots = () => {
       const ar = arena.getBoundingClientRect(), a = isa.getBoundingClientRect(), r = roi.getBoundingClientRect();
-      const x0 = a.right - ar.left - a.width * 0.22, y0 = a.top - ar.top + a.height * 0.45, x1 = r.left - ar.left + r.width * 0.5, y1 = r.top - ar.top + r.height * 0.55;
-      const zap = document.createElementNS(NS, 'svg');
-      zap.setAttribute('class', 'adv-zap'); zap.setAttribute('viewBox', `0 0 ${ar.width} ${ar.height}`);
-      arena.append(zap);
-      setIsa('cheer');
-      const amp = Math.max(10, Math.hypot(x1 - x0, y1 - y0) * 0.07);
-      let k = 0;
-      const flick = () => {
-        if (!zap.isConnected) return;
-        const main = jag(x0, y0, x1, y1, amp, 12);
-        const mid = main.split(' ')[5].split(',').map(Number);
-        const fork = jag(mid[0], mid[1], mid[0] + (x1 - x0) * 0.22, mid[1] + (Math.random() < 0.5 ? -1 : 1) * amp * 2.2, amp * 0.5, 5);
-        zap.innerHTML = `<polyline points="${main}" fill="none" stroke="#7FF3FF" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
-          <polyline points="${main}" fill="none" stroke="#FFE14D" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-          <polyline points="${main}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-          <polyline points="${fork}" fill="none" stroke="#FFE14D" stroke-width="3.5" stroke-linejoin="round" opacity=".9"/>
-          <circle cx="${x0}" cy="${y0}" r="${8 + (k % 2) * 4}" fill="#FFF7B0" opacity=".9"/>`;
-        if (++k < 6) later(flick, 70); else later(() => zap.remove(), 90);
-      };
-      flick();
+      return { hand: { x: a.left - ar.left + a.width * 0.9, y: a.top - ar.top + a.height * 0.5 }, isa: { x: a.left - ar.left + a.width * 0.5, y: a.top - ar.top + a.height * 0.52 },
+        roi: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.52 }, top: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.1 } };
+    };
+    const labelOf = () => { const A2 = q.answer, t = A2.kind === 'number' ? String(A2.value).replace('.', ',') : String(A2.options[A2.correct]); return t.length <= 7 ? t : '★'; };
+    // → ms from the answer to the moment it lands
+    const strike = (left, dbl2, landed) => {
+      const last = left <= 0, kind = last || dbl2 ? 'beam' : ['comet', 'bolt', 'disc', 'comet', 'rain'][moves++ % 5];
+      const p = spots(), label = labelOf(), CH = last ? 620 : 400;
+      play('charge'); if (last) later(() => play('charge'), 260);
+      if (fx) fx.charge(p.hand, kind === 'comet' || kind === 'beam' ? label : '', CH);
+      api.sfx.charge && api.sfx.charge();
       later(() => {
-        // where it lands: a ring, sparks, a ⚡, the Tangler lit up and shaking
-        const ring = el('div', 'adv-ring'); ring.style.left = x1 + 'px'; ring.style.top = y1 + 'px'; arena.append(ring); later(() => ring.remove(), 650);
-        for (let i = 0; i < 8; i++) { const sp = el('i', 'adv-spark'); sp.style.left = x1 + 'px'; sp.style.top = y1 + 'px'; sp.style.setProperty('--a', (i * 45 + Math.random() * 20) + 'deg'); arena.append(sp); later(() => sp.remove(), 600); }
-        const bm = el('div', 'adv-boom', '⚡'); bm.style.left = x1 + 'px'; bm.style.top = y1 + 'px'; arena.append(bm); later(() => bm.remove(), 800);
-        roi.classList.remove('hit', 'zapped'); void roi.offsetWidth; roi.classList.add('hit', 'zapped');
-        arena.classList.remove('jolt'); void arena.offsetWidth; arena.classList.add('jolt');
-        // one tangle flies off the bar
-        const left = [...hpBar.children].filter(e => !e.classList.contains('gone')), t = left[left.length - 1];
-        if (t) { const tr = t.getBoundingClientRect(), fly = el('div', 'adv-fly', '🌀'); fly.style.left = (tr.left - ar.left) + 'px'; fly.style.top = (tr.top - ar.top) + 'px'; arena.append(fly); later(() => fly.remove(), 900); }
-      }, 260);
-      later(() => setIsa('happy'), 900);
+        play('throw');
+        const ms = fx ? fx.attack(kind, p.hand, p.roi, label) : 100;
+        api.sfx[kind === 'bolt' ? 'zap' : kind === 'beam' ? 'beam' : 'whoosh'] && api.sfx[kind === 'bolt' ? 'zap' : kind === 'beam' ? 'beam' : 'whoosh']();
+        later(() => {
+          if (fx) { fx.impact(p.roi, last || kind === 'beam'); fx.float(dbl2 ? '−2 🌀' : '−1 🌀', p.top, '#FFE14D'); fx.loose(p.roi, st.color); if (dbl2) fx.loose(p.roi, st.color, 90); }
+          api.sfx.boom && api.sfx.boom();
+          roi.classList.add('dizzy'); later(() => { if (!last) roi.classList.remove('dizzy'); }, 950);
+          flag(roi, 'hit', 720); flag(arena, 'jolt', 440);
+          landed();
+          if (combo >= 2) { arena.querySelectorAll('.adv-combo').forEach(e => e.remove()); const b = el('div', 'adv-combo', L(`Liên hoàn x${combo}!`, `Combo x${combo}!`) + (combo >= 5 ? ' 🔥' : combo >= 3 ? ' ⚡' : '')); arena.append(b); later(() => b.remove(), 1250); api.sfx.combo && api.sfx.combo(combo); }
+          if (last) later(() => { roi.classList.remove('hit'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, st.color); play('joy'); api.sfx.win(); }, 620);
+          if (last) later(() => { roi.innerHTML = roiSvg(st.color, true); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1680);
+        }, ms);
+      }, CH);
     };
     // question board and answer pad
     const board = el('div', 'adv-board'), pad = el('div', 'card adv-pad');
@@ -597,18 +627,23 @@
     function answer(ok, mark) {
       if (busy) return;
       if (ok) {
-        busy = true; api.sfx.good();
-        level = Math.min(9, level + 1);
-        beam();
+        busy = true;
+        level = Math.min(9, level + 1); combo++;
         const n = dbl ? 2 : 1; dbl = false;
-        later(() => { hp = Math.max(0, hp - n); drawBars(); say(hp ? [L('Trúng rồi!', 'Bullseye!'), L('Giỏi quá!', 'Brilliant!'), L('Gỡ thêm một nút!', 'One more undone!')][hp % 3] : L('Gỡ xong hết rồi!', 'All fixed!')); }, 380);
-        later(() => (hp ? nextQ() : win()), 1300);
+        hp = Math.max(0, hp - n);
+        const left = hp;
+        strike(left, n === 2, () => {
+          drawBars(); say(left ? [L('Trúng rồi!', 'Bullseye!'), L('Giỏi quá!', 'Brilliant!'), L('Gỡ thêm một nút!', 'One more undone!')][left % 3] : L('Gỡ xong hết rồi!', 'All fixed!'));
+          later(() => (left ? nextQ() : win()), left ? 1050 : 2700);
+        });
         return;
       }
       tries++; api.sfx.bad && api.sfx.bad();
       if (mark) { mark.classList.remove('wrong'); void mark.offsetWidth; mark.classList.add('wrong'); if (mark.tagName === 'BUTTON') mark.disabled = true; }
-      roi.classList.remove('dodge'); void roi.offsetWidth; roi.classList.add('dodge');
-      isa.classList.remove('oops'); void isa.offsetWidth; isa.classList.add('oops');
+      combo = 0;
+      const blocked = shield, p = spots(), ms = fx ? fx.toss(p.roi, p.isa, st.color, blocked) : 100;
+      flag(roi, 'taunt', 920);
+      later(() => { play(blocked ? 'look' : 'hurt'); }, ms);
       level = Math.max(0, level - 1);
       if (shield) { shield = false; say(L('Khiên của Chép Vàng đỡ rồi!', 'Goldie\'s shield saved you!')); }
       else { bat--; drawBars(); say(L('Hí hí, trượt rồi!', 'Hee hee, missed!')); }

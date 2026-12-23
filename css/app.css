@@ -1279,5 +1279,7 @@ body.no-voice .say-btn { display: none; }
 .adv-pill .e { font-size: 20px; }
 .adv-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 #C95A14; }
 @keyframes advPillBob { 0%, 80%, 100% { transform: none; } 88% { transform: rotate(-4deg) scale(1.06); } 94% { transform: rotate(3deg); } }
-@media (max-width: 640px) { .adv-pill { height: 40px; padding: 0 10px; } .adv-pill .t { display: none; } .adv-pill .e { font-size: 22px; } }
+/* the notebook button made the phone's top bar tight: smaller gaps and pills there, the title keeps its room */
+@media (max-width: 640px) { .topbar:has(.adv-pill) { gap: 7px; } .topbar:has(.adv-pill) .pill { padding: 0 10px; font-size: 16px; } .topbar .title .sub { overflow: hidden; text-overflow: ellipsis; } .wide-only { display: none; } }
+@media (max-width: 640px) { .adv-pill { height: 40px; padding: 0 8px; } .adv-pill .t { display: none; } .adv-pill .e { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .adv-pill { animation: none; } }

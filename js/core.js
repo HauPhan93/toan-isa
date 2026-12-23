@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v110';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v111';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -376,12 +376,42 @@
       });
     } catch (e) { /* no audio */ }
   }
+  // a tone sliding from one pitch to another, and a puff of filtered noise, for the adventure's effects
+  function sweep(f0, f1, dur, type, vol) {
+    if (!S.settings.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* no audio */ }
+  }
+  function hiss(dur, f0, f1, vol) {
+    if (!S.settings.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0), t = AC.currentTime;
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(bp).connect(g).connect(AC.destination); src.start(t);
+    } catch (e) { /* no audio */ }
+  }
   const sfx = {
     tap: () => tone([660], 0.06, 'triangle', 0, 0.08),
     good: () => tone([523, 659, 784, 1047], 0.16, 'triangle', 0.08),
     bad: () => tone([300, 220], 0.18, 'sawtooth', 0.12, 0.08),
     win: () => tone([523, 659, 784, 659, 784, 1047, 1319], 0.18, 'triangle', 0.11),
     peek: () => tone([392, 587, 880], 0.11, 'triangle', 0.07, 0.12),
+    // the adventure's challenge (js/adventure.js): light gathering, a throw, lightning, the big beam, a hit, a run of right answers
+    charge: () => sweep(180, 900, 0.36, 'sine', 0.1),
+    whoosh: () => { hiss(0.32, 700, 2600, 0.12); sweep(420, 980, 0.28, 'triangle', 0.07); },
+    zap: () => { hiss(0.3, 3200, 900, 0.14); sweep(1500, 120, 0.3, 'sawtooth', 0.07); },
+    beam: () => { sweep(260, 1300, 0.7, 'sawtooth', 0.05); hiss(0.7, 500, 4200, 0.1); tone([523, 659, 784, 1047], 0.3, 'triangle', 0.1, 0.1); },
+    boom: () => { sweep(190, 45, 0.34, 'sine', 0.3); hiss(0.2, 1200, 300, 0.18); tone([784, 1047], 0.12, 'triangle', 0.07, 0.12); },
+    combo: n => { const k = Math.pow(2, Math.min(8, n) / 12); tone([659 * k, 880 * k, 1175 * k], 0.12, 'triangle', 0.06, 0.13); },
   };
 
   /* ------------------------------------------------------------------ speech */
@@ -731,7 +761,7 @@
     try { if (window.Isa3D) m3 = Isa3D.make({ mood: 'happy', S, home: true }); } catch (e) { m3 = null; }
     const m = h('div', { class: 'mascot-wrap' }, m3 || mascot('happy'));
     screen(
-      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [advBtn(), coinPill(), parentBtn()]),
+      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [advBtn(), noteBtn(), coinPill(), parentBtn()]),
       h('div', { class: 'home' },
         h('div', { class: 'hero' },
           h('div', { class: 'speech' }, `${hi} ${greet}`),
@@ -792,7 +822,7 @@
     }
     const tabs = h('div', { class: 'sem-tabs', style: { '--gc': info.color } },
       [1, 2].map(k => h('button', { class: 'sem-tab' + (k === sem ? ' on' : ''), onclick: () => { if (k !== sem) { sfx.tap(); showMap(n, k); } } }, HK(k))));
-    screen(topbar(`${G(n)} · ${HK(sem)} ${info.icon}`, `${st.done}/${st.total} ${tx('bài', 'lessons')} · ⭐ ${st.stars}/${st.max}`, homeBtn(), [tabs, coinPill(), parentBtn()]), sc);
+    screen(topbar(h('span', null, G(n), h('span', { class: 'wide-only' }, ` · ${HK(sem)} ${info.icon}`)), `${st.done}/${st.total} ${tx('bài', 'lessons')} · ⭐ ${st.stars}/${st.max}`, homeBtn(), [tabs, noteBtn({ grade: n, sem, back: () => showMap(n, sem) }), coinPill(), parentBtn()]), sc);
     const el = sc.querySelector('.next');
     if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
   }
@@ -812,6 +842,7 @@
     sayBtn.onclick = () => speak(c.speak || c.text, sayBtn);
     const dots = h('div', { class: 'dots' }, cards.map((_, i) => h('i', { class: i === k ? 'on' : '' })));
     const last = k === cards.length - 1;
+    if (last) writeNote(L.id);   // the whole Khám phá has been seen: the lesson goes into the notebook
     // mode 'learn': explore cards show the worked picture (e.g. the crocodile in `compare`), not the question form
     const vEl = viz(c.visual, { size: 'lg', theme: 'paper', mode: 'learn' });
     screen(
@@ -1158,7 +1189,9 @@
     }
 
     screen(
-      topbar(L.title, `${L.book || ''} · ${G(n)}`, backBtn(() => { clearInterval(run.timer); if (run.rec.custom) run.rec.custom.back(); else showMap(n, lessonSem(L.id)); }), []),
+      topbar(L.title, `${L.book || ''} · ${G(n)}`, backBtn(() => { clearInterval(run.timer); if (run.rec.custom) run.rec.custom.back(); else showMap(n, lessonSem(L.id)); }),
+        // the lesson's notebook page over the question, to look something up without losing it
+        [!run.rec.custom && window.Notebook && LESSONS.has(L.id) ? h('button', { class: 'adv-pill nb-pill', 'aria-label': tx('Xem sổ tay', 'Look in the notebook'), onclick: () => { sfx.tap(); stopSpeech(true); Notebook.peek(moduleApi(), L.id); } }, h('span', { class: 'e' }, '📒'), h('span', { class: 't' }, tx('Sổ tay', 'Notebook'))) : null]),
       h('div', { class: 'player' },
         h('div', { class: 'topbar', style: { padding: '0' } }, dots),
         h('div', { class: 'stage' }, board, h('div', { class: 'answer-pane' }, pane))));
@@ -1206,6 +1239,7 @@
     S.coins += earned;
     S.totals.seconds += Math.round((Date.now() - run.t0) / 1000);
     save();
+    if (!run.rec.custom) writeNote(L.id, true);
     if (stars >= 2) { sfx.win(); confetti(110); } else sfx.good();
     // a practice set that is not a lesson of the book (Học dạng toán) goes back to where it came from
     const custom = run.rec.custom;
@@ -1227,7 +1261,8 @@
             h('button', { class: 'btn ghost', onclick: () => { sfx.tap(); showPractice(run.rec); } }, tx('↻ Làm lại', '↻ Try again')),
             stars === 0 && L.learn && L.learn.length ? h('button', { class: 'btn teal', onclick: () => { sfx.tap(); showLearn(run.rec, 0); } }, tx('💡 Xem lại', '💡 Look again')) : null,
             nextL ? h('button', { class: 'btn', onclick: () => { sfx.tap(); startLesson(nextL.id); } }, tx('Bài tiếp ▶', 'Next lesson ▶')) : null,
-            h('button', { class: 'btn ghost', onclick: () => { sfx.tap(); if (custom) custom.back(); else showMap(n, lessonSem(L.id)); } }, custom ? custom.label : tx('🗺️ Bản đồ', '🗺️ Map'))))));
+            h('button', { class: 'btn ghost', onclick: () => { sfx.tap(); if (custom) custom.back(); else showMap(n, lessonSem(L.id)); } }, custom ? custom.label : tx('🗺️ Bản đồ', '🗺️ Map')),
+            !custom && window.Notebook ? h('button', { class: 'btn ghost', onclick: () => { sfx.tap(); Notebook.page(moduleApi(), L.id, { grade: n, sem: lessonSem(L.id), back: () => showMap(n, lessonSem(L.id)) }); } }, tx('📒 Sổ tay', '📒 Notebook')) : null))));
     setTimeout(() => speak(msg), 600);   // after the result sound
   }
 
@@ -2155,6 +2190,7 @@
   const moduleApi = () => ({
     state: () => S, save, h, SPEAKER_SVG, screen, topbar, backBtn, homeBtn, coinPill, speak, stopSpeech, sfx, toast, sheet, mascot, viz, tx, G,
     gradeInfo: GRADE_INFO, gradeOf, startLesson, hasLesson: id => LESSONS.has(id), lessonOf: id => LESSONS.get(id), home: showHome, makePad: makeExamPad, prettyInput,
+    topicsOf, lessonSem, tidyQuestion, practiceLesson: id => { const r = LESSONS.get(id); if (r) showPractice(r); },
     // the ten practice questions of a kind of problem, in the usual practice player; `back` is where it returns
     practice: (kind, back) => showPractice({
       lesson: { id: 'dt:' + kind.id, title: kind.title, book: tx('Dạng toán', 'Kind of problem'), gen: (rng, i) => kind.practice(rng, i) },
@@ -2164,6 +2200,10 @@
   // "ISA phiêu lưu" (js/adventure.js): the island adventure, opened from the button beside the stars on the home screen
   function openAdventure() { if (window.Adventure) Adventure.open(moduleApi()); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
   const advBtn = () => h('button', { class: 'adv-pill', 'aria-label': tx('ISA phiêu lưu', 'ISA adventure'), onclick: () => { sfx.tap(); openAdventure(); } }, h('span', { class: 'e' }, '🗺️'), h('span', { class: 't' }, tx('Phiêu lưu', 'Adventure')));
+  // "Sổ tay toán học" (js/notebook.js): the pages of the lessons the child has reached — beside "Phiêu lưu" on the home
+  // screen, on a grade's map (opened at that grade), over a question, and after a lesson
+  const noteBtn = at => { if (!window.Notebook) return null; Notebook.css(); return h('button', { class: 'adv-pill nb-pill', 'aria-label': tx('Sổ tay toán học', 'Maths notebook'), onclick: () => { sfx.tap(); Notebook.open(moduleApi(), at); } }, h('span', { class: 'e' }, '📒'), h('span', { class: 't' }, tx('Sổ tay', 'Notebook'))); };
+  function writeNote(id, quiet) { if (!window.Notebook || !LESSONS.has(id)) return; const fresh = Notebook.mark(S, id); save(); if (fresh && !quiet) toast(tx('📒 ISA đã ghi bài này vào sổ tay!', '📒 ISA wrote this lesson in your notebook!')); }
   function openStory(at) { if (window.Story) Story.open(moduleApi(), at); else toast(tx('Cuốn sách đang được soạn…', 'The book is coming soon…')); }
   function showKinds(n, id) { if (window.Kinds) Kinds.open(moduleApi(), n, id); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
 
@@ -2179,6 +2219,7 @@
   else if (hash.get('exam')) { const [gn, t1, t2, a, b] = hash.get('exam').split('-'); startExam(Number(gn), t1 + '-' + t2, Number(a === 'nc' ? b : a) || 1, a === 'nc' ? 'nc' : 'thuong'); }
   else if (hash.get('exams') != null) { showExamHome(); }
   else if (hash.get('story') != null) { openStory(Number(hash.get('story')) || 0); }
+  else if (hash.get('notebook') != null && window.Notebook) { Notebook.open(moduleApi(), { grade: Number(hash.get('notebook')) || undefined }); }
   else if (hash.get('kinds') != null) { showKinds(Number(hash.get('kinds')) || undefined, hash.get('kind') || undefined); }
   else if (hash.get('grade') && gradeOf(Number(hash.get('grade')))) { showMap(Number(hash.get('grade')), Number(hash.get('hk')) || 1); }
   else showHome();
