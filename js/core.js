@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v112';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v113';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -49,6 +49,7 @@
   }
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
   function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  const GOAL_STARS = 10;
   function daily() { if (S.daily.date !== today()) S.daily = { date: today(), count: 0, goal: S.daily.goal || 20 }; return S.daily; }
 
   /* -------------------------------------------------------------- curriculum */
@@ -769,7 +770,7 @@
           // display: contents and changes nothing
           h('div', { class: 'isa-lane' }, m),
           h('div', null, h('h1', null, hi), h('p', null, greet),
-            h('div', { class: 'daily', html: ring + `<div>${tx('Mục tiêu hôm nay', 'Today\'s goal')}<br><b>${Math.min(d.count, d.goal)}/${d.goal} ${tx('câu', 'questions')}</b></div>` }))),
+            h('div', { class: 'daily', html: ring + `<div>${tx('Mục tiêu hôm nay', 'Today\'s goal')}<br><b>${Math.min(d.count, d.goal)}/${d.goal} ${tx('câu', 'questions')} · ${d.paid ? '✓ ' : ''}+${GOAL_STARS} ⭐</b></div>` }))),
         grades));
     m.addEventListener('click', () => speak(`${hi} ${greet}`));
     Peek.bind(grades, '.grade-card:not(.more-stack)');
@@ -1173,7 +1174,10 @@
       if (bi) bi.enable(false);
       run.score += pts; run.results[run.i] = pts;
       scoreEl.textContent = tx('Điểm: ', 'Score: ') + fmtScore(run.score);
-      const d = daily(); d.count++; S.totals.answered++; if (pts === 1) S.totals.correct++; save();
+      const d = daily(); d.count++; S.totals.answered++; if (pts === 1) S.totals.correct++;
+      // reaching the day's goal pays 10 ⭐, once a day (user, 2026-12-23)
+      if (d.count >= d.goal && !d.paid) { d.paid = 1; S.coins = U.round(S.coins + GOAL_STARS, 2); toast(tx(`🎯 Bé đã đạt mục tiêu hôm nay! +${GOAL_STARS} ⭐`, `🎯 You reached today's goal! +${GOAL_STARS} ⭐`)); }
+      save();
       checkBtn.style.display = 'none'; nextBtn.style.display = '';
       const cur = dots.children[run.i]; if (cur) cur.className = pts === 1 ? 'ok' : pts ? 'half' : 'no';
     }
@@ -2211,6 +2215,9 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache unavailable */ });
   }
+  // the adventure begun again once for old saves, stops topped up to today's reward (js/adventure.js)
+  const settled = window.Adventure ? Adventure.settle(S) : null;
+  if (S.adv) save();
   if (window.Adventure) Adventure.applyPaint(S);   // ISA wears the paint chosen in the adventure's shop
   // Allow deep link for testing: #lesson=<id> or #grade=<n>
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -2223,6 +2230,16 @@
   else if (hash.get('kinds') != null) { showKinds(Number(hash.get('kinds')) || undefined, hash.get('kind') || undefined); }
   else if (hash.get('grade') && gradeOf(Number(hash.get('grade')))) { showMap(Number(hash.get('grade')), Number(hash.get('hk')) || 1); }
   else showHome();
+  if (settled) {
+    const noel = [11, 0].includes(new Date().getMonth());
+    const sh = sheet(h('div', { class: 'settle' }, h('div', { class: 'mini-mascot' }, mascot('cheer')),
+      h('h2', null, settled.reset ? tx('Phiêu lưu bắt đầu lại từ đầu!', 'The adventure starts again!') : tx(`Bé được thưởng ${settled.topup} ⭐!`, `You get ${settled.topup} ⭐!`)),
+      settled.reset ? h('p', null, tx('Các trạm trên đảo và tủ đồ của ISA đã làm mới. Bé cùng ISA gỡ rối lại từng trạm để nhận sao và đồ mới nhé!', 'The island and the wardrobe are new. Fix each stop again with ISA for stars and new things!')) : null,
+      settled.refund ? h('p', null, tx(`ISA hoàn lại ${settled.refund} ⭐ cho đồ bé đã mua.`, `ISA gives back ${settled.refund} ⭐ for what you bought.`)) : null,
+      settled.topup ? h('p', null, tx('Các trạm bé đã qua nay được thưởng nhiều hơn.', 'The stops you fixed pay more now.')) : null,
+      noel ? h('p', null, tx('🎄 Góc Noel đang mở trong Tủ đồ của ISA!', '🎄 The Christmas corner is open in ISA\'s wardrobe!')) : null,
+      h('button', { class: 'btn', onclick: () => { sfx.good(); sh.close(); } }, tx('Thích quá! 🎉', 'Hooray! 🎉'))));
+  }
 
   window.ToanISA = { state: () => S, startLesson, showPractice, openStory, showKinds, lessonIds: () => [...LESSONS.keys()], lessonRec: id => LESSONS.get(id), showHome, showMap, showExamHome, startExam, buildPaper, blueprintFor, rememberPaper, slotPool, scopeLessons, showTopicList };
 })();

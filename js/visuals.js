@@ -334,7 +334,7 @@
   const ISA_SUIT_PATH = 'M80,119 H120 C130,121 136,130 139,142 C143,155 145.6,164 145,171 C144.6,176 142.6,180 141.4,185 H103 L100,177 L97,185 H58.6 C57.4,180 55.4,176 55,171 C54.4,164 57,155 61,142 C64,130 70,121 80,119 Z';
   // the face, drawn through W: a mapping of x that wraps it round the head (identity for the flat picture)
   const ISA_FLAT = { X: x => x, K: () => 1, vis: () => 1, path: d => d };
-  function isaFace(mood, animate, T, W, glasses, id, look, shut) {
+  function isaFace(mood, animate, T, W, glasses, id, look, shut, nose) {
     W = W || ISA_FLAT;
     look = look || { x: 0, y: 0 };
     const CY = '#5CE4D3', INKC = '#1E3A4C';
@@ -363,7 +363,7 @@
     const glass = `<path d="${W.path(ISA_VISOR)}" fill="${INKC}"/><path d="${W.path(ISA_VISOR)}" fill="url(#${id}gv)" stroke="#0E2230" stroke-opacity=".55" stroke-width="1.6"/>`;
     const shine = `<path d="${W.path('M50,66 Q54,60 64,60 Q74,60 80,66 Q64,70 52,90 Q48,76 50,66 Z')}" fill="#fff" opacity=".17"/><path d="${W.path('M150,88 Q151,104 136,109')}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".28"/>`
       + ell(66, 104, 6, 3, 'fill="#FF8FA8" opacity=".38"') + ell(134, 104, 6, 3, 'fill="#FF8FA8" opacity=".38"');
-    return `${glass}<path d="${W.path(brows)}" fill="none" stroke="#9CC4D6" stroke-width="3.2" stroke-linecap="round"/>${eyes}${mouth}${shine}${specs}`;
+    return `${glass}<path d="${W.path(brows)}" fill="none" stroke="#9CC4D6" stroke-width="3.2" stroke-linecap="round"/>${eyes}${mouth}${shine}${specs}${!nose ? '' : ell(100, 97, 13, 13, 'fill="#FF4B4B" opacity=".2"') + ell(100, 97, 6.6, 6.2, 'fill="#E8323F"') + ell(98, 94.8, 2.2, 1.7, 'fill="#fff" opacity=".85"')}`;
   }
   let isaUid = 0;
   function isaDraw(th, mood, worn, o) {
@@ -405,11 +405,13 @@
     // the turn, so the sleeve shortens when it points at the child, and its depth decides whether it goes in front
     // of the body or behind it.
     // the round shape of a sleeve: a shadow along the side away from the light (top left), paler steps towards it
+    // Father Christmas's coat has red sleeves with fur at the wrists
+    const CLOTH = has('noelcoat') ? '#DB3340' : ISA_SUIT, CLOTH_LINE = has('noelcoat') ? '#A3212C' : ISA_SUIT_LINE;
     const tube = (a, z, ux, uy) => {
       let lx = -0.6 + 0.6 * ux * ux + 0.8 * uy * ux, ly = -0.8 + 0.6 * ux * uy + 0.8 * uy * uy;
       const k = Math.hypot(lx, ly) || 1; lx /= k; ly /= k;
       const ln = (d, w, at) => `<path d="M${isaN(a.X + lx * d)},${isaN(a.Y + ly * d)} L${isaN(z.X + lx * d)},${isaN(z.Y + ly * d)}" stroke-width="${w}" stroke-linecap="round" fill="none" ${at}/>`;
-      return ln(0, 19, 'stroke="#1E3A4C" opacity=".17"') + ln(1.6, 15.4, `stroke="${ISA_SUIT}" opacity=".55"`) + ln(2.8, 12, `stroke="${ISA_SUIT}" opacity=".7"`) + ln(4.6, 4, 'stroke="#fff" opacity=".75"');
+      return ln(0, 19, 'stroke="#1E3A4C" opacity=".17"') + ln(1.6, 15.4, `stroke="${CLOTH}" opacity=".55"`) + ln(2.8, 12, `stroke="${CLOTH}" opacity=".7"`) + ln(4.6, 4, 'stroke="#fff" opacity=".75"');
     };
     const armOut = P.arms || { happy: [64, 64], think: [58, 100], cheer: [105, 105], oops: [22, 22] }[mood] || [64, 64];
     [[-1, 'l', 0], [1, 'r', 1]].forEach(([side, nm, i]) => {
@@ -428,15 +430,15 @@
       const isNear = M.d > 4 && -side * s > 0.02;
       const len = Math.hypot(W.X - S.X, W.Y - S.Y);
       const ux = len > 0.01 ? (W.X - S.X) / len : 0, uy = len > 0.01 ? (W.Y - S.Y) / len : 1;
-      const B = at(30), band = len > 6 ? `<path d="M${isaN(B.X - uy * 8)},${isaN(B.Y + ux * 8)} L${isaN(B.X + uy * 8)},${isaN(B.Y - ux * 8)}" stroke="#E3ECF1" stroke-width="7" stroke-linecap="round"/>` : '';
+      const B = at(30), band = len > 6 ? `<path d="M${isaN(B.X - uy * 8)},${isaN(B.Y + ux * 8)} L${isaN(B.X + uy * 8)},${isaN(B.Y - ux * 8)}" stroke="${has('noelcoat') ? '#FAFDFF' : '#E3ECF1'}" stroke-width="${has('noelcoat') ? 9.5 : 7}" stroke-linecap="round"/>` : '';
       const line = `M${isaN(S.X)},${isaN(S.Y)} L${isaN(W.X)},${isaN(W.Y)}`;
       // drawn flat (no time), the CSS swing and wave still move the arm about its shoulder
       const css = T != null ? '' : (mood === 'cheer' && animate ? ` class="viz-wave" style="transform-origin:${isaN(S.X)}px 130px;animation-delay:${i * 0.25}s"` : ` class="isa-arm-${nm}" style="transform-origin:${isaN(S.X)}px 130px"`);
       // where the near sleeve meets the body, a patch of suit colour (kept inside the body) hides the outline of its
       // rounded end; it goes under the sleeve's fill and the hand, so a hand near the shoulder is never covered
-      const patch = isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${ISA_SUIT}"/></g>` : '';
-      const arm = `<g${css}><path d="${line}" stroke="${ISA_SUIT_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>${patch}`
-        + `<path d="${line}" stroke="${ISA_SUIT}" stroke-width="19" stroke-linecap="round" fill="none"/>${tube(S, W, len > 6 ? ux : 0, len > 6 ? uy : 1)}${band}`
+      const patch = isNear ? `<g clip-path="url(#${id}b)"><circle cx="${isaN(S.X)}" cy="130" r="12.5" fill="${CLOTH}"/></g>` : '';
+      const arm = `<g${css}><path d="${line}" stroke="${CLOTH_LINE}" stroke-width="24" stroke-linecap="round" fill="none"/>${patch}`
+        + `<path d="${line}" stroke="${CLOTH}" stroke-width="19" stroke-linecap="round" fill="none"/>${tube(S, W, len > 6 ? ux : 0, len > 6 ? uy : 1)}${band}`
         + `<circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.8" fill="${ISA_SHOE}"/><circle cx="${isaN(H.X)}" cy="${isaN(H.Y)}" r="10.8" fill="url(#${id}gs)"/></g>`;
       (isNear ? near : far).push({ d: M.d, svg: arm });
     });
@@ -463,6 +465,14 @@
         + '<g ' + fireAttr + '><path d="M77 173q5 18 10 0z" fill="#FF8A3D"/><path d="M113 173q5 18 10 0z" fill="#FF8A3D"/></g>');
       if (depth(0, -42) < 0) far.push({ d: depth(0, -42), svg: pack });
     }
+    if (has('noelsack')) {
+      const k = Math.max(0.62, Math.abs(c));
+      pack = g(`translate(${isaN(projX(0, -44))},0) scale(${k.toFixed(3)},1) translate(-100,0)`,
+        '<rect x="76" y="101" width="17" height="24" rx="2" fill="#2E9E5B" stroke="#1D6E3E" stroke-width="2" transform="rotate(-12 84 113)"/><path d="M82 101l4 24" stroke="#FFD84D" stroke-width="3.5"/><rect x="104" y="103" width="18" height="22" rx="2" fill="#4DA3FF" stroke="#2C6FB8" stroke-width="2" transform="rotate(10 113 114)"/><path d="M115 103l-4 22" stroke="#fff" stroke-width="3.5"/>'
+        + '<path d="M82 124Q100 117 118 124Q138 142 133 166Q128 176 100 176Q72 176 67 166Q62 142 82 124Z" fill="#B9713A" stroke="#7E4A22" stroke-width="2.5" stroke-linejoin="round"/><path d="M82 124Q100 117 118 124Q138 142 133 166Q128 176 100 176Q72 176 67 166Q62 142 82 124Z" fill="url(#' + id + 'gh)" opacity=".7"/>'
+        + '<path d="M80 126q20-8 40 0" fill="none" stroke="#FFD84D" stroke-width="5" stroke-linecap="round"/><path d="' + star(100, 150, 11, 4.8) + '" fill="#FFD84D" stroke="#fff" stroke-width="1.5"/>');
+      if (depth(0, -44) < 0) far.push({ d: depth(0, -44), svg: pack });
+    }
     if (has('fire')) {
       [[-40, '<path d="M58 204c-12-2-20 4-26 0 6-4 4-12 14-14z" fill="#FF8A3D"/><path d="M58 201c-8-1-12 2-16 0 4-3 3-7 9-8z" fill="#FFD84D"/>'],
        [40, '<path d="M142 204c12-2 20 4 26 0-6-4-4-12-14-14z" fill="#FF8A3D"/><path d="M142 201c8-1 12 2 16 0-4-3-3-7-9-8z" fill="#FFD84D"/>']].forEach(([x, f]) => {
@@ -479,9 +489,10 @@
       const X = projX(x, 0), w = hipW - 22 * Math.abs(c);
       const SX = X, sw = w + 1;
       const sl = SX - sw, sr = SX + sw;
-      let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${ISA_SHOE}"/>`
-        + `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="url(#${id}gs)"/><path d="M${isaN(sl + 5)},205.2 H${isaN(sr - 5)}" stroke="#6E8FA3" stroke-width="2.2" stroke-linecap="round"/>`;
+      let l = `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="${has('noelboots') ? '#D22F3C' : ISA_SHOE}"/>`
+        + `<path d="M${isaN(sl)},186 V199 Q${isaN(sl)},208.5 ${isaN(sl + 10)},208.5 H${isaN(sr - 10)} Q${isaN(sr)},208.5 ${isaN(sr)},199 V186 Z" fill="url(#${id}gs)"/><path d="M${isaN(sl + 5)},205.2 H${isaN(sr - 5)}" stroke="${has('noelboots') ? '#5A1219' : '#6E8FA3'}" stroke-width="2.2" stroke-linecap="round"/>`;
       l += `<rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="${ISA_SUIT}" stroke="${ISA_SUIT_LINE}" stroke-width="2"/><rect x="${isaN(X - w)}" y="156" width="${isaN(2 * w)}" height="41" rx="${isaN(Math.min(w, 9))}" fill="url(#${id}gb)"/><rect x="${isaN(X - w)}" y="188" width="${isaN(2 * w)}" height="9" rx="${isaN(Math.min(w, 6))}" fill="url(#${id}gf)"/>`;
+      if (has('noelboots')) l += `<rect x="${isaN(sl - 1.5)}" y="186" width="${isaN(2 * sw + 3)}" height="11" rx="5.5" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="1.5"/><rect x="${isaN(sl - 1.5)}" y="186" width="${isaN(2 * sw + 3)}" height="11" rx="5.5" fill="url(#${id}gf)"/>`;
       legs.push(T != null ? `<g transform="translate(0,${(-stepUp(x < 0 ? 0 : 0.5)).toFixed(1)})">${l}</g>` : `<g class="isa-leg-${x < 0 ? 'l' : 'r'}">${l}</g>`);
     });
 
@@ -489,7 +500,12 @@
     // antenna (behind the head) — the star or the bobble hat take the ball's place
     const ax = isaN(100 + ant), ay = isaN(15 + Math.abs(ant) * 0.18);
     headBack.push(`<path d="M100,38 Q100,27 ${ax},${isaN(ay + 5)}" fill="none" stroke="#8496A2" stroke-width="3.8" stroke-linecap="round"/><path d="M99,37 Q99,27 ${isaN(ax - 1)},${isaN(ay + 6)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`);
-    if (!has('star') && !has('beanie')) headBack.push(`<g ${glowAttr}><circle cx="${ax}" cy="${ay}" r="12.5" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" opacity=".22"/></g><circle cx="${ax}" cy="${ay}" r="7.2" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="7.2" fill="url(#${id}gs)"/>`);
+    if (!has('star') && !has('beanie') && !has('noelhat')) headBack.push(`<g ${glowAttr}><circle cx="${ax}" cy="${ay}" r="12.5" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" opacity=".22"/></g><circle cx="${ax}" cy="${ay}" r="7.2" fill="${mood === 'cheer' ? '#FFC93C' : ISA_OR}" stroke="#fff" stroke-width="1.6"/><circle cx="${ax}" cy="${ay}" r="7.2" fill="url(#${id}gs)"/>`);
+    if (has('antlers')) {
+      const k = Math.max(0.4, Math.abs(c)), horn = 'M0,50 Q-3,32 -15,12 M-5,33 Q-17,32 -25,22 M-10,22 Q-5,13 -5,3';
+      [[-1, -34], [1, 34]].map(([m, x]) => ({ m, x, d: depth(x, 0) })).sort((p, q) => p.d - q.d).forEach(({ m, x }) => headBack.push(
+        `<g transform="translate(${isaN(projX(x, 0))},0) scale(${(k * (c < 0 ? -m : m)).toFixed(3)},1)"><path d="${horn}" fill="none" stroke="#6B3F1D" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${horn}" fill="none" stroke="#A9682F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1.5,47 Q-5,32 -16,14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></g>`));
+    }
     b.push(nod(headBack.join('')));
     far.sort((p, q) => p.d - q.d).forEach(p => b.push(p.svg));
 
@@ -538,6 +554,15 @@
       const W = wrap(41, 33, onBack), C = wrap(44, 38, onBack);
       b.push([79, 121].map(x => (W.vis(x) > 0.3 ? `<path d="M${isaN(C.X(x))},163 C${isaN(C.X(x))},172 ${isaN(W.X(x))},172 ${isaN(W.X(x))},181 V194" fill="none" stroke="${ISA_SEAM}" stroke-width="2.2" stroke-linecap="round"/>` : '')).join(''));
     });
+    // Father Christmas's coat: red over the chest, fur at the hem, a black belt with a gold buckle, ISA's name in white
+    if (has('noelcoat')) {
+      const hem = 'M40,158 Q100,170 160,158 V167 Q100,179 40,167 Z', W = wrap(44, 38, false);
+      b.push(`<g clip-path="url(#${id}b)"><path d="M40,115 H160 V160 Q100,172 40,160 Z" fill="#DB3340"/><path d="M40,147 Q100,157 160,147 V155 Q100,165 40,155 Z" fill="#26343F"/><path d="${hem}" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="1.5"/>`
+        + `<rect x="40" y="115" width="120" height="66" fill="url(#${id}gb)"/><rect x="50" y="117" width="100" height="21" fill="url(#${id}gn)"/></g>`);
+      if (c > -0.3 && W.vis(100) > 0.15) b.push(g(ID, `<text x="0" y="139" transform="matrix(${W.K(100).toFixed(3)},0,0,1,${isaN(W.X(100))},0)" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="800" fill="#fff" letter-spacing="1.2" font-family='"Nunito", -apple-system, "Segoe UI", sans-serif'>ISA</text>`
+        + `<rect x="${isaN(W.X(100) - 8 * W.K(100))}" y="150" width="${isaN(16 * W.K(100))}" height="12" rx="3" fill="none" stroke="#FFC93C" stroke-width="3.2"/>`, 'b'));
+      if (!has('scarf') && !has('noelscarf')) b.push(g(squeeze(Math.sqrt((34 * c) ** 2 + (30 * s) ** 2) / 34), '<path d="M66 117q34 10 68 0v9q-34 11-68 0z" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="1.5"/>'));
+    }
     // armour: a belt round the waist with a gold buckle, rounded pads on the shoulders
     if (has('armor')) {
       b.push(g(squeeze(kb), '<rect x="55" y="157" width="90" height="11" rx="5" fill="#B7C4CC" stroke="#8A9BA6" stroke-width="2"/><rect x="55" y="157" width="90" height="11" rx="5" fill="url(#' + id + 'gb)"/>', 'b'));
@@ -549,6 +574,14 @@
         .map(([x, p]) => ({ d: depth(x, 0), x, p })).sort((p, q) => p.d - q.d)
         .forEach(({ x, p }) => { const kk = Math.max(0.55, Math.abs(c)); b.push(g(`translate(${isaN(projX(x, 0))},0) scale(${kk.toFixed(3)},1) translate(${-(100 + x)},0)`, `<path d="${p}" fill="#DCE6EC" stroke="#8A9BA6" stroke-width="2.5" stroke-linejoin="round"/><path d="${p}" fill="url(#${id}gh)"/>`)); });
     }
+    // a golden bell with a red bow, on the chest
+    if (has('noelbell') && wrap(44, 38, false).vis(128) > 0.12) b.push(g((W => `matrix(${W.K(128).toFixed(3)},0,0,1,${isaN(W.X(128) - 126 * W.K(128))},2)`)(wrap(44, 38, false)), '<g><path d="M126 128l-9-5v10zM126 128l9-5v10z" fill="#E8323F" stroke="#A3212C" stroke-width="1.2" stroke-linejoin="round"/><path d="M126 129q7 1 7 9l3 5h-20l3-5q0-8 7-9z" fill="#FFC93C" stroke="#D99A12" stroke-width="1.5" stroke-linejoin="round"/><circle cx="126" cy="145" r="2.6" fill="#B97A0A"/><circle cx="126" cy="128" r="2.6" fill="#E8323F"/><path d="M122 134q1-2 3-2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></g>'));
+    // the Christmas scarf: green with white and red stripes
+    if (has('noelscarf')) {
+      const k = Math.sqrt((34 * c) ** 2 + (30 * s) ** 2) / 34;
+      if (front) b.push(g(plane(36), '<g transform="translate(-9,-1)"><path d="M80 126l-9 30 13 3 8-30z" fill="#2E9E5B" stroke="#1D6E3E" stroke-width="2" stroke-linejoin="round"/><path d="M78 139l11 3" stroke="#fff" stroke-width="3.5"/><path d="M76 146l11 3" stroke="#E8323F" stroke-width="3.5"/><path d="M72 156l-1 5M76 157l-1 5M80 158l-1 5" stroke="#1D6E3E" stroke-width="2" stroke-linecap="round"/></g>'));
+      b.push(g(squeeze(k), '<path d="M66 117q34 10 68 0v11q-34 10-68 0z" fill="#2E9E5B" stroke="#1D6E3E" stroke-width="2"/><path d="M76 120.5v9M97 122.5v9M118 121v9" stroke="#fff" stroke-width="4"/><path d="M82.500 121.500v9M103.500 122.500v9M124.500 119.500v9" stroke="#E8323F" stroke-width="4"/><path d="M66 117q34 10 68 0v11q-34 10-68 0z" fill="url(#' + id + 'gb)"/>'));
+    }
     // scarf: a band round the neck, its tail on the chest
     if (has('scarf')) {
       const k = Math.sqrt((34 * c) ** 2 + (30 * s) ** 2) / 34;
@@ -557,7 +590,7 @@
     }
 
     if (pack && depth(0, -42) >= 0) b.push(pack);
-    if (pack && c > -0.3) b.push(g(ID, `<path d="${wrap(44, 38, false).path('M83,121 Q80,136 77,152 M117,121 Q120,136 123,152')}" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>`, 'b'));
+    if (pack && c > -0.3 && !(has('noelsack') && has('noelcoat'))) b.push(g(ID, `<path d="${wrap(44, 38, false).path('M83,121 Q80,136 77,152 M117,121 Q120,136 123,152')}" fill="none" stroke="#3E5566" stroke-width="4" stroke-linecap="round"/>`, 'b'));
     // the head
     const kh = Math.sqrt((64 * c) ** 2 + (58 * s) ** 2) / 64;
     const headAt = b.length;   // everything from here to the near arms is the head: it tilts as one
@@ -566,7 +599,7 @@
     if (c > -0.3) {
       const W = wrap(64, 58, false);
       b.push(g(ID, `<path d="${W.path('M72,40 Q70,50 72,60 M128,40 Q130,50 128,60')}" fill="none" stroke="${ISA_SUIT_LINE}" stroke-width="2.2" stroke-linecap="round"/><path d="${W.path('M50,52 Q58,43 70,41')}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>`
-        + isaFace(mood, animate, T, W, has('glasses'), id, P.look, P.shut), 'h'));
+        + isaFace(mood, animate, T, W, has('glasses'), id, P.look, P.shut, has('noelnose')), 'h'));
     }
     if (c < 0.3) {
       const W = wrap(64, 58, true), x0 = W.X(84), x1 = W.X(116);
@@ -577,6 +610,15 @@
     // on top of the head
     if (has('star')) b.push(`<g transform="translate(${isaN(ant)},0)">` + '<path d="M100 2l3.8 7.8 8.6 1.2-6.2 6.1 1.5 8.5-7.7-4-7.7 4 1.5-8.5-6.2-6.1 8.6-1.2z" fill="#FFC93C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>');
     if (has('crown')) b.push(g(squeeze(Math.max(0.6, kh)), '<path d="M74 46l6-16 10 10 10-16 10 16 10-10 6 16z" fill="#FFC93C" stroke="#E8A90C" stroke-width="2" stroke-linejoin="round"/>') + (front ? g(plane(30), '<circle cx="100" cy="38" r="2.6" fill="#EC5C8F"/>') : '') + '<g ' + glowAttr + ' fill="#FFE978"><path d="M18 64l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M184 48l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>');
+    // Father Christmas's hat: a red dome, its soft tip hanging to one side (it swings round as ISA turns), fur and a pompom
+    if (has('noelhat')) {
+      const w = 60 * kh, tx = 100 + 62 * c - 18 * s + ant * 0.4, ty = 38 + 6 * Math.abs(c), mx = 100 + (tx - 100) * 0.8;
+      const L0 = isaN(100 - w), R0 = isaN(100 + w), dome = `M${L0},60 C${isaN(100 - w * 0.92)},30 ${isaN(100 - 30)},7 100,7 C${isaN(100 + 30)},7 ${isaN(100 + w * 0.92)},30 ${R0},60 Z`, tail = `M100,18 Q${isaN(mx)},2 ${isaN(tx)},${isaN(ty - 6)}`;
+      b.push(`<path d="${tail}" fill="none" stroke="#A3212C" stroke-width="25" stroke-linecap="round"/><path d="${dome}" fill="#DB3340" stroke="#A3212C" stroke-width="2.5" stroke-linejoin="round"/><path d="${tail}" fill="none" stroke="#DB3340" stroke-width="20" stroke-linecap="round"/><path d="${dome}" fill="url(#${id}gh)" opacity=".7"/>`
+        + `<path d="M${isaN(100 + (tx - 100) * 0.35)},22 Q${isaN(100 + (tx - 100) * 0.75)},18 ${isaN(tx - (tx - 100) * 0.12)},${isaN(ty - 4)}" fill="none" stroke="#A3212C" stroke-width="2" stroke-linecap="round" opacity=".55"/>`
+        + `<circle cx="${isaN(tx)}" cy="${isaN(ty)}" r="10.5" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="1.8"/><circle cx="${isaN(tx)}" cy="${isaN(ty)}" r="10.5" fill="url(#${id}gh)" opacity=".8"/>`);
+      b.push(g(squeeze(kh), '<rect x="35" y="49" width="130" height="16" rx="8" fill="#FAFDFF" stroke="#D3DDE5" stroke-width="2"/><rect x="35" y="49" width="130" height="16" rx="8" fill="url(#' + id + 'gf)"/><path d="M50 55q5 4 10 0M74 59q5-4 10 0M98 55q5 4 10 0M122 59q5-4 10 0M144 55q4 4 8 0" fill="none" stroke="#D3DDE5" stroke-width="1.8" stroke-linecap="round"/>'));
+    }
     if (has('beanie')) {
       b.push(g(squeeze(kh), '<path d="M40 60Q40 24 100 24Q160 24 160 60Z" fill="#E04B6A" stroke="#B8324F" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 56Q60 36 80 29M100 56V25M142 56Q140 36 120 29" fill="none" stroke="#B8324F" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M40 60Q40 24 100 24Q160 24 160 60Z" fill="url(#' + id + 'gh)" opacity=".75"/><rect x="36" y="50" width="128" height="14" rx="7" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><rect x="36" y="50" width="128" height="14" rx="7" fill="url(#' + id + 'gf)"/><path d="M46 53v8M56 53v8M66 53v8M76 53v8M86 53v8M96 53v8M106 53v8M116 53v8M126 53v8M136 53v8M146 53v8M156 53v8" stroke="#C9D6DE" stroke-width="2" stroke-linecap="round"/>'));
       b.push('<circle cx="100" cy="18" r="9" fill="#F2F5F8" stroke="#C9D6DE" stroke-width="2"/><circle cx="100" cy="18" r="9" fill="url(#' + id + 'gh)"/><path d="M95 15l3 2M101 13l2 3M104 19l-3 1M96 21l2-2" stroke="#C9D6DE" stroke-width="1.6" stroke-linecap="round"/>');

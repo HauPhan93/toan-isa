@@ -145,6 +145,13 @@
 .adv-paint .price { font-size: 14px; color: #B7791F; }
 .adv-paint .slot { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .adv-paint.locked { opacity: .55; } .adv-paint.locked .mini { filter: grayscale(1); }
+.adv-noel { position: relative; overflow: hidden; flex: none !important; background: linear-gradient(180deg, #14593A, #1F7A4D 60%, #E9F6EF) !important; }
+.adv-noel h3 { text-align: center; color: #fff !important; font-size: 22px !important; } .adv-noel p { margin: 0; text-align: center; color: #EAFBEF; font-size: 15px; font-weight: 700; } .adv-noel .adv-paints { position: relative; }
+.adv-noel .adv-paint { background: #FFFDF6; box-shadow: inset 0 0 0 2px #F3D9A0; } .adv-noel .adv-paint.on { background: #E3F7EC; box-shadow: inset 0 0 0 4px #FFC93C; }
+.adv-flakes { position: absolute; inset: 0; pointer-events: none; } .adv-flakes i { position: absolute; top: -24px; color: #fff; opacity: .75; font-style: normal; animation: advSnow 8s linear infinite; }
+@keyframes advSnow { to { transform: translate(26px, 760px) rotate(280deg); opacity: 0; } }
+.adv-tonoel { align-self: center; background: linear-gradient(180deg, #E8475A, #C92B37); box-shadow: 0 6px 0 #8F1B25; min-height: 48px; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .adv-flakes { display: none; } }
 .adv-shopisa { width: 150px; margin: 0 auto; }
 .adv-spinhint { font-size: 13px; font-weight: 700; color: #5B7480; text-align: center; margin-top: 4px; white-space: nowrap; }
 .roi .f-hit { display: none; } .roi.hit .f-ok, .roi.dizzy .f-ok { display: none; } .roi.hit .f-hit, .roi.dizzy .f-hit { display: inline; }
@@ -195,7 +202,7 @@
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   function css() { if (!document.getElementById('adv-css')) { const st = el('style'); st.id = 'adv-css'; st.textContent = CSS; document.head.append(st); } }
   function save(S) {
-    if (!S.adv || typeof S.adv !== 'object') S.adv = {};
+    if (!S.adv || typeof S.adv !== 'object') S.adv = { v: 113 };
     const A = S.adv;
     if (!A.cleared || typeof A.cleared !== 'object') A.cleared = {};
     if (!Array.isArray(A.pals)) A.pals = [];
@@ -235,6 +242,7 @@
     { id: 'leaf', color: '#2FB36B', ink: '#FFFFFF', name: L('Xanh lá', 'Leaf green'), price: 60 },
     { id: 'grape', color: '#8B5CF6', ink: '#FFD84D', name: L('Tím nho', 'Grape'), price: 60 },
     { id: 'sun', color: '#E8A90C', ink: '#5B3CC4', name: L('Vàng nắng', 'Sunshine'), price: 80 },
+    { id: 'noel', color: '#1F8A4C', ink: '#FFD84D', name: L('Xanh cây thông', 'Christmas tree'), price: 40, event: 'noel' },
   ];
   // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
   // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
@@ -255,14 +263,47 @@
     // ISA walks now, so the rocket wheels became rocket boots (flames at the heels)
     { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Giày tên lửa', 'Rocket boots'), price: 120 },
     { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true },
+    // Christmas (user, 2026-12-23: "thêm các trang phục phù hợp để dành sự kiện noel"): sold only during the event, kept for good
+    { id: 'noelhat', slot: 'top', icon: '🎅', name: L('Mũ ông già Noel', 'Santa hat'), price: 40, event: 'noel' },
+    { id: 'antlers', slot: 'top', icon: '🦌', name: L('Sừng tuần lộc', 'Reindeer antlers'), price: 50, event: 'noel' },
+    { id: 'noelnose', slot: 'face', icon: '🔴', name: L('Mũi đỏ tuần lộc', 'Red reindeer nose'), price: 20, event: 'noel' },
+    { id: 'noelscarf', slot: 'neck', icon: '🧣', name: L('Khăn len Noel', 'Christmas scarf'), price: 30, event: 'noel' },
+    { id: 'noelcoat', slot: 'armor', icon: '🧥', name: L('Áo ông già Noel', 'Santa coat'), price: 60, event: 'noel' },
+    { id: 'noelbell', slot: 'chest', icon: '🔔', name: L('Chuông vàng', 'Golden bell'), price: 20, event: 'noel' },
+    { id: 'noelsack', slot: 'back', icon: '🎁', name: L('Túi quà', 'Sack of presents'), price: 50, event: 'noel' },
+    { id: 'noelboots', slot: 'wheels', icon: '🥾', name: L('Ủng Noel', 'Santa boots'), price: 40, event: 'noel' },
   ];
-  // Stars to spend (user, 2026-12-23) come from two places only: the stops of the adventure pay 30 % of everything the
-  // wardrobe costs, shared out by the tangles of each stop, and the rest is earned in tests — the mark is the stars.
+  // Stars to spend (user, 2026-12-23) come from: the stops of the adventure, 30 % of everything the wardrobe costs
+  // shared out by the tangles of each stop; tests, where the mark is the stars; and 10 for reaching the day's goal (js/core.js).
   const SHOP_TOTAL = PAINTS.concat(ACC).reduce((n, x) => n + (x.price || 0), 0);
   function starPay(isl, s) {
     const all = [].concat(...ISLANDS.map(i => i.stations)), sum = all.reduce((n, x) => n + x.hp, 0), at = all.indexOf(isl.stations[s]);
     const upTo = k => Math.round(SHOP_TOTAL * 0.3 * all.slice(0, k).reduce((n, x) => n + x.hp, 0) / sum);
     return upTo(at + 1) - upTo(at);
+  }
+  // the Christmas corner is open from 1 December to 10 January
+  const eventOn = e => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return e === 'noel' && (m === 11 || (m === 0 && day <= 10)); };
+  const paidFor = (A, k) => (A.paid && A.paid[k]) || 0;   // what a stop has already paid
+  // Run when the app starts (js/core.js). Saves from before v113 (user, 2026-12-23: "hoàn trả lại sao", then "ko lưu các món
+  // các bé đã mua, cần reset lại để mấy bé làm lại"): once, the stars spent come back and the adventure starts again — nothing
+  // owned, every stop to be fixed anew. The old save is kept in state.advOld. Lessons, tests and the notebook are untouched.
+  // Then, always: a stop already fixed is topped up to what it pays today when the wardrobe has grown.
+  // → { reset, refund, topup } when something changed, else null
+  function settle(S) {
+    let A = S && S.adv; if (!A || typeof A !== 'object') return null;
+    let refund = 0, topup = 0, reset = false;
+    if (!(A.v >= 113)) {
+      fixOld(A);
+      const cost = (ids, list) => (Array.isArray(ids) ? ids : []).reduce((n, id) => { const x = list.find(y => y.id === id); return n + ((x && x.price) || 0); }, 0);
+      refund = cost(A.items, ACC) + cost(A.paints, PAINTS);
+      reset = refund > 0 || Object.keys(A.cleared || {}).length > 0;
+      S.advOld = A; A = S.adv = { v: 113, seenIntro: A.seenIntro };
+    }
+    if (!A.paid || typeof A.paid !== 'object') A.paid = {};
+    ISLANDS.forEach(isl => isl.stations.forEach((_, s) => { const k = keyOf(isl, s); if (!(A.cleared && A.cleared[k])) return; const was = paidFor(A, k), now = Math.max(was, starPay(isl, s)); topup += now - was; A.paid[k] = now; }));
+    if (!refund && !topup && !reset) return null;
+    S.coins = U.round((S.coins || 0) + refund + topup, 2);
+    return { reset, refund, topup };
   }
   const SLOT_NAME = { top: L('đầu', 'head'), face: L('mặt', 'face'), neck: L('cổ', 'neck'), chest: L('ngực', 'chest'), back: L('lưng', 'back'), armor: L('thân', 'body'), wheels: L('chân', 'feet') };
   const accById = id => ACC.find(x => x.id === id);
@@ -476,7 +517,7 @@
     const own = ownedAcc(A);
     const shop = h('div', { class: 'card adv-box' }, h('h3', null, L('🎒 Tủ đồ của ISA', '🎒 ISA\'s wardrobe')),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, isaEl('happy', 'mini-mascot'), h('div', { style: { flex: '1', fontWeight: '700', color: 'var(--ink-2)' } },
-        h('b', { style: { display: 'block', color: 'var(--ink)', fontSize: '17px' } }, `${L('Phụ kiện', 'Accessories')} ${own.length}/${ACC.length} ` + own.map(id => accById(id).icon).join('')),
+        h('b', { style: { display: 'block', color: 'var(--ink)', fontSize: '17px' } }, `${L('Phụ kiện', 'Accessories')} ${own.length}/${ACC.filter(x => !x.event || eventOn(x.event) || own.includes(x.id)).length} ` + own.map(id => accById(id).icon).join('')),
         L('Gỡ rối mỗi trạm được một phụ kiện mới. Vào tủ đồ để đeo, tháo, mua thêm và sơn màu cho ISA.', 'Each fixed stop gives a new accessory. Open the wardrobe to wear, buy and paint.'))),
       h('button', { class: 'btn teal', onclick: () => { api.sfx.tap(); showShop(iIdx); } }, L('Vào tủ đồ ▶', 'Open the wardrobe ▶')));
     shop.querySelector('.mini-mascot').style.width = '74px';
@@ -494,7 +535,7 @@
     const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false);
     const line = L(`Hi hi! Tớ là Rối Số. Tớ đã làm rối ${st.hp} chỗ ở trạm "${tp ? tp.title : ''}". Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled ${st.hp} things at "${tp ? tp.title : ''}". Can you fix them?`);
     const card = h('div', { class: 'card adv-end' }, roi, h('h2', null, `${L('Trạm', 'Stop')} ${s + 1} · ${(tp && tp.icon) || ''}`), h('p', null, line),
-      !(adv().paid || {})[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L(`Phần thưởng: +${starPay(isl, s)} ⭐`, `Reward: +${starPay(isl, s)} ⭐`)) : null,
+      !adv().cleared[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L(`Phần thưởng: +${starPay(isl, s)} ⭐`, `Reward: +${starPay(isl, s)} ⭐`)) : null,
       st.pal && !adv().pals.includes(st.pal) ? h('p', { style: { color: '#B7791F' } }, L('🎁 Gỡ xong trạm này, Rối Số sẽ thành bạn đồng hành của ISA!', '🎁 Fix this stop and the Tangler becomes ISA\'s robot friend!')) : null,
       h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
@@ -677,10 +718,11 @@
       const up = ownedAcc(A).map(accById).find(x => !ownBefore.includes(x.id)) || null;
       if (up) A.wear[up.slot] = up.id;   // the new accessory goes straight on
       const S = api.state();
-      // a stop pays its stars once (stops fixed before v112 paid only 3, so they pay on the next win)
+      // a stop pays its stars once
       if (!A.paid || typeof A.paid !== 'object') A.paid = {};
-      const pay = A.paid[keyOf(isl, s)] ? 0 : starPay(isl, s);
-      A.paid[keyOf(isl, s)] = 1; S.coins += pay;
+      const pay = first ? starPay(isl, s) : 0;
+      if (first) A.paid[keyOf(isl, s)] = pay;
+      S.coins += pay;
       const gift = st.pal && !A.pals.includes(st.pal) ? st.pal : null;
       if (gift) A.pals.push(gift);
       api.save();
@@ -733,10 +775,12 @@
     let p3 = null; try { if (window.Isa3D) p3 = Isa3D.make({ mood: 'cheer', S, auto: true, walk: true }); } catch (e) { p3 = null; }
     prev.append(p3 || api.mascot('cheer'));
     if (p3) prev.append(el('div', 'adv-spinhint', L('👆 Vuốt sang hai bên để xoay ISA', '👆 Swipe sideways to spin ISA')));
-    const accGrid = el('div', 'adv-paints');
+    const accGrid = el('div', 'adv-paints'), noelGrid = el('div', 'adv-paints');
     ACC.forEach(x => {
+      if (x.event && !eventOn(x.event) && !own.includes(x.id)) return;
       const has = own.includes(x.id), worn = A.wear[x.slot] === x.id;
       const mini = el('div', 'mini'); mini.append(decorate(V.render('mascot', { mood: 'happy' }, {}), S, { [x.slot]: x.id }));
+      if (x.slot === 'back') { const rig = mini.querySelector('.isa-rig'); if (rig) rig.innerHTML = V.isaDraw(2.6, 'happy', [x.id], { animate: false }); }   // seen from behind, where it hangs
       const how = worn ? L('✓ Đang đeo · chạm để tháo', '✓ Wearing · tap to take off') : has ? L('Chạm để đeo', 'Tap to wear')
         : x.price ? `${x.price} ⭐` : L(`Gỡ rối trạm ${x.from + 1}`, `Fix stop ${x.from + 1}`);
       const b = h('button', { class: 'adv-paint' + (worn ? ' on' : '') + (has || x.price ? '' : ' locked') }, mini, `${x.icon} ${x.name}`, h('span', { class: 'price' }, how), h('span', { class: 'slot' }, `(${SLOT_NAME[x.slot]})`));
@@ -744,15 +788,16 @@
         if (worn) { delete A.wear[x.slot]; api.sfx.tap(); api.save(); return showShop(iIdx); }
         if (!has) {
           if (!x.price) { api.toast(L(`Bé gỡ rối trạm ${x.from + 1} để nhận ${x.name} nhé!`, `Fix stop ${x.from + 1} to get the ${x.name}!`)); return; }
-          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé còn thiếu ${U.fmt(x.price - S.coins)} ⭐. Làm bài kiểm tra (mấy điểm được bấy nhiêu sao) hoặc qua trạm mới để có sao nhé!`, `You need ${x.price} ⭐ — ${U.fmt(x.price - S.coins)} more. Take a test (your mark is your stars) or fix a new stop to earn stars!`)); return; }
+          if (S.coins < x.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${x.price} ⭐, bé còn thiếu ${U.fmt(x.price - S.coins)} ⭐. Đạt mục tiêu mỗi ngày (+10 ⭐), làm bài kiểm tra hoặc qua trạm mới để có sao nhé!`, `You need ${x.price} ⭐ — ${U.fmt(x.price - S.coins)} more. Reach the daily goal (+10 ⭐), take a test or fix a new stop to earn stars!`)); return; }
           S.coins -= x.price; A.items.push(x.id);
         }
         api.sfx.good(); A.wear[x.slot] = x.id; api.save(); showShop(iIdx);
       };
-      accGrid.append(b);
+      (x.event ? noelGrid : accGrid).append(b);
     });
     const grid = el('div', 'adv-paints');
     PAINTS.forEach(p => {
+      if (p.event && !eventOn(p.event) && !A.paints.includes(p.id)) return;
       const ownP = A.paints.includes(p.id);
       const mini = el('div', 'mini'); mini.append(V.render('mascot', { mood: 'happy' }, {}));
       // each sample shows its own colour (an inline style wins over the paint in use)
@@ -761,19 +806,23 @@
       b.onclick = () => {
         if (A.paint === p.id) return;
         if (!ownP) {
-          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé còn thiếu ${U.fmt(p.price - S.coins)} ⭐. Làm bài kiểm tra (mấy điểm được bấy nhiêu sao) hoặc qua trạm mới để có sao nhé!`, `You need ${p.price} ⭐ — ${U.fmt(p.price - S.coins)} more. Take a test (your mark is your stars) or fix a new stop to earn stars!`)); return; }
+          if (S.coins < p.price) { api.sfx.bad && api.sfx.bad(); api.toast(L(`Cần ${p.price} ⭐, bé còn thiếu ${U.fmt(p.price - S.coins)} ⭐. Đạt mục tiêu mỗi ngày (+10 ⭐), làm bài kiểm tra hoặc qua trạm mới để có sao nhé!`, `You need ${p.price} ⭐ — ${U.fmt(p.price - S.coins)} more. Reach the daily goal (+10 ⭐), take a test or fix a new stop to earn stars!`)); return; }
           S.coins -= p.price; A.paints.push(p.id);
         }
         api.sfx.good(); A.paint = p.id; api.save(); applyPaint(S); showShop(iIdx);
       };
-      grid.append(b);
+      (p.event ? noelGrid : grid).append(b);
     });
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in');
-    inn.append(h('div', { class: 'card adv-box' }, prev, h('h3', { style: { textAlign: 'center' } }, L('🎒 Phụ kiện · mỗi chỗ đeo một món', '🎒 Accessories · one per spot')), accGrid),
+    const flakes = el('div', 'adv-flakes'); flakes.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 16; i++) { const f = el('i', '', i % 3 ? '❄' : '•'); f.style.cssText = `left:${(i * 6.3 + 2).toFixed(1)}%;font-size:${12 + (i * 7) % 13}px;animation-duration:${6 + (i * 5) % 6}s;animation-delay:-${(i * 1.7).toFixed(1)}s`; flakes.append(f); }
+    const noel = noelGrid.children.length ? h('div', { class: 'card adv-box adv-noel' }, flakes, h('h3', null, L('🎄 Góc Noel', '🎄 Christmas corner')),
+      h('p', null, eventOn('noel') ? L('Chỉ bán đến ngày 10 tháng 1. Đồ đã mua là của bé mãi mãi!', 'On sale until 10 January. What you buy is yours for good!') : L('Đồ Noel bé đã có. Góc Noel mở lại vào tháng 12 nhé!', 'Your Christmas things. The corner opens again in December!')), noelGrid) : null;
+    inn.append(h('div', { class: 'card adv-box' }, prev, h('h3', { style: { textAlign: 'center' } }, L('🎒 Phụ kiện · mỗi chỗ đeo một món', '🎒 Accessories · one per spot')), noel ? h('button', { class: 'btn adv-tonoel', onclick: () => { api.sfx.tap(); noel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, L('🎄 Xem đồ Noel', '🎄 See the Christmas things')) : null, accGrid), noel,
       h('div', { class: 'card adv-box' }, h('h3', { style: { textAlign: 'center' } }, L('🎨 Màu sơn', '🎨 Paint')), grid));
     wrap.append(inn);
     api.screen(api.topbar(L('🎒 Tủ đồ của ISA', '🎒 ISA\'s wardrobe'), L('Đồ ISA đeo sẽ hiện ở mọi màn, cả màn hình chính', 'What ISA wears shows on every screen'), api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
   }
 
-  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, decorate, worn: S => wornNow(S && S.adv), _q: () => curQ };
+  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(0); }, applyPaint, settle, decorate, worn: S => wornNow(S && S.adv), _q: () => curQ };
 })();
