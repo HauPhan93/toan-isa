@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v113';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v114';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -2233,9 +2233,9 @@
   if (settled) {
     const noel = [11, 0].includes(new Date().getMonth());
     const sh = sheet(h('div', { class: 'settle' }, h('div', { class: 'mini-mascot' }, mascot('cheer')),
-      h('h2', null, settled.reset ? tx('Phiêu lưu bắt đầu lại từ đầu!', 'The adventure starts again!') : tx(`Bé được thưởng ${settled.topup} ⭐!`, `You get ${settled.topup} ⭐!`)),
+      h('h2', null, settled.reset ? tx('Phiêu lưu bắt đầu lại từ đầu!', 'The adventure starts again!') : tx(`Bé nhận ${settled.refund + settled.topup} ⭐!`, `You get ${settled.refund + settled.topup} ⭐!`)),
       settled.reset ? h('p', null, tx('Các trạm trên đảo và tủ đồ của ISA đã làm mới. Bé cùng ISA gỡ rối lại từng trạm để nhận sao và đồ mới nhé!', 'The island and the wardrobe are new. Fix each stop again with ISA for stars and new things!')) : null,
-      settled.refund ? h('p', null, tx(`ISA hoàn lại ${settled.refund} ⭐ cho đồ bé đã mua.`, `ISA gives back ${settled.refund} ⭐ for what you bought.`)) : null,
+      settled.refund ? h('p', null, settled.reset ? tx(`ISA hoàn lại ${settled.refund} ⭐ cho đồ bé đã mua.`, `ISA gives back ${settled.refund} ⭐ for what you bought.`) : tx(`Màu sơn của ISA vừa đổi mới. ISA hoàn lại ${settled.refund} ⭐ cho màu cũ, bé chọn màu mới nhé!`, `ISA's paints are new. ${settled.refund} ⭐ come back for your old colour. Choose a new one!`)) : null,
       settled.topup ? h('p', null, tx('Các trạm bé đã qua nay được thưởng nhiều hơn.', 'The stops you fixed pay more now.')) : null,
       noel ? h('p', null, tx('🎄 Góc Noel đang mở trong Tủ đồ của ISA!', '🎄 The Christmas corner is open in ISA\'s wardrobe!')) : null,
       h('button', { class: 'btn', onclick: () => { sfx.good(); sh.close(); } }, tx('Thích quá! 🎉', 'Hooray! 🎉'))));

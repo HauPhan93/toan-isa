@@ -231,18 +231,21 @@
       { topic: 4, hp: 6, color: '#34D399', pal: 'trau', at: [87, 26] },
     ],
   }];
-  // prices (user, 2026-11-29: too cheap before); how stars are earned: see starPay below
+  // prices (user, 2026-11-29: too cheap before, and doubled on 2026-12-23); how stars are earned: see starPay below
   const PAINTS = [
     // a paint colours ISA's suit; `ink` is the contrasting colour of its name, collar, antenna ball and ear lights
     // (user, 2026-11-29: the suit takes the paint, the small parts the opposite colour so the two do not clash).
     // The first is ISA's own white suit with orange (its id stays 'orange' for old saves).
     { id: 'orange', color: '#F4F8FA', ink: '#F47A2A', name: L('Trắng ISA', 'ISA white'), price: 0 },
-    { id: 'berry', color: '#EC5C8F', ink: '#FFFFFF', name: L('Hồng dâu', 'Berry pink'), price: 40 },
-    { id: 'sky', color: '#3B9BE8', ink: '#FFB547', name: L('Xanh trời', 'Sky blue'), price: 40 },
-    { id: 'leaf', color: '#2FB36B', ink: '#FFFFFF', name: L('Xanh lá', 'Leaf green'), price: 60 },
-    { id: 'grape', color: '#8B5CF6', ink: '#FFD84D', name: L('Tím nho', 'Grape'), price: 60 },
-    { id: 'sun', color: '#E8A90C', ink: '#5B3CC4', name: L('Vàng nắng', 'Sunshine'), price: 80 },
-    { id: 'noel', color: '#1F8A4C', ink: '#FFD84D', name: L('Xanh cây thông', 'Christmas tree'), price: 40, event: 'noel' },
+    // The others follow a palette made for children (user, 2026-12-23, thietkelapdatkhuvuichoi.com "5 bảng màu thiết kế dành
+    // cho trẻ em"): its first one, "cơ bản cho bé" — pink E8BED4, blue 4486F4, red D8545A, yellow F5DC71, charcoal 403F4B —
+    // with the coral EC9876 of its third (the turquoise of the fifth disappears against the app's own teal). The small parts take their colour from the same palette.
+    { id: 'berry', color: '#E8BED4', ink: '#D8545A', name: L('Hồng phấn', 'Soft pink'), price: 80 },
+    { id: 'sky', color: '#4486F4', ink: '#F5DC71', name: L('Xanh dương', 'Bright blue'), price: 80 },
+    { id: 'red', color: '#D8545A', ink: '#F5DC71', name: L('Đỏ tươi', 'Cheerful red'), price: 120 },
+    { id: 'coral', color: '#EC9876', ink: '#403F4B', name: L('Cam san hô', 'Coral orange'), price: 120 },
+    { id: 'sun', color: '#F5DC71', ink: '#4486F4', name: L('Vàng tươi', 'Sunny yellow'), price: 160 },
+    { id: 'noel', color: '#1F8A4C', ink: '#FFD84D', name: L('Xanh cây thông', 'Christmas tree'), price: 80, event: 'noel' },
   ];
   // Rewards are accessories for ISA (user, 2026-11-29: "phần thưởng nên là các phụ kiện của robot để nâng cấp"): a fixed
   // stop gives one, the shop sells a few more for ⭐, and the child chooses what ISA wears in its wardrobe — one per
@@ -258,20 +261,20 @@
     { id: 'armor', slot: 'armor', icon: '🛡️', name: L('Áo giáp bảo vệ', 'Guard armour'), from: 3 },
     { id: 'crown', slot: 'top', icon: '👑', name: L('Vương miện', 'Crown'), from: 4 },
     // a knitted beanie with a bobble (user, 2026-11-29: "bỏ mũ lưỡi trai chuyển sang nón len")
-    { id: 'beanie', slot: 'top', icon: '🧶', name: L('Nón len', 'Bobble hat'), price: 60 },
-    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 80 },
+    { id: 'beanie', slot: 'top', icon: '🧶', name: L('Nón len', 'Bobble hat'), price: 120 },
+    { id: 'badge', slot: 'chest', icon: '🏅', name: L('Huy hiệu', 'Badge'), price: 160 },
     // ISA walks now, so the rocket wheels became rocket boots (flames at the heels)
-    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Giày tên lửa', 'Rocket boots'), price: 120 },
-    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 150, back: true },
+    { id: 'fire', slot: 'wheels', icon: '🔥', name: L('Giày tên lửa', 'Rocket boots'), price: 240 },
+    { id: 'jet', slot: 'back', icon: '🚀', name: L('Ba lô tên lửa', 'Jetpack'), price: 300, back: true },
     // Christmas (user, 2026-12-23: "thêm các trang phục phù hợp để dành sự kiện noel"): sold only during the event, kept for good
-    { id: 'noelhat', slot: 'top', icon: '🎅', name: L('Mũ ông già Noel', 'Santa hat'), price: 40, event: 'noel' },
-    { id: 'antlers', slot: 'top', icon: '🦌', name: L('Sừng tuần lộc', 'Reindeer antlers'), price: 50, event: 'noel' },
-    { id: 'noelnose', slot: 'face', icon: '🔴', name: L('Mũi đỏ tuần lộc', 'Red reindeer nose'), price: 20, event: 'noel' },
-    { id: 'noelscarf', slot: 'neck', icon: '🧣', name: L('Khăn len Noel', 'Christmas scarf'), price: 30, event: 'noel' },
-    { id: 'noelcoat', slot: 'armor', icon: '🧥', name: L('Áo ông già Noel', 'Santa coat'), price: 60, event: 'noel' },
-    { id: 'noelbell', slot: 'chest', icon: '🔔', name: L('Chuông vàng', 'Golden bell'), price: 20, event: 'noel' },
-    { id: 'noelsack', slot: 'back', icon: '🎁', name: L('Túi quà', 'Sack of presents'), price: 50, event: 'noel' },
-    { id: 'noelboots', slot: 'wheels', icon: '🥾', name: L('Ủng Noel', 'Santa boots'), price: 40, event: 'noel' },
+    { id: 'noelhat', slot: 'top', icon: '🎅', name: L('Mũ ông già Noel', 'Santa hat'), price: 80, event: 'noel' },
+    { id: 'antlers', slot: 'top', icon: '🦌', name: L('Sừng tuần lộc', 'Reindeer antlers'), price: 100, event: 'noel' },
+    { id: 'noelnose', slot: 'face', icon: '🔴', name: L('Mũi đỏ tuần lộc', 'Red reindeer nose'), price: 40, event: 'noel' },
+    { id: 'noelscarf', slot: 'neck', icon: '🧣', name: L('Khăn len Noel', 'Christmas scarf'), price: 60, event: 'noel' },
+    { id: 'noelcoat', slot: 'armor', icon: '🧥', name: L('Áo ông già Noel', 'Santa coat'), price: 120, event: 'noel' },
+    { id: 'noelbell', slot: 'chest', icon: '🔔', name: L('Chuông vàng', 'Golden bell'), price: 40, event: 'noel' },
+    { id: 'noelsack', slot: 'back', icon: '🎁', name: L('Túi quà', 'Sack of presents'), price: 100, event: 'noel' },
+    { id: 'noelboots', slot: 'wheels', icon: '🥾', name: L('Ủng Noel', 'Santa boots'), price: 80, event: 'noel' },
   ];
   // Stars to spend (user, 2026-12-23) come from: the stops of the adventure, 30 % of everything the wardrobe costs
   // shared out by the tangles of each stop; tests, where the mark is the stars; and 10 for reaching the day's goal (js/core.js).
@@ -283,6 +286,7 @@
   }
   // the Christmas corner is open from 1 December to 10 January
   const eventOn = e => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return e === 'noel' && (m === 11 || (m === 0 && day <= 10)); };
+  const RETIRED = { leaf: 60, grape: 60 };   // paints no longer sold (v114) and what they cost: the stars come back
   const paidFor = (A, k) => (A.paid && A.paid[k]) || 0;   // what a stop has already paid
   // Run when the app starts (js/core.js). Saves from before v113 (user, 2026-12-23: "hoàn trả lại sao", then "ko lưu các món
   // các bé đã mua, cần reset lại để mấy bé làm lại"): once, the stars spent come back and the adventure starts again — nothing
@@ -292,13 +296,15 @@
   function settle(S) {
     let A = S && S.adv; if (!A || typeof A !== 'object') return null;
     let refund = 0, topup = 0, reset = false;
+    const gone = a => (Array.isArray(a.paints) ? a.paints : []).reduce((n, id) => n + (RETIRED[id] || 0), 0);
     if (!(A.v >= 113)) {
       fixOld(A);
-      const cost = (ids, list) => (Array.isArray(ids) ? ids : []).reduce((n, id) => { const x = list.find(y => y.id === id); return n + ((x && x.price) || 0); }, 0);
-      refund = cost(A.items, ACC) + cost(A.paints, PAINTS);
+      const cost = (ids, list) => (Array.isArray(ids) ? ids : []).reduce((n, id) => { const x = list.find(y => y.id === id); return n + ((x && x.price) || 0) / 2; }, 0);   // half: what was paid before the prices doubled (v114)
+      refund = cost(A.items, ACC) + cost(A.paints, PAINTS) + gone(A);
       reset = refund > 0 || Object.keys(A.cleared || {}).length > 0;
       S.advOld = A; A = S.adv = { v: 113, seenIntro: A.seenIntro };
     }
+    if (gone(A)) { refund += gone(A); A.paints = A.paints.filter(id => !RETIRED[id]); if (RETIRED[A.paint]) A.paint = 'orange'; }
     if (!A.paid || typeof A.paid !== 'object') A.paid = {};
     ISLANDS.forEach(isl => isl.stations.forEach((_, s) => { const k = keyOf(isl, s); if (!(A.cleared && A.cleared[k])) return; const was = paidFor(A, k), now = Math.max(was, starPay(isl, s)); topup += now - was; A.paid[k] = now; }));
     if (!refund && !topup && !reset) return null;
