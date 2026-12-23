@@ -8,7 +8,7 @@
  *   fx.charge(at, label, ms)            a bubble grows at ISA's hand
  *   fx.attack(kind, from, to, label)    → ms until it lands; kinds: big (the answer inside), stream, spin, shower, storm
  *   fx.impact(to, big, r)               a bubble closes round the Tangler (r: its size), lifts it and pops
- *   fx.loose(at, color)                 a loop of yarn comes off the Tangler and floats away in a bubble
+ *   fx.loose(at, color)                 a measuring tape comes off the Tangler and floats away in a bubble
  *   fx.toss(from, to, color, blocked)   the Tangler's ball of yarn after a wrong answer → ms until it lands
  *   fx.float(text, at, color)           a short text rising from a spot
  *   fx.finale(at, color)                the Tangler comes undone: 1 2 3 … 9 line up in bubbles, bubbles rise everywhere
@@ -176,7 +176,7 @@
       const vx = R(-30, 60), v = Math.floor(R(0, 4)), d = 1500, at2 = s => ({ x: at.x + vx * s + Math.sin(s * 4) * 10, y: at.y - 92 * s });
       add(delay || 0, d, (c, p, s) => {
         const o = at2(s), r = 23 * Math.min(1, 0.4 + p * 5);
-        [['#17384A', 5.5], [color, 3.2]].forEach(([col, w]) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= 34; i++) { const q = i / 34, a = q * TAU * 2.2 + s * 3, z = r * (0.25 + 0.4 * q); i ? c.lineTo(o.x + Math.cos(a) * z, o.y + Math.sin(a) * z) : c.moveTo(o.x + Math.cos(a) * z, o.y + Math.sin(a) * z); } c.stroke(); });
+        [['#8A5A48', 6.5], [color, 4.6], ['#7A5240', 2]].forEach(([col, w], n) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = n < 2 ? 'round' : 'butt'; c.setLineDash(n < 2 ? [] : [1, 4]); c.beginPath(); for (let i = 0; i <= 34; i++) { const q = i / 34, a = q * TAU * 2.2 + s * 3, z = r * (0.25 + 0.4 * q); i ? c.lineTo(o.x + Math.cos(a) * z, o.y + Math.sin(a) * z) : c.moveTo(o.x + Math.cos(a) * z, o.y + Math.sin(a) * z); } c.stroke(); });
         bubble(c, o.x, o.y, r, v, 1, s);
       });
       const e = at2(d / 1000); pop((delay || 0) + d, e.x, e.y, 23, v);
@@ -188,7 +188,7 @@
       add(0, d, (c, p, s) => {
         const x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p - Math.sin(Math.PI * p) * 60;
         c.strokeStyle = color; c.globalAlpha = 0.7; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 16; i++) { const q = Math.max(0, p - i * 0.02), X = a.x + (b.x - a.x) * q, Y = a.y + (b.y - a.y) * q - Math.sin(Math.PI * q) * 60 + Math.sin(i + s * 20) * 3; i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); c.globalAlpha = 1;
-        c.translate(x, y); c.rotate(-s * 12); c.fillStyle = color; c.strokeStyle = '#17384A'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 1.6; c.globalAlpha = 0.55; [-5, 0, 5].forEach(o => { c.beginPath(); c.ellipse(0, 0, 13, 5, o / 5, 0, TAU); c.stroke(); });
+        c.translate(x, y); c.rotate(-s * 12); c.fillStyle = color; c.strokeStyle = '#5B2434'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 1.6; c.globalAlpha = 0.55; [-5, 0, 5].forEach(o => { c.beginPath(); c.ellipse(0, 0, 13, 5, o / 5, 0, TAU); c.stroke(); });
       });
       if (blocked) {
         add(d - 260, 760, (c, p, s) => bubble(c, me.x, me.y, 66 * out(Math.min(1, p * 4)), 3, p > 0.7 ? (1 - p) / 0.3 : 1, s * 1.5));
@@ -202,7 +202,7 @@
     function finale(at, color) {
       if (calm) return;
       size();
-      for (let i = 0; i < 4; i++) loose({ x: at.x + R(-30, 20), y: at.y + R(-20, 30) }, i % 2 ? color : '#fff', i * 110);
+      for (let i = 0; i < 4; i++) loose({ x: at.x + R(-30, 20), y: at.y + R(-20, 30) }, color, i * 110);
       for (let i = 0; i < 14; i++) twinkle(60, at.x, at.y, 300, 150);
       // the numbers go back into their places: 1 2 3 … 9 in a row, each in its bubble, popping one after the other
       const x0 = W * 0.14, dx = W * 0.72 / 8, y0 = H * 0.6, r = clamp(W / 23, 15, 30);

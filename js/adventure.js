@@ -37,7 +37,7 @@
 .adv-flag svg { width: 100%; height: auto; overflow: visible; display: block; }
 .adv-flag .cloth { transform-origin: 3px 6px; animation: advFlag 1.4s ease-in-out infinite; }
 @keyframes advFlag { 50% { transform: skewY(8deg) scaleX(.9); } }
-.adv-roiwait { position: absolute; width: 7%; transform: translate(-50%, -100%); pointer-events: none; animation: advBob 1.4s ease-in-out infinite; }
+.adv-roiwait { position: absolute; width: 11%; transform: translate(-50%, -100%); pointer-events: none; animation: advBob 1.4s ease-in-out infinite; }
 .adv-roiwait svg { width: 100%; height: auto; overflow: visible; display: block; }
 .adv-node { position: absolute; transform: translate(-50%, -50%); width: 10.5%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0;
   background: #fff; box-shadow: 0 5px 0 #C9D6D9, 0 8px 14px rgba(0, 40, 60, .25); display: grid; place-items: center; font-size: clamp(22px, 4.4vw, 40px); }
@@ -82,12 +82,13 @@
 .adv-arena .mates { position: absolute; left: 2%; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
 .adv-arena .mates .adv-pal { width: 34px; height: 34px; border-radius: 12px; font-size: 19px; }
 .adv-arena .mates .adv-pal::before { top: -6px; height: 6px; } .adv-arena .mates .adv-pal::after { top: -10px; width: 7px; height: 7px; margin-left: -3.5px; }
-.adv-arena .roi { position: absolute; right: 8%; bottom: 7%; height: 60%; aspect-ratio: 172 / 176; width: auto; }
+.adv-arena .roi { position: absolute; right: 7%; bottom: 8%; height: 72%; aspect-ratio: 212 / 194; width: auto; }
 .adv-arena .roi svg { height: 100%; width: 100%; }
 .roi svg { width: 100%; height: auto; overflow: visible; display: block; }
-.roi .body { transform-origin: 80px 136px; animation: advSquish 1.4s ease-in-out infinite; }
+.roi .body { transform-origin: 80px 156px; animation: advSquish 1.4s ease-in-out infinite; }
 @keyframes advSquish { 50% { transform: scale(1.05, .95); } }
-.roi .dig { animation: advSpin 5s linear infinite; transform-origin: 80px 78px; }
+.roi .stk { animation: advStick 2.6s ease-in-out infinite; } @keyframes advStick { 50% { transform: translateY(-6px); } }
+.roi .spk { transform-box: fill-box; transform-origin: center; animation: advTwinkle 2.2s ease-in-out infinite; } .roi .halo { animation: advHalo .9s ease-in-out infinite alternate; transform-origin: 80px 20px; } @keyframes advHalo { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 @keyframes advSpin { to { transform: rotate(360deg); } }
 .roi.calm .body { animation: advHappy 1s ease-in-out infinite; }
 @keyframes advHappy { 50% { transform: translateY(-6px); } }
@@ -154,17 +155,20 @@
 @media (prefers-reduced-motion: reduce) { .adv-flakes { display: none; } }
 .adv-shopisa { width: 150px; margin: 0 auto; }
 .adv-spinhint { font-size: 13px; font-weight: 700; color: #5B7480; text-align: center; margin-top: 4px; white-space: nowrap; }
-.roi .f-hit { display: none; } .roi.hit .f-ok, .roi.dizzy .f-ok { display: none; } .roi.hit .f-hit, .roi.dizzy .f-hit { display: inline; }
+.roi .f-hit, .roi .f-laugh { display: none; } .roi.taunt .f-ok, .roi.hit .f-ok, .roi.dizzy .f-ok { display: none; } .roi.taunt .f-laugh { display: inline; } .roi.hit .f-laugh, .roi.dizzy .f-laugh { display: none; } .roi.hit .f-hit, .roi.dizzy .f-hit { display: inline; }
+.roi .f-wink { opacity: 0; animation: advWinkB 6.5s step-end infinite; } .roi .f-main { animation: advWinkA 6.5s step-end infinite; } @keyframes advWinkA { 0% { opacity: 1; } 70% { opacity: 0; } 88% { opacity: 1; } } @keyframes advWinkB { 0% { opacity: 0; } 70% { opacity: 1; } 88% { opacity: 0; } }
 .roi .swirl { transform-box: fill-box; transform-origin: center; animation: advSpin .7s linear infinite; }
 .roi .pupil { animation: advPeer 3.4s ease-in-out infinite; } @keyframes advPeer { 0%, 40%, 100% { transform: none; } 50%, 85% { transform: translateX(-4px); } }
-.roi .tuft { transform-origin: 82px 26px; animation: advTuft 1.4s ease-in-out infinite; } @keyframes advTuft { 50% { transform: rotate(9deg); } }
-.roi .hl { transform-origin: 27px 92px; animation: advHandL 1.1s ease-in-out infinite; } @keyframes advHandL { 50% { transform: rotate(46deg); } }
-.roi .hr { transform-origin: 133px 92px; animation: advHandR 1.1s ease-in-out -.3s infinite; } @keyframes advHandR { 50% { transform: rotate(-46deg); } }
-.roi .yarn { transition: opacity .3s, transform .4s; transform-origin: 80px 80px; } .roi .yarn.off { opacity: 0; transform: scale(1.5) rotate(24deg); }
+.roi .tuft { transform-origin: 80px 28px; animation: advTuft 1.4s ease-in-out infinite; } @keyframes advTuft { 50% { transform: rotate(9deg); } }
+.roi .hl { transform-origin: 32px 88px; animation: advHandL 1.1s ease-in-out infinite; } @keyframes advHandL { 50% { transform: rotate(16deg); } }
+.roi .hr { transform-origin: 128px 80px; animation: advHandR 1.1s ease-in-out -.3s infinite; } @keyframes advHandR { 50% { transform: rotate(-20deg); } }
+.roi .yarn { transition: opacity .3s, transform .4s; transform-origin: 80px 76px; } .roi .kick { transform-origin: 104px 124px; animation: advKick 1.4s ease-in-out infinite; } @keyframes advKick { 50% { transform: rotate(-12deg); } }
+.roi .yarn.off { opacity: 0; transform: scale(1.5) rotate(24deg); }
 .adv-arena .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 /* the round patch of ground under each of them (part of the character's box, so it stays under its feet at any size) */
 .adv-arena .isa::before, .adv-arena .roi::before { content: ''; position: absolute; left: -28%; right: -28%; bottom: -5%; height: 20%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #E2F9BC, #BFE88F 70%); box-shadow: 0 5px 0 rgba(63, 130, 55, .45); z-index: -1; }
-.adv-arena .roi::before { background: radial-gradient(ellipse at 50% 40%, #fff, var(--roi, #ccc) 85%); opacity: .75; }
+/* the purple maths stage of the user's character sheet, under Rối Số */
+.adv-arena .roi::before { left: -8%; right: -8%; bottom: -10%; height: 34%; border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 74%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M4 28V46C4 62 70 72 150 72S296 62 296 46V28z%22 fill=%22%23A98AD6%22 stroke=%22%237E62B0%22 stroke-width=%222.500%22/%3E%3Cpath d=%22M4 30V38C4 54 70 64 150 64S296 54 296 38V30z%22 fill=%22%23C3A9E6%22/%3E%3Cellipse cx=%22150%22 cy=%2228%22 rx=%22146%22 ry=%2225%22 fill=%22%23EBDCF6%22 stroke=%22%238E72BE%22 stroke-width=%222.500%22/%3E%3Cellipse cx=%22150%22 cy=%2227%22 rx=%22128%22 ry=%2219%22 fill=%22%23F7E6F3%22/%3E%3Cg stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-width=%228%22%3E%3Cpath d=%22M70 51v11M64 56.500h12M233 50l9 9M242 50l-9 9M104 60h12M186 60h12%22/%3E%3C/g%3E%3Cg stroke-linecap=%22round%22 stroke-width=%224%22%3E%3Cpath d=%22M70 51v11M64 56.500h12%22 stroke=%22%233BA3D4%22/%3E%3Cpath d=%22M104 60h12%22 stroke=%22%23F0788C%22/%3E%3Cpath d=%22M233 50l9 9M242 50l-9 9%22 stroke=%22%235C8FE0%22/%3E%3Cpath d=%22M186 60h12M192 55v.1M192 65v.1%22 stroke=%22%2376B83F%22/%3E%3C/g%3E%3Cg fill=%22%23FFD34E%22 stroke=%22%23fff%22 stroke-width=%222%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M150 54l2.600 5 5.600.7-4 4 1 5.500-5.200-2.700-5.200 2.700 1-5.500-4-4 5.600-.7z%22/%3E%3Cpath d=%22M32 43l2.600 5 5.600.7-4 4 1 5.500-5.200-2.700-5.200 2.700 1-5.500-4-4 5.600-.7z%22/%3E%3Cpath d=%22M268 43l2.600 5 5.600.7-4 4 1 5.500-5.200-2.700-5.200 2.700 1-5.500-4-4 5.600-.7z%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 @media (orientation: landscape) and (min-width: 900px) { .adv-arena .adv-say { top: 46px; } }
 .adv-arena .drift { animation: advDrift 26s ease-in-out infinite alternate; } .adv-arena .drift.b { animation-duration: 38s; animation-direction: alternate-reverse; }
 @keyframes advDrift { from { transform: translateX(-24px); } to { transform: translateX(34px); } }
@@ -186,7 +190,8 @@
   .adv-battle .adv-arena { height: 170px; }
   .adv-q .t { font-size: 21px; } .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .adv-keys .key { height: 42px; font-size: 21px; }
   .adv-disp { min-height: 48px; font-size: 26px; } .adv-pad { padding: 10px; gap: 8px; } .adv-opt { font-size: 21px; min-height: 54px; }
-  .adv-say { font-size: 13px; max-width: 40%; top: 46px; left: 56%; }
+  .adv-say { font-size: 13px; max-width: 34%; top: 46px; left: 49%; }
+  .adv-arena .roi { height: 62%; right: 5%; }
   .adv-arena .mates { display: none; }
   .adv-board .viz svg { max-height: 120px; } .adv-board { padding: 10px 14px; }
   .adv-pow { font-size: 13px; padding-right: 8px; }
@@ -374,30 +379,56 @@
   }
 
   /* ---------- pictures (our own drawings) ---------- */
-  // Rối Số: a soft round ball of yarn that tangled the numbers — cheeky when tangled, dizzy when hit, smiling once fixed.
-  // The loops of yarn round its body (class "yarn") are the tangles left: one comes off with every right answer.
+  // Rối Số, drawn after the user's own character sheet (2026-12-23): a plush ball of pink yarn with two curly loops on
+  // top, a loose tail, short plush arms and legs, big teal eyes, rosy cheeks, one small round fang, and cream measuring
+  // tapes criss-crossed round the body; number stickers and pastel sparkles float about it. Warm dark-brown outlines.
+  // The tapes (class "yarn") are the tangles left: one comes off with every right answer. Faces: the cheeky grin with a
+  // wink now and then (f-ok), laughing after a wrong answer (f-laugh), dizzy in the bubble (f-hit), smiling once fixed.
   let roiId = 0;
-  const YARN = ['M25 70Q80 38 136 74', 'M23 92Q82 122 138 88', 'M40 45Q92 72 118 124', 'M122 44Q66 66 40 122', 'M30 108Q80 84 131 110', 'M58 29Q42 84 66 134', 'M102 29Q118 84 94 134', 'M28 58Q84 98 128 56'];
-  function roiSvg(color, calm, hp) {
-    const id = 'roi' + (++roiId), INK = '#1E3A4C', BODY = 'M80 22c40 0 60 30 58 62-2 34-28 52-58 52s-58-16-58-50c0-34 20-64 58-64z';
-    const pen = 'fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
-    const eye = (x, look) => `<ellipse cx="${x}" cy="76" rx="13" ry="15" fill="#fff"/><g class="pupil"><circle cx="${x + look}" cy="79" r="6.8" fill="${INK}"/><circle cx="${x + look - 2}" cy="76" r="2.4" fill="#fff"/></g>`;
-    const swirl = x => `<ellipse cx="${x}" cy="77" rx="13" ry="14" fill="#fff"/><path class="swirl" d="M${x} 77c2-3 6 0 4 4s-9 3-9-3 7-10 12-6" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  const ROI = '#E96D9A', TAPE = '#F5E6C8';
+  // each tape: its path (left to right, so the numbers read) and the side its ticks sit on
+  const TAPES = [['M44 130Q82 66 124 20', -0.8, -0.6], ['M18 54Q80 24 142 50', 0, -1], ['M20 98Q80 134 140 92', 0, -1], ['M34 24Q70 72 122 128', 0.77, -0.64], ['M108 18Q136 66 122 126', 1, 0], ['M50 18Q24 66 40 126', -1, 0]];
+  // the yarn: bundles of strands laid across each other (x0,y0 control x1,y1, how many, how far apart)
+  const strands = (x0, y0, cx, cy, x1, y1, n, gap) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L, ny = (x1 - x0) / L; let d = ''; for (let k = 0; k < n; k++) { const o = (k - (n - 1) / 2) * gap, f = v => v.toFixed(1); d += `M${f(x0 + nx * o)} ${f(y0 + ny * o)}Q${f(cx + nx * o)} ${f(cy + ny * o)} ${f(x1 + nx * o)} ${f(y1 + ny * o)}`; } return d; };
+  const BUNDLES = [strands(16, 92, 80, 60, 144, 92, 20, 6.4), strands(30, 20, 96, 30, 140, 92, 8, 6.4), strands(18, 74, 40, 120, 104, 136, 8, 6.4), strands(60, 14, 34, 50, 22, 92, 6, 6.4), strands(66, 138, 118, 126, 138, 84, 5, 6.4)];
+  const sparkle = (x, y, r, c, dl) => `<path class="spk" style="animation-delay:${dl}s" d="M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}z" fill="${c}" stroke="#fff" stroke-width="1"/>`;
+  const sticker = (t, x, y, px, c, rot, dl) => `<g class="stk" style="animation-delay:${dl}s"><g transform="translate(${x} ${y}) rotate(${rot})" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="${px}" text-anchor="middle" stroke-linejoin="round"><text y="${px * 0.36}" stroke="#7B5A86" stroke-opacity=".35" stroke-width="10" fill="none" transform="translate(0 1.5)">${t}</text><text y="${px * 0.36}" stroke="#fff" stroke-width="8" fill="#fff">${t}</text><text y="${px * 0.36}" fill="${c}">${t}</text></g></g>`;
+  function roiSvg(calm, hp) {
+    const id = 'roi' + (++roiId), INK = '#5B2434', DK = '#C24A78', LT = '#F7A3C2';
+    const cord = (d, w, cls) => `<g${cls ? ` class="${cls}"` : ''} fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${INK}" stroke-width="${w + 4}"/><path d="${d}" stroke="${ROI}" stroke-width="${w}"/><path d="${d}" stroke="${LT}" stroke-width="${w * 0.28}" transform="translate(${-w * 0.17} ${-w * 0.17})"/></g>`;
+    // plush limbs: a thick sleeve with a hand (fingers) or a foot, all outlined together, with a few yarn lines
+    const limb = (cls, d, w, ends, lines) => `<g class="${cls}" stroke-linecap="round" stroke-linejoin="round"><g fill="${INK}" stroke="${INK}"><path d="${d}" fill="none" stroke-width="${w + 5}"/>${ends(2.5)}</g><g fill="${ROI}" stroke="${ROI}"><path d="${d}" fill="none" stroke-width="${w}"/>${ends(0)}</g><path d="${lines}" fill="none" stroke="${DK}" stroke-width="1.6" opacity=".75"/></g>`;
+    const hand = (x, y, a) => o => `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${7.5 + o}" stroke="none"/><path d="M-4 -5L-8 -13M0 -6L-.5 -16M4.5 -5L7.5 -13.5M7 1L13 -2" fill="none" stroke-width="${6 + o * 2}"/></g>`;
+    const foot = (x, y, a) => o => `<ellipse cx="${x}" cy="${y}" rx="${13 + o}" ry="${8 + o}" stroke="none" transform="rotate(${a} ${x} ${y})"/>`;
+    const eye = (x, look) => `<ellipse cx="${x}" cy="70" rx="15" ry="17" fill="#fff" stroke="${INK}" stroke-width="2.6"/><g class="pupil"><circle cx="${x + look}" cy="73" r="10.5" fill="#2F95A6"/><circle cx="${x + look}" cy="75" r="8" fill="#5FC3CC"/><circle cx="${x + look}" cy="73" r="6.2" fill="#1D2A3A"/><circle cx="${x + look - 3.5}" cy="68.5" r="3.6" fill="#fff"/><circle cx="${x + look + 3.5}" cy="78" r="1.7" fill="#fff"/></g>`;
+    const brow = (d) => `<path d="${d}" fill="#4A1E28" stroke="#4A1E28" stroke-width="1.5" stroke-linejoin="round"/>`;
+    const line = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w || 4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const mouth = (key, d, tongue, fang) => `<clipPath id="${id}m${key}"><path d="${d}"/></clipPath><path d="${d}" fill="#5A1628"/><g clip-path="url(#${id}m${key})">${tongue}${fang ? `<path d="${fang}" fill="#fff" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>` : ''}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const swirl = x => `<circle cx="${x}" cy="71" r="14" fill="#fff" stroke="${INK}" stroke-width="2.6"/><path class="swirl" d="M${x} 71c2-3.5 7-.5 4.5 4.5s-11 3.5-11-3.5 8.5-12 14.5-6.5" fill="none" stroke="#2F6E86" stroke-width="2.8" stroke-linecap="round"/>`;
+    const grin = 'M54 92Q82 106 110 86Q110 119 85 120Q60 119 54 92z', laugh = 'M54 88Q80 95 106 88Q106 120 80 121Q54 120 54 88z';
+    const tongue = '<ellipse cx="84" cy="121" rx="17" ry="11" fill="#EE6C80"/>', shut = x => line(`M${x - 11} 72Q${x} 58 ${x + 11} 72`, 4.4);
     const face = calm
-      ? `<path d="M54 74q8-10 16 0M90 74q8-10 16 0" ${pen}/><path d="M62 96q18 20 36 0z" fill="#8E2A4A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`
-      : `<g class="f-ok">${eye(61, 3)}${eye(99, -3)}<path d="M46 57l24 8M114 57l-24 8" ${pen}/><path d="M60 100q20 14 42-4-2 20-22 20-16 0-20-16z" fill="#7A2342" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M66 104l5 6 5-4 6 5 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>
-        <g class="f-hit">${swirl(61)}${swirl(99)}<path d="M50 60q8-6 16-2M110 60q-8-6-16-2" ${pen}/><ellipse cx="80" cy="106" rx="9" ry="11" fill="#7A2342" stroke="${INK}" stroke-width="4"/></g>`;
-    const digs = calm
-      ? '<g font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="20" fill="#2FB36B" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle"><text x="56" y="14">1</text><text x="80" y="8">2</text><text x="104" y="14">3</text></g>'
-      : '<g class="dig" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="24" text-anchor="middle"><g stroke="#fff" stroke-width="4.5" paint-order="stroke"><text x="80" y="0" fill="#F47A2A" transform="rotate(-20 80 0)">7</text><text x="152" y="80" fill="#7C5CE0" transform="rotate(25 152 80)">?</text><text x="80" y="160" fill="#12A39E" transform="rotate(160 80 160)">3</text><text x="8" y="80" fill="#EC5C8F" transform="rotate(-70 8 80)">5</text></g></g>';
-    const yarn = calm ? '' : `<g clip-path="url(#${id}c)">` + YARN.slice(0, hp == null ? 5 : Math.min(YARN.length, hp)).map((d, k) => `<g class="yarn" data-k="${k}"><path d="${d}" fill="none" stroke="${INK}" stroke-opacity=".28" stroke-width="8.5" transform="translate(0 2.5)"/><path d="${d}" fill="none" stroke="${color}" stroke-width="6.5"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"/><path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="2.4 4.6" opacity=".75"/></g>`).join('') + '</g>';
-    return `<svg viewBox="-6 -14 172 176" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".34" cy=".24" r=".86"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#14283A" stop-opacity=".42"/></radialGradient><clipPath id="${id}c"><path d="${BODY}"/></clipPath></defs>
-      <ellipse cx="80" cy="146" rx="46" ry="6" fill="#14283A" opacity=".2"/>${digs}<g class="body"><g class="tuft"><path d="M66 26c-6-14 2-24 12-18M84 24c2-16 16-18 20-6" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"/><path d="M66 26c-6-14 2-24 12-18M84 24c2-16 16-18 20-6" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/></g>
-      <path d="M40 128q-4 14 8 14t12-10M120 128q4 14-8 14t-12-10" fill="${color}" stroke="#14283A" stroke-opacity=".25" stroke-width="2"/>
-      <path class="hand hl" d="M27 92q-20 4-18 18" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"/><path class="hand hr" d="M133 92q20 4 18 18" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"/>
-      <path d="${BODY}" fill="${color}"/><g fill="none" stroke="#14283A" stroke-opacity=".13" stroke-width="2.4"><path d="M30 62Q80 30 130 62M23 84Q80 54 137 84M27 106Q80 132 133 106M46 36Q28 84 54 130M114 36Q132 84 106 130"/></g>${yarn}
-      <path d="${BODY}" fill="url(#${id}g)" stroke="#14283A" stroke-opacity=".28" stroke-width="2.5"/>
-      <circle cx="42" cy="95" r="7.5" fill="#FF7FA0" opacity=".6"/><circle cx="118" cy="95" r="7.5" fill="#FF7FA0" opacity=".6"/>${face}</g></svg>`;
+      ? `${shut(60)}${shut(100)}${mouth('c', 'M62 90Q80 97 98 90Q97 111 80 112Q63 111 62 90z', '<ellipse cx="80" cy="113" rx="11" ry="8" fill="#EE6C80"/>', '')}`
+      : `<g class="f-ok"><g class="f-main">${eye(59, 3)}${eye(101, -3)}${brow('M39 47Q58 48 74 63Q75 66 71 66Q56 57 40 54Q36 50 39 47z')}${brow('M121 47Q102 48 86 63Q85 66 89 66Q104 57 120 54Q124 50 121 47z')}${mouth('a', grin, tongue, 'M64 92Q65 104 69.5 106Q74.5 107 76.5 96z')}</g>
+        <g class="f-wink">${eye(59, 4)}${brow('M39 47Q58 48 74 60Q75 63 71 63Q56 55 40 54Q36 50 39 47z')}${line('M88 66L112 72L90 79', 4.4)}${brow('M120 52Q104 50 88 58Q86 61 90 61Q104 56 119 58Q123 55 120 52z')}${line('M62 101Q88 112 106 92Q109 89 111 91', 4.4)}<path d="M90.5 104.8Q91.5 111.5 95 112Q99 112 99.5 101z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g></g>
+        <g class="f-laugh">${shut(60)}${shut(100)}${brow('M44 50Q56 44 70 49Q72 53 68 53Q56 50 46 55Q42 53 44 50z')}${brow('M116 50Q104 44 90 49Q88 53 92 53Q104 50 114 55Q118 53 116 50z')}${mouth('b', laugh, '<ellipse cx="80" cy="121" rx="17" ry="11" fill="#EE6C80"/>', 'M61 88Q62 101 66.5 103Q71.5 104 74 90z')}</g>
+        <g class="f-hit">${cord('M32 40q-13 13-6 26t-5 26', 3)}${cord('M127 38q14 12 7 27t6 24', 3)}<ellipse cx="80" cy="52" rx="42" ry="24" fill="#8C7BC8" opacity=".38"/>${swirl(60)}${swirl(100)}${line('M46 54Q56 46 68 50M114 54Q104 46 92 50', 3.6)}${line('M58 103q5.5-8 11 0t11 0 11 0 11 0', 4)}
+          <g class="halo"><ellipse cx="80" cy="20" rx="44" ry="8" fill="none" stroke="#F6C94C" stroke-width="2.5" stroke-dasharray="9 7" opacity=".9"/></g>${sparkle(38, 17, 8, '#FFD34E', 0)}${sparkle(122, 23, 7, '#FFD34E', 0.3)}${sparkle(84, 10, 6, '#FF9EC4', 0.6)}</g>`;
+    const stk = calm ? sticker(1, -4, 62, 26, '#F5A021', -14, 0) + sticker(2, 22, 14, 26, '#22AE98', -8, -0.5) + sticker(3, 138, 14, 26, '#E0479B', 8, -1) + sticker(4, 168, 84, 26, '#8E6CD9', 14, -1.5)
+      : sticker('?', 22, 4, 28, '#8E6CD9', -10, 0) + sticker(1, -6, 50, 28, '#F5A021', -16, -0.8) + sticker(3, 142, 8, 28, '#22AE98', 10, -1.4) + sticker(5, 164, 116, 28, '#E0479B', 10, -2) + sticker('+', -10, 152, 22, '#3BA3D4', -12, -1.1) + sticker('÷', 156, 150, 22, '#76B83F', 12, -0.4);
+    const tapes = calm ? '' : `<g clip-path="url(#${id}c)">` + TAPES.slice(0, hp == null ? 4 : Math.min(TAPES.length, hp)).map(([d, nx, ny], k) => `<g class="yarn" data-k="${k}" fill="none"><path d="${d}" stroke="${INK}" stroke-opacity=".3" stroke-width="15" transform="translate(0 2)"/><path d="${d}" stroke="#8A5A48" stroke-width="13.5"/><path id="${id}t${k}" d="${d}" stroke="${TAPE}" stroke-width="11"/><path d="${d}" stroke="#7A5240" stroke-width="3" stroke-dasharray=".9 3" transform="translate(${nx * 3.8} ${ny * 3.8})"/><text font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="7" fill="#7A5240" dy="4.2" word-spacing="9"><textPath href="#${id}t${k}" startOffset="${7 + k * 3}">1 2 3 4 5 6 7 8</textPath></text></g>`).join('') + '</g>';
+    const yarnBall = BUNDLES.map((d, k) => `<g fill="none"><path d="${d}" stroke="#A93A66" stroke-width="7.6"/><path d="${d}" stroke="${k % 2 ? '#EE7BA5' : ROI}" stroke-width="5.2"/><path d="${d}" stroke="${LT}" stroke-width="1.3" stroke-opacity=".75" transform="translate(-.6 -1.3)"/></g>`).join('');
+    return `<svg viewBox="-26 -24 212 194" aria-hidden="true"><defs><radialGradient id="${id}g" cx=".34" cy=".24" r=".88"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".68" stop-color="#8E2450" stop-opacity=".06"/><stop offset="1" stop-color="#7A1E48" stop-opacity=".5"/></radialGradient><clipPath id="${id}c"><circle cx="80" cy="76" r="56"/></clipPath></defs>
+      <ellipse cx="82" cy="160" rx="50" ry="6" fill="#4A2A6A" opacity=".22"/>
+      ${calm ? '' : '<g fill="none" stroke-linecap="round" stroke-width="7" opacity=".5"><path d="M-10 78Q-4 34 26 12" stroke="#FFD98A"/><path d="M132 14Q152 30 160 56" stroke="#9BE5D0"/><path d="M168 78Q170 100 160 122" stroke="#F3B5E4"/></g>'}
+      <g class="body">${cord('M44 120q-14 2-13 12 2 9 11 6 7-4 0-8', 4.5, 'tail')}
+      ${limb('leg', 'M60 126L56 146', 15, foot(52, 151, 0), 'M50 136q6 3 12 1M46 150q5 3 11 2')}${limb('leg kick', 'M104 124L117 139', 15, foot(124, 143, -38), 'M104 132q6 1 11-4M120 146q5-1 9-6')}
+      ${limb('hand hl', 'M30 88Q12 96 8 112', 12, hand(5, 118, 196), 'M20 90q4 3 5 8M12 98q4 2 7 7')}${limb('hand hr', 'M130 80Q146 74 150 56', 12, hand(152, 48, 10), 'M138 72q1 5 6 8M144 62q4 3 9 3')}
+      <g class="tuft">${cord('M88 26C84 6 98-10 109-3C118 4 110 16 102 11', 6)}${cord('M72 26C56 12 50-10 64-15C78-18 82-1 71 0C64 1 61-5 65-8', 6)}</g>
+      <g clip-path="url(#${id}c)"><circle cx="80" cy="76" r="56" fill="${ROI}"/>${yarnBall}</g>${tapes}
+      <circle cx="80" cy="76" r="56" fill="url(#${id}g)" stroke="${INK}" stroke-width="3"/>
+      <g fill="#F48B82"><ellipse cx="40" cy="91" rx="10" ry="7" opacity=".85"/><ellipse cx="121" cy="89" rx="10" ry="7" opacity=".85"/></g><path d="M36 93l3-5M41 93l3-5M117 91l3-5M122 91l3-5" stroke="#D9605F" stroke-width="1.6" stroke-linecap="round"/>${face}</g>
+      ${stk}${sparkle(4, 20, 7, '#FFD34E', 0)}${sparkle(170, 78, 6, '#B79BEA', 0.5)}${sparkle(128, -14, 6, '#FFD34E', 0.9)}${sparkle(0, 92, 5, '#7FD6D2', 1.3)}${sparkle(164, 32, 5, '#FF9EC4', 0.7)}</svg>`;
   }
   const palEl = (id, big) => { const p = PALS[id]; const d = el('div', 'adv-pal' + (big ? ' big' : ''), p.icon); d.setAttribute('aria-hidden', 'true'); return d; };
   const isaEl = (mood, cls) => { const d = el('div', cls || 'isa'); d.append(api.mascot(mood)); return d; };
@@ -506,7 +537,7 @@
     // a waving flag on every fixed stop, the Tangler waiting at the next one, ISA beside the stop it is heading for
     isl.stations.forEach((st, k) => {
       if (cleared(k)) { const f = el('div', 'adv-flag'); f.innerHTML = '<svg viewBox="0 0 24 34"><rect x="2" y="2" width="3" height="32" rx="1.5" fill="#7A4A22"/><path class="cloth" d="M5 3h17l-5 6 5 6H5z" fill="#2FB36B" stroke="#1E8F52" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 8l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#FFE978"/></svg>'; f.style.left = (st.at[0] + 4) + '%'; f.style.top = (st.at[1] - 6) + '%'; map.append(f); }
-      else if (k === nextS) { const r = el('div', 'adv-roiwait'); r.innerHTML = roiSvg(st.color, false); r.style.left = (st.at[0] + 8) + '%'; r.style.top = (st.at[1] - 5) + '%'; map.append(r); }
+      else if (k === nextS) { const r = el('div', 'adv-roiwait'); r.innerHTML = roiSvg(false); r.style.left = (st.at[0] + 8) + '%'; r.style.top = (st.at[1] - 5) + '%'; map.append(r); }
     });
     const at = isl.stations[nextS < 0 ? isl.stations.length - 1 : nextS].at;
     const rover = el('div', 'adv-rover isa-walk'); rover.append(api.mascot(nextS < 0 ? 'cheer' : 'happy'));
@@ -536,7 +567,7 @@
   function showIntro(iIdx, s) {
     css(); clearTimers();
     const isl = ISLANDS[iIdx], st = isl.stations[s], tp = topicOf(isl, s), h = api.h;
-    const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false);
+    const roi = el('div', 'roi'); roi.innerHTML = roiSvg(false);
     const line = L(`Hi hi! Tớ là Rối Số. Tớ đã làm rối ${st.hp} chỗ ở trạm "${tp ? tp.title : ''}". Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled ${st.hp} things at "${tp ? tp.title : ''}". Can you fix them?`);
     const card = h('div', { class: 'card adv-end' }, roi, h('h2', null, `${L('Trạm', 'Stop')} ${s + 1} · ${(tp && tp.icon) || ''}`), h('p', null, line),
       !adv().cleared[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L(`Phần thưởng: +${starPay(isl, s)} ⭐`, `Reward: +${starPay(isl, s)} ⭐`)) : null,
@@ -574,7 +605,7 @@
     const isa = el('div', 'isa'), actor = window.Isa3D ? Isa3D.make({ mood: 'happy', S: api.state(), act: true, face: 0.42 }) : null;
     isa.append(actor || api.mascot('happy'));
     const play = name => { if (actor) actor.isa.play(name); };
-    const roi = el('div', 'roi'); roi.innerHTML = roiSvg(st.color, false, st.hp);
+    const roi = el('div', 'roi'); roi.innerHTML = roiSvg(false, st.hp);
     const hpBar = el('div', 'adv-hp'); for (let k = 0; k < st.hp; k++) hpBar.append(el('i', null, '🌀'));
     const batBar = el('div', 'adv-bat'); for (let k = 0; k < 5; k++) batBar.append(el('i'));
     const mates = el('div', 'mates'); A.pals.forEach(id => mates.append(palEl(id)));
@@ -606,14 +637,14 @@
         const ms = fx ? fx.attack(kind, p.hand, p.roi, label) : 100;
         api.sfx.blow && api.sfx.blow(kind === 'storm' ? 10 : kind === 'big' ? 3 : 6);
         later(() => {
-          if (fx) { fx.impact(p.roi, last || kind === 'storm', p.r); fx.float(dbl2 ? '−2 🌀' : '−1 🌀', p.top, '#FFE14D'); fx.loose(p.roi, st.color); if (dbl2) fx.loose(p.roi, st.color, 90); }
+          if (fx) { fx.impact(p.roi, last || kind === 'storm', p.r); fx.float(dbl2 ? '−2 🌀' : '−1 🌀', p.top, '#FFE14D'); fx.loose(p.roi, TAPE); if (dbl2) fx.loose(p.roi, TAPE, 90); }
           later(() => api.sfx.pop && api.sfx.pop(), 690);
           roi.classList.add('dizzy'); later(() => { if (!last) roi.classList.remove('dizzy'); }, 950);
           flag(roi, 'hit', 720);
           landed();
           if (combo >= 2) { arena.querySelectorAll('.adv-combo').forEach(e => e.remove()); const b = el('div', 'adv-combo', L(`Liên hoàn x${combo}!`, `Combo x${combo}!`) + (combo >= 5 ? ' 🌈' : combo >= 3 ? ' ✨' : '')); arena.append(b); later(() => b.remove(), 1250); api.sfx.combo && api.sfx.combo(combo); }
-          if (last) later(() => { roi.classList.remove('hit'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, st.color); play('joy'); api.sfx.win(); }, 720);
-          if (last) later(() => { roi.innerHTML = roiSvg(st.color, true); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1780);
+          if (last) later(() => { roi.classList.remove('hit'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, TAPE); play('joy'); api.sfx.win(); }, 720);
+          if (last) later(() => { roi.innerHTML = roiSvg(true); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1780);
         }, ms);
       }, CH);
     };
@@ -694,8 +725,8 @@
       tries++; api.sfx.bad && api.sfx.bad();
       if (mark) { mark.classList.remove('wrong'); void mark.offsetWidth; mark.classList.add('wrong'); if (mark.tagName === 'BUTTON') mark.disabled = true; }
       combo = 0;
-      const blocked = shield, p = spots(), ms = fx ? fx.toss(p.roi, p.isa, st.color, blocked) : 100;
-      flag(roi, 'taunt', 920);
+      const blocked = shield, p = spots(), ms = fx ? fx.toss(p.roi, p.isa, ROI, blocked) : 100;
+      flag(roi, 'taunt', 1500);
       later(() => { play(blocked ? 'look' : 'hurt'); }, ms);
       level = Math.max(0, level - 1);
       if (shield) { shield = false; say(L('Khiên của Chép Vàng đỡ rồi!', 'Goldie\'s shield saved you!')); }
@@ -730,7 +761,7 @@
       const gift = st.pal && !A.pals.includes(st.pal) ? st.pal : null;
       if (gift) A.pals.push(gift);
       api.save();
-      const roi2 = el('div', 'roi calm'); roi2.innerHTML = roiSvg(st.color, true);
+      const roi2 = el('div', 'roi calm'); roi2.innerHTML = roiSvg(true);
       const last = s === isl.stations.length - 1;
       const text = gift
         ? L(`Rối Số hết rối rồi! Bạn ấy hóa thành ${PALS[gift].name}, bạn đồng hành mới của ISA!`, `The Tangler is all untangled and turns into ${PALS[gift].name}, ISA's new robot friend!`)
