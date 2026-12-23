@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v114';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v115';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -378,11 +378,11 @@
     } catch (e) { /* no audio */ }
   }
   // a tone sliding from one pitch to another, and a puff of filtered noise, for the adventure's effects
-  function sweep(f0, f1, dur, type, vol) {
+  function sweep(f0, f1, dur, type, vol, wait) {
     if (!S.settings.sound) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
-      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (wait || 0);
       o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
@@ -406,12 +406,10 @@
     bad: () => tone([300, 220], 0.18, 'sawtooth', 0.12, 0.08),
     win: () => tone([523, 659, 784, 659, 784, 1047, 1319], 0.18, 'triangle', 0.11),
     peek: () => tone([392, 587, 880], 0.11, 'triangle', 0.07, 0.12),
-    // the adventure's challenge (js/adventure.js): light gathering, a throw, lightning, the big beam, a hit, a run of right answers
-    charge: () => sweep(180, 900, 0.36, 'sine', 0.1),
-    whoosh: () => { hiss(0.32, 700, 2600, 0.12); sweep(420, 980, 0.28, 'triangle', 0.07); },
-    zap: () => { hiss(0.3, 3200, 900, 0.14); sweep(1500, 120, 0.3, 'sawtooth', 0.07); },
-    beam: () => { sweep(260, 1300, 0.7, 'sawtooth', 0.05); hiss(0.7, 500, 4200, 0.1); tone([523, 659, 784, 1047], 0.3, 'triangle', 0.1, 0.1); },
-    boom: () => { sweep(190, 45, 0.34, 'sine', 0.3); hiss(0.2, 1200, 300, 0.18); tone([784, 1047], 0.12, 'triangle', 0.07, 0.12); },
+    // the adventure's challenge (js/adventure.js): a bubble growing, bubbles blown (n of them), the big one popping, a run of right answers
+    charge: () => sweep(260, 620, 0.36, 'sine', 0.1),
+    blow: n => { hiss(0.4, 500, 1100, 0.05); for (let i = 0; i < n; i++) { const f = 380 + Math.random() * 420; sweep(f, f * 1.9, 0.09, 'sine', 0.09, i * 0.06); } },
+    pop: () => { sweep(420, 1500, 0.07, 'sine', 0.22); [784, 1047, 1319].forEach((f, i) => sweep(f, f * 1.02, 0.22, 'sine', 0.07, 0.06 + i * 0.07)); },
     combo: n => { const k = Math.pow(2, Math.min(8, n) / 12); tone([659 * k, 880 * k, 1175 * k], 0.12, 'triangle', 0.06, 0.13); },
   };
 

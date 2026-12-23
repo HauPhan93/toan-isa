@@ -2,7 +2,7 @@
  * Game … custom lại theo phong cách của isa"). Only the genre is borrowed — answer questions to get through
  * challenges, collect companions — every name, character, picture and place here is our own.
  *   - an island per grade (first version: Lớp 2, "Đảo Mầm Xanh"), its stations are the KNTT topics in book order;
- *   - at a station the mischievous Rối Số has tangled the numbers: each right answer fires ISA's fixing beam and
+ *   - at a station the mischievous Rối Số has tangled the numbers: each right answer blows ISA's fixing bubbles and
  *     undoes one tangle; a wrong answer costs ISA one battery cell; no violence, no "death" — ISA just recharges;
  *   - a fixed Rối Số at some stations becomes a robot friend (Mèo Mướp, Chép Vàng, Trâu Tí) with a small power;
  *   - stars buy paint for ISA (the colour is used on every screen of the app);
@@ -173,12 +173,10 @@
 .adv-arena .isa .isa3d { overflow: visible; }
 /* the Tangler: comes hopping in, is thrown back by a hit, cheers after a miss, and bursts out of its yarn at the end */
 .adv-arena .roi { animation: advEnter .8s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes advEnter { from { transform: translate(140%, -40%) rotate(80deg); } to { transform: none; } }
-.adv-arena .roi.hit svg { animation: advKnock .7s cubic-bezier(.2, .8, .3, 1); }
-@keyframes advKnock { 0% { transform: none; filter: brightness(2.4); } 14% { transform: translateX(6px) scale(1.22, .72); filter: brightness(2.4); } 38% { transform: translate(26px, -20px) rotate(20deg) scale(.94, 1.08); filter: none; } 62% { transform: translate(16px, 0) rotate(-9deg) scale(1.1, .88); } 82% { transform: translate(4px, -5px) rotate(4deg); } 100% { transform: none; } }
+.adv-arena .roi.hit svg { animation: advKnock .7s ease-in-out; }
+@keyframes advKnock { 0%, 100% { transform: none; } 20% { transform: translateY(-9px) scale(1.06, .94); } 50% { transform: translateY(-18px) rotate(8deg); } 75% { transform: translateY(-11px) rotate(-7deg); } 92% { transform: translateY(2px) scale(1.06, .94); } }
 .adv-arena .roi.taunt svg { animation: advTaunt .9s ease; } @keyframes advTaunt { 20%, 60% { transform: translateY(-15px) rotate(-9deg); } 40%, 80% { transform: translateY(0) rotate(9deg) scale(1.05, .95); } }
-.adv-arena .roi.fin svg { animation: advFin 1s cubic-bezier(.3, .1, .6, 1) forwards; } @keyframes advFin { 0% { filter: brightness(2.6); } 45% { transform: translateY(-34px) rotate(560deg) scale(1.15); filter: brightness(1.8); } 100% { transform: translateY(0) rotate(1080deg) scale(1); filter: none; } }
-.adv-arena.jolt { animation: advJolt .42s linear; }
-@keyframes advJolt { 12% { transform: translate(7px, -4px) scale(1.012); } 28% { transform: translate(-6px, 4px); } 44% { transform: translate(5px, 2px); } 62% { transform: translate(-3px, -2px); } 80% { transform: translate(2px, 1px); } }
+.adv-arena .roi.fin svg { animation: advFin 1s cubic-bezier(.3, .1, .6, 1) forwards; } @keyframes advFin { 45% { transform: translateY(-34px) rotate(200deg) scale(1.12); } 100% { transform: translateY(0) rotate(360deg) scale(1); } }
 .adv-combo { position: absolute; left: 50%; bottom: 8%; z-index: 4; padding: 3px 14px 4px; border-radius: 16px; background: linear-gradient(180deg, #FFC93C, #F47A2A); color: #fff; font: 900 clamp(15px, 2.4vw, 22px)/1.25 var(--font); white-space: nowrap; text-shadow: 0 2px 0 rgba(140, 60, 0, .4); box-shadow: 0 4px 0 #C95A14, 0 0 18px rgba(255, 201, 60, .8); pointer-events: none; animation: advCombo 1.2s cubic-bezier(.3, 1.7, .5, 1) both; }
 @keyframes advCombo { 0% { transform: translateX(-50%) scale(.2) rotate(-14deg); opacity: 0; } 25%, 78% { transform: translateX(-50%) scale(1) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -26px) scale(.9) rotate(-4deg); opacity: 0; } }
 .adv-hp i.pop { animation: advPopOff .5s ease; } @keyframes advPopOff { 40% { transform: scale(1.8) rotate(90deg); opacity: 1; } }
@@ -218,7 +216,7 @@
   const PALS = {
     meo: { icon: '🐱', name: L('Mèo Mướp', 'Tabby'), power: L('Gợi ý ngay', 'A hint now'), about: L('Chỉ cho bé một gợi ý', 'Gives you a hint') },
     ca: { icon: '🐟', name: L('Chép Vàng', 'Goldie'), power: L('Khiên pin', 'Battery shield'), about: L('Lần sai tới, ISA không mất pin', 'Your next mistake costs no battery') },
-    trau: { icon: '🐃', name: L('Trâu Tí', 'Little Ox'), power: L('Tia đôi', 'Double beam'), about: L('Câu đúng tới gỡ được 2 nút rối', 'Your next right answer undoes 2 tangles') },
+    trau: { icon: '🐃', name: L('Trâu Tí', 'Little Ox'), power: L('Bong bóng đôi', 'Double bubble'), about: L('Câu đúng tới gỡ được 2 nút rối', 'Your next right answer undoes 2 tangles') },
   };
   // an island per grade; a station is a topic of the book, with the number of tangles to undo and its reward
   const ISLANDS = [{
@@ -584,38 +582,38 @@
     const fx = window.BattleFx ? BattleFx.make(arena) : null;
     const say = (text, ms) => { arena.querySelectorAll('.adv-say').forEach(e => e.remove()); const b = el('div', 'adv-say', text); arena.append(b); later(() => b.remove(), ms || 2200); };
     const drawBars = () => { [...hpBar.children].forEach((e, k) => { const g = k >= hp; if (g && !e.classList.contains('gone')) e.classList.add('pop'); e.classList.toggle('gone', g); }); [...batBar.children].forEach((e, k) => { const g = k >= bat; if (g && !e.classList.contains('empty')) e.classList.add('pop'); e.classList.toggle('empty', g); }); roi.querySelectorAll('.yarn').forEach((e, k) => e.classList.toggle('off', k >= hp)); };
-    // A right answer is a real attack (user, 2026-12-23: "hiệu ứng đánh Rối Số tốt hơn, sinh động hơn"; before that,
-    // 2026-11-29: "hiệu ứng chưởng điện"): light gathers in ISA's hand, ISA throws the answer itself, a spinning sign,
-    // lightning or a rain of digits (js/battlefx.js), the Tangler is knocked back dizzy and one loop of yarn comes off.
-    // A run of right answers gets a combo badge; the last tangle (or Trâu Tí's double beam) gets the rainbow beam.
+    // A right answer blows soap bubbles at the Tangler (user, 2026-12-23: "bắn ra bong bóng để thân thiện hơn với trẻ nhỏ"):
+    // one grows at ISA's hand and flies off with the answer inside, or a stream, a sign or a shower of numbers comes
+    // (js/battlefx.js). A bubble closes round the Tangler, lifts it and pops, and one loop of yarn floats away.
+    // A run of right answers gets a combo badge; the last tangle (or Trâu Tí's double bubble) gets the bubble storm.
     let combo = 0, moves = 0;
     const flag = (node, cls, ms) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); later(() => node.classList.remove(cls), ms); };
     const spots = () => {
       const ar = arena.getBoundingClientRect(), a = isa.getBoundingClientRect(), r = roi.getBoundingClientRect();
       return { hand: { x: a.left - ar.left + a.width * 0.9, y: a.top - ar.top + a.height * 0.5 }, isa: { x: a.left - ar.left + a.width * 0.5, y: a.top - ar.top + a.height * 0.52 },
-        roi: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.52 }, top: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.1 } };
+        roi: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.52 }, r: Math.max(r.width, r.height) * 0.6, top: { x: r.left - ar.left + r.width * 0.5, y: r.top - ar.top + r.height * 0.1 } };
     };
     const labelOf = () => { const A2 = q.answer, t = A2.kind === 'number' ? String(A2.value).replace('.', ',') : String(A2.options[A2.correct]); return t.length <= 7 ? t : '★'; };
     // → ms from the answer to the moment it lands
     const strike = (left, dbl2, landed) => {
-      const last = left <= 0, kind = last || dbl2 ? 'beam' : ['comet', 'bolt', 'disc', 'comet', 'rain'][moves++ % 5];
+      const last = left <= 0, kind = last || dbl2 ? 'storm' : ['big', 'stream', 'spin', 'big', 'shower'][moves++ % 5];
       const p = spots(), label = labelOf(), CH = last ? 620 : 400;
       play('charge'); if (last) later(() => play('charge'), 260);
-      if (fx) fx.charge(p.hand, kind === 'comet' || kind === 'beam' ? label : '', CH);
+      if (fx) fx.charge(p.hand, kind === 'big' || kind === 'storm' ? label : '', CH);
       api.sfx.charge && api.sfx.charge();
       later(() => {
         play('throw');
         const ms = fx ? fx.attack(kind, p.hand, p.roi, label) : 100;
-        api.sfx[kind === 'bolt' ? 'zap' : kind === 'beam' ? 'beam' : 'whoosh'] && api.sfx[kind === 'bolt' ? 'zap' : kind === 'beam' ? 'beam' : 'whoosh']();
+        api.sfx.blow && api.sfx.blow(kind === 'storm' ? 10 : kind === 'big' ? 3 : 6);
         later(() => {
-          if (fx) { fx.impact(p.roi, last || kind === 'beam'); fx.float(dbl2 ? '−2 🌀' : '−1 🌀', p.top, '#FFE14D'); fx.loose(p.roi, st.color); if (dbl2) fx.loose(p.roi, st.color, 90); }
-          api.sfx.boom && api.sfx.boom();
+          if (fx) { fx.impact(p.roi, last || kind === 'storm', p.r); fx.float(dbl2 ? '−2 🌀' : '−1 🌀', p.top, '#FFE14D'); fx.loose(p.roi, st.color); if (dbl2) fx.loose(p.roi, st.color, 90); }
+          later(() => api.sfx.pop && api.sfx.pop(), 690);
           roi.classList.add('dizzy'); later(() => { if (!last) roi.classList.remove('dizzy'); }, 950);
-          flag(roi, 'hit', 720); flag(arena, 'jolt', 440);
+          flag(roi, 'hit', 720);
           landed();
-          if (combo >= 2) { arena.querySelectorAll('.adv-combo').forEach(e => e.remove()); const b = el('div', 'adv-combo', L(`Liên hoàn x${combo}!`, `Combo x${combo}!`) + (combo >= 5 ? ' 🔥' : combo >= 3 ? ' ⚡' : '')); arena.append(b); later(() => b.remove(), 1250); api.sfx.combo && api.sfx.combo(combo); }
-          if (last) later(() => { roi.classList.remove('hit'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, st.color); play('joy'); api.sfx.win(); }, 620);
-          if (last) later(() => { roi.innerHTML = roiSvg(st.color, true); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1680);
+          if (combo >= 2) { arena.querySelectorAll('.adv-combo').forEach(e => e.remove()); const b = el('div', 'adv-combo', L(`Liên hoàn x${combo}!`, `Combo x${combo}!`) + (combo >= 5 ? ' 🌈' : combo >= 3 ? ' ✨' : '')); arena.append(b); later(() => b.remove(), 1250); api.sfx.combo && api.sfx.combo(combo); }
+          if (last) later(() => { roi.classList.remove('hit'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, st.color); play('joy'); api.sfx.win(); }, 720);
+          if (last) later(() => { roi.innerHTML = roiSvg(st.color, true); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1780);
         }, ms);
       }, CH);
     };
@@ -645,7 +643,7 @@
           if (A2.unit) disp.append(el('span', 'unit', A2.unit));
           fire.disabled = !input;
         };
-        const fire = h('button', { class: 'btn', disabled: true, onclick: () => answer(Math.abs(U.parseNum(input) - A2.value) < 1e-9, disp) }, L('Bắn tia ⚡', 'Fire ⚡'));
+        const fire = h('button', { class: 'btn', disabled: true, onclick: () => answer(Math.abs(U.parseNum(input) - A2.value) < 1e-9, disp) }, L('Thổi bong bóng', 'Blow bubbles'));
         const keys = el('div', 'adv-keys keypad');
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].forEach(c => keys.append(h('button', { class: 'key' + (c === ',' || c === '⌫' ? ' fn' : ''), onclick: () => {
           if (busy) return; api.sfx.tap(); disp.classList.remove('wrong');
@@ -768,7 +766,7 @@
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(lay); wrap.append(inn);
     api.screen(api.topbar(`${L('Trạm', 'Stop')} ${s + 1} · ${isl.name}`, tp ? tp.title : '', api.backBtn(() => { clearTimers(); showMap(iIdx); }), [api.coinPill()]), wrap);
     drawBars(); nextQ();
-    later(() => say(L('Bé ơi, trả lời đúng để ISA bắn tia sửa lỗi nhé!', 'Answer right and ISA fires the fixing beam!'), 2600), 300);
+    later(() => say(L('Bé ơi, trả lời đúng để ISA thổi bong bóng gỡ rối nhé!', 'Answer right and ISA blows its fixing bubbles!'), 2600), 300);
   }
 
   /* ---------- 3. ISA's wardrobe: accessories (wear / take off / buy) and paint ---------- */
