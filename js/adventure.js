@@ -201,12 +201,7 @@
 .adv-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .adv-arena .adv-hp, .adv-arena .adv-bat { z-index: 4; } .adv-arena .adv-say { z-index: 5; }
 .adv-arena .isa .isa3d { overflow: visible; }
-/* the Tangler: comes hopping in, is thrown back by a hit, cheers after a miss, and bursts out of its yarn at the end */
-.adv-arena .roi { animation: advEnter .8s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes advEnter { from { transform: translate(140%, -40%) rotate(80deg); } to { transform: none; } }
-.adv-arena .roi.hit svg { animation: advKnock .7s ease-in-out; }
-@keyframes advKnock { 0%, 100% { transform: none; } 20% { transform: translateY(-9px) scale(1.06, .94); } 50% { transform: translateY(-18px) rotate(8deg); } 75% { transform: translateY(-11px) rotate(-7deg); } 92% { transform: translateY(2px) scale(1.06, .94); } }
-.adv-arena .roi.taunt svg { animation: advTaunt .9s ease; } @keyframes advTaunt { 20%, 60% { transform: translateY(-15px) rotate(-9deg); } 40%, 80% { transform: translateY(0) rotate(9deg) scale(1.05, .95); } }
-.adv-arena .roi.fin svg { animation: advFin 1s cubic-bezier(.3, .1, .6, 1) forwards; } @keyframes advFin { 45% { transform: translateY(-34px) scale(1.1); } 100% { transform: none; } }
+/* the Tangler moves by itself (js/roi3d.js): it hops in, is caught by the bubble, laughs after a miss, turns round at the end */
 .adv-combo { position: absolute; left: 50%; bottom: 8%; z-index: 4; padding: 3px 14px 4px; border-radius: 16px; background: linear-gradient(180deg, #FFC93C, #F47A2A); color: #fff; font: 900 clamp(15px, 2.4vw, 22px)/1.25 var(--font); white-space: nowrap; text-shadow: 0 2px 0 rgba(140, 60, 0, .4); box-shadow: 0 4px 0 #C95A14, 0 0 18px rgba(255, 201, 60, .8); pointer-events: none; animation: advCombo 1.2s cubic-bezier(.3, 1.7, .5, 1) both; }
 @keyframes advCombo { 0% { transform: translateX(-50%) scale(.2) rotate(-14deg); opacity: 0; } 25%, 78% { transform: translateX(-50%) scale(1) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -26px) scale(.9) rotate(-4deg); opacity: 0; } }
 .adv-hp i.pop { animation: advPopOff .5s ease; } @keyframes advPopOff { 40% { transform: scale(1.8) rotate(90deg); opacity: 1; } }
@@ -651,7 +646,7 @@
     const isa = el('div', 'isa'), actor = window.Isa3D ? Isa3D.make({ mood: 'happy', S: api.state(), act: true, face: 0.42 }) : null;
     isa.append(actor || api.mascot('happy'));
     const play = name => { if (actor) actor.isa.play(name); };
-    const roi = el('div', 'roi'), tangler = Roi.make({ yarn: st.color, hp: st.hp }); roi.append(tangler);
+    const roi = el('div', 'roi'), tangler = Roi.make({ yarn: st.color, hp: st.hp, enter: true }); roi.append(tangler);
     const hpBar = el('div', 'adv-hp'); for (let k = 0; k < st.hp; k++) hpBar.append(el('i', null, '🌀'));
     const batBar = el('div', 'adv-bat'); for (let k = 0; k < CHANCES; k++) batBar.append(el('i'));
     const mates = el('div', 'mates'); A.pals.forEach(id => mates.append(palEl(id)));
@@ -675,7 +670,7 @@
     const strike = (left, dbl2, landed) => {
       const last = left <= 0, kind = last || dbl2 ? 'storm' : ['big', 'stream', 'spin', 'big', 'shower'][moves++ % 5];
       const p = spots(), label = labelOf(), CH = last ? 620 : 400;
-      play('charge'); if (last) later(() => play('charge'), 260);
+      play('charge'); later(() => tangler.roi.act('scared'), 160); if (last) later(() => play('charge'), 260);
       if (fx) fx.charge(p.hand, kind === 'big' || kind === 'storm' ? label : '', CH);
       api.sfx.charge && api.sfx.charge();
       later(() => {
@@ -689,7 +684,7 @@
           flag(roi, 'hit', 720);
           landed();
           if (combo >= 2) { arena.querySelectorAll('.adv-combo').forEach(e => e.remove()); const b = el('div', 'adv-combo', L(`Liên hoàn x${combo}!`, `Combo x${combo}!`) + (combo >= 5 ? ' 🌈' : combo >= 3 ? ' ✨' : '')); arena.append(b); later(() => b.remove(), 1250); api.sfx.combo && api.sfx.combo(combo); }
-          if (last) later(() => { roi.classList.remove('hit'); roi.classList.remove('dizzy'); roi.classList.add('fin'); tangler.roi.spin(2, 1050); if (fx) fx.finale(p.roi, TAPE); play('joy'); api.sfx.win(); }, 720);
+          if (last) later(() => { roi.classList.remove('hit'); roi.classList.remove('dizzy'); roi.classList.add('fin'); if (fx) fx.finale(p.roi, TAPE); play('joy'); api.sfx.win(); }, 720);
           if (last) later(() => { tangler.roi.calm(); roi.classList.remove('fin', 'dizzy'); roi.classList.add('calm'); }, 1780);
         }, ms);
       }, CH);
@@ -716,6 +711,7 @@
       if (q) asked.add(keyQ(q));
       board.innerHTML = ''; pad.innerHTML = '';
       if (!q) { board.append(el('div', 'adv-q', L('Trạm này đang được sửa…', 'This stop is being fixed…'))); return; }
+      tangler.roi.look(-1, 3.5, 1600);   // it reads the new question too
       const sayBtn = h('button', { class: 'say-btn', 'aria-label': L('Đọc đề', 'Read aloud'), html: api.SPEAKER_SVG });
       sayBtn.onclick = () => api.speak(q.speak || q.prompt, sayBtn);
       board.append(h('div', { class: 'adv-q' }, h('div', { class: 't' }, q.prompt), sayBtn));
@@ -805,7 +801,8 @@
       tries++; api.sfx.bad && api.sfx.bad();
       if (mark) { mark.classList.remove('wrong'); void mark.offsetWidth; mark.classList.add('wrong'); if (mark.tagName === 'BUTTON') mark.disabled = true; }
       combo = 0;
-      const blocked = shield, p = spots(), ms = fx ? fx.toss(p.roi, p.isa, st.color, blocked) : 100;
+      const blocked = shield, p = spots(), ms = fx ? 700 : 100;
+      if (fx) later(() => fx.toss({ x: p.roi.x - p.r * 0.7, y: p.roi.y }, p.isa, st.color, blocked), 260);   // when its arm swings forward
       flag(roi, 'taunt', 1500);
       later(() => { play(blocked ? 'look' : 'hurt'); }, ms);
       level = Math.max(isl.rv ? REVIEW[isl.rv].from : 0, level - 1);
