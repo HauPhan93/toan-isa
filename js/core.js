@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v120';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v121';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -971,7 +971,10 @@
     const pane = h('div', { class: 'card answer-card' });
     let input = '';
     const bi = A.kind === 'number' && visualEl && visualEl.boxInput ? visualEl.boxInput : null;   // đặt tính boxes
-    let colMode = bi ? (S.settings.colMode === 'type' ? 'type' : 'box') : 'type';
+    // Numbers are typed from the front to the back, in "đặt tính" questions too (user, 2026-12-24: starting from the ones is
+    // awkward). The boxes filled from the ones can still be chosen; whoever had them before is moved to typing once.
+    if (!S.settings.typeFront) { S.settings.typeFront = 1; if (S.settings.colMode === 'box') S.settings.colMode = 'type'; }
+    let colMode = bi ? (S.settings.colMode === 'box' ? 'box' : 'type') : 'type';
 
     function setSlot(text) { slot.textContent = text === '' ? '??' : text; slot.classList.toggle('empty', text === ''); }
     function refreshFraction() {
@@ -1064,7 +1067,7 @@
       if (isFr && handPad) handPad.prepend(h('div', { class: 'hand-note' }, tx('Viết tử số, rồi chạm vào mẫu số trên bảng và viết tiếp.', 'Write the numerator, then tap the denominator on the board and write it.')));
       if (handPad && bi) bi.onSelect(() => { if (inMode === 'hand') handPad.clear(); });
       if (handPad) { flushHand = () => { if (inMode === 'hand') handPad.flush(); }; clearHand = () => handPad.clear(); }
-      const modes = bi ? [['box', tx('✍️ Điền vào ô', '✍️ Boxes')], ['type', tx('⌨️ Gõ số', '⌨️ Type')]] : [['keys', tx('⌨️ Bàn phím', '⌨️ Keypad')]];
+      const modes = bi ? [['type', tx('⌨️ Gõ số', '⌨️ Type')], ['box', tx('✍️ Điền vào ô', '✍️ Boxes')]] : [['keys', tx('⌨️ Bàn phím', '⌨️ Keypad')]];
       if (handPad) modes.push(['hand', tx('✏️ Viết tay', '✏️ Write')]);
       const saved = bi ? S.settings.colMode : S.settings.numMode;
       let inMode = modes.some(m => m[0] === saved) ? saved : modes[0][0];

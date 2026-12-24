@@ -34,8 +34,12 @@
 .adv-roiwait svg { width: 100%; height: auto; overflow: visible; display: block; }
 .adv-node { position: absolute; transform: translate(-50%, -50%); width: 10.4%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center;
   background: radial-gradient(circle at 50% 38%, #fff 0 40%, #FFF3D9 100%); box-shadow: inset 0 0 0 clamp(2px, .5vw, 5px) var(--badge), 0 clamp(3px, .6vw, 6px) 0 color-mix(in srgb, var(--badge) 60%, #2B2A4A), 0 10px 14px rgba(0, 40, 60, .22); }
-/* the whole map fits the screen of an iPad held sideways; a stop is easy to hit on a phone */
-.adv-map { width: min(100%, max(560px, (100vh - 270px) * 1000 / 700)); margin-inline: auto; }
+/* the islands of the grade stand in a row over the map (a strip to swipe on a phone); on an iPad held sideways they stand
+   beside it, and the whole map fits the screen */
+.adv-mapbox { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (orientation: landscape) and (min-width: 900px) {
+  .adv-mapbox { display: grid; grid-template-columns: 224px minmax(0, max(430px, (100vh - 182px) * 1000 / 700)); justify-content: center; gap: 14px; }
+}
 .adv-node::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; }
 .adv-node:active { transform: translate(-50%, -50%) scale(.94); }
 .adv-node svg { width: 100%; height: 100%; display: block; } .adv-node .ic { width: 62%; aspect-ratio: 1; display: block; }
@@ -62,10 +66,11 @@
 /* choosing a grade and one of its two islands, and the badge board */
 .adv-grades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 22px; background: rgba(0, 70, 80, .2); }
 .adv-grade { min-height: 50px; border-radius: 17px; color: #fff; font-size: 20px; font-weight: 900; } .adv-grade.on { background: #fff; color: #0E6E6A; box-shadow: 0 4px 0 rgba(0, 70, 80, .22); }
-.adv-isles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.adv-isle { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 84px; padding: 8px 12px; border-radius: 20px; background: rgba(255, 255, 255, .84); color: var(--ink); text-align: left; box-shadow: 0 4px 0 rgba(0, 70, 80, .16); }
-.adv-isle .pic { width: 112px; flex: none; } .adv-isle .pic svg { width: 100%; display: block; overflow: visible; } .adv-isle b { display: block; font-size: 18px; font-weight: 900; line-height: 1.2; } .adv-isle small { font-size: 14px; font-weight: 800; color: var(--ink-2); }
-.adv-isle .pic { position: relative; } .adv-isle .lk { position: absolute; right: -4px; bottom: -4px; width: 34px; height: 34px; } .adv-isle .lk svg { width: 100%; height: 100%; } .adv-isle.shut { background: rgba(236, 242, 244, .8); } .adv-isle.shut .pic > svg { filter: grayscale(.85); opacity: .55; } .adv-isle.shut b { color: #5E7078; } .adv-isle.shut small { line-height: 1.2; display: block; }
+.adv-isles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; position: relative; }
+.adv-isle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px 6px; border-radius: 18px; background: rgba(255, 255, 255, .84); color: var(--ink); text-align: center; box-shadow: 0 4px 0 rgba(0, 70, 80, .16); }
+.adv-isle .pic { width: 88px; flex: none; } .adv-isle .pic svg { width: 100%; display: block; overflow: visible; } .adv-isle .tx { min-width: 0; } .adv-isle b { display: block; font-size: 16px; font-weight: 900; line-height: 1.15; } .adv-isle small { font-size: 13px; font-weight: 800; color: var(--ink-2); } .adv-isle i { display: block; font: 900 12px/1.2 var(--font); color: #B7791F; }
+@media (orientation: landscape) and (min-width: 900px) { .adv-isles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); } .adv-isle { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 0; padding: 5px 10px; gap: 10px; } .adv-isle .pic { width: 74px; } }
+.adv-isle .pic { position: relative; } .adv-isle .lk { position: absolute; right: -4px; bottom: -4px; width: 28px; height: 28px; } .adv-isle .lk svg { width: 100%; height: 100%; } .adv-isle.shut { background: rgba(236, 242, 244, .8); } .adv-isle.shut .pic > svg { filter: grayscale(.85); opacity: .55; } .adv-isle.shut b { color: #5E7078; } .adv-isle.shut small { line-height: 1.2; display: block; }
 .adv-isle.on { background: #FFF4CC; box-shadow: inset 0 0 0 3px #FFC93C, 0 4px 0 #E0A92A; }
 .adv-end .withicon { display: flex; align-items: center; gap: 10px; } .withicon span { width: 40px; height: 40px; } .withicon svg { width: 100%; height: 100%; display: block; }
 .adv-album { flex: none; } .adv-stks { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
@@ -73,7 +78,7 @@
 /* the battle */
 .adv-battle { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 @media (orientation: landscape) and (min-width: 900px) {
-  .adv-battle { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "arena pad" "board pad"; align-items: start; }
+  .adv-battle { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "arena pad" "board pad"; grid-template-rows: auto 1fr; align-items: start; }
   .adv-arena { grid-area: arena; } .adv-board { grid-area: board; } .adv-pad { grid-area: pad; }
   .adv-battle .adv-arena { height: clamp(220px, 40vh, 320px); }
 }
@@ -109,8 +114,8 @@
 .adv-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .adv-disp { min-height: 58px; border-radius: 16px; background: #F2FAFA; box-shadow: inset 0 0 0 3px #D6EFED; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 32px; font-weight: 900; color: var(--ink); }
 .adv-disp .ph { color: #B4CBCF; }
-.adv-disp .caret { color: var(--orange, #F47A2A); font-weight: 400; animation: advCaret 1s steps(2) infinite; margin-right: -4px; }
-@keyframes advCaret { 50% { opacity: 0; } }
+/* the choice between the keypad and the writing pad */
+.adv-pad .col-mode { margin: 0; } .adv-pad .hand { margin: 0; }
 .adv-ones { font-size: 14px; font-weight: 800; color: #0E6E6A; background: #E9F8F7; border-radius: 10px; padding: 6px 10px; text-align: center; } .adv-disp .unit { font-size: 18px; color: var(--ink-2); }
 .adv-disp .fr { display: inline-grid; justify-items: stretch; text-align: center; } .adv-disp .fr i { height: 4px; border-radius: 2px; background: var(--ink); margin: 3px 0; } .adv-disp .fr button { min-width: 84px; min-height: 44px; border-radius: 12px; font-size: 28px; font-weight: 900; color: var(--ink); } .adv-disp .fr button.act { background: #FFF1CF; box-shadow: inset 0 0 0 2.5px #F5B62E; } .adv-disp .fr button.ph { color: #B4CBCF; }
 .adv-keys .adv-go { font-size: 22px; }
@@ -131,27 +136,44 @@
 .adv-end p { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink-2); max-width: 520px; }
 .adv-end .roi { width: 150px; }
 @keyframes advPop2 { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+/* The cards of a stop (intro, end, try again): one column when the screen is upright; held sideways, the picture is on the
+   left and everything else on the right, in the middle of the screen, so nothing has to be scrolled (user, 2026-12-24) */
+.adv-in:has(> .adv-end) { min-height: 100%; justify-content: center; }
+.adv-end { gap: 10px; } .adv-end > .l, .adv-end > .r { display: contents; } .adv-end .mini-mascot { width: 120px; } .adv-win .ribbon { order: -1; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .adv-end { flex-direction: row; align-items: center; justify-content: center; gap: clamp(16px, 4vw, 44px); padding: clamp(12px, 3vh, 26px) clamp(16px, 3vw, 34px); width: 100%; max-width: 880px; margin: 0 auto; }
+  .adv-end > .l, .adv-end > .r { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.8vh, 14px); min-width: 0; }
+  .adv-end > .l { flex: 0 0 34%; } .adv-end > .r { flex: 1 1 0; } .adv-win .ribbon { order: 0; }
+  .adv-end .roi, .adv-end .mini-mascot, .adv-hero, .adv-hero .roi { width: min(100%, 38vh, 250px); }
+}
 /* the prize giving */
 .adv-win { position: relative; overflow: hidden; background: linear-gradient(180deg, #FFF3D6, #FFFFFF 46%); }
 .adv-win > * { position: relative; }
-.adv-win .ribbon { padding: 8px 34px 10px; color: #fff; font-size: 25px; background: linear-gradient(180deg, #FF9A5C, #F47A2A); border-radius: 14px; box-shadow: 0 5px 0 #C95A14; }
-.adv-hero { width: 190px; display: grid; place-items: center; } .adv-hero .roi { width: 176px; position: relative; }
+.adv-win .ribbon { padding: 6px 28px 8px; color: #fff; font-size: 23px; background: linear-gradient(180deg, #FF9A5C, #F47A2A); border-radius: 14px; box-shadow: 0 5px 0 #C95A14; }
+.adv-hero { width: 160px; display: grid; place-items: center; position: relative; } .adv-hero .roi { width: 150px; position: relative; }
 .adv-hero .rays { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 201, 60, .3) 0 15deg, transparent 15deg 30deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: advSpin 60s linear infinite; }
 .adv-stars { display: flex; align-items: center; gap: 8px; padding: 4px 22px 4px 14px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 3px #FFC93C, 0 4px 0 #E0A92A; color: #B7791F; font-size: 30px; font-weight: 900; } .adv-stars .e { font-size: 28px; }
 .adv-end .soft { font-size: 16px; color: #8A6A2B; }
 .adv-slot { width: 100%; display: grid; place-items: center; }
-.adv-giftbox { position: relative; width: 178px; background: none; padding: 0; } .adv-giftbox svg { width: 100%; display: block; overflow: visible; transform-origin: 50% 95%; animation: advGift 1.7s ease-in-out infinite; }
+.adv-giftbox { position: relative; width: min(150px, 30vh); background: none; padding: 0; } .adv-giftbox svg { width: 100%; display: block; overflow: visible; transform-origin: 50% 95%; animation: advGift 1.7s ease-in-out infinite; }
 @keyframes advGift { 0%, 55%, 100% { transform: none; } 65% { transform: rotate(-4deg) scale(1.03, .98); } 75% { transform: rotate(4deg) translateY(-6px); } 85% { transform: rotate(-3deg); } 92% { transform: rotate(2deg); } }
-.adv-giftbox .tap { display: block; margin: 2px auto 0; padding: 6px 12px; border-radius: 99px; background: #0F8F8A; color: #fff; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.adv-giftbox .tap { display: block; position: relative; left: 50%; width: max-content; translate: -50% 0; margin: 2px 0 0; padding: 6px 12px; border-radius: 99px; background: #0F8F8A; color: #fff; font-size: 16px; font-weight: 900; white-space: nowrap; }
 .adv-giftbox .lid { transform-box: fill-box; transform-origin: 90% 100%; } .adv-giftbox.open svg { animation: none; } .adv-giftbox.open .lid { transition: transform .6s cubic-bezier(.3, 1.2, .5, 1), opacity .3s .3s; transform: translate(26px, -52px) rotate(28deg); opacity: 0; } .adv-giftbox.open .tap { visibility: hidden; }
 .adv-bubs { position: absolute; left: -40px; right: -40px; top: 20px; height: 90px; pointer-events: none; } .adv-bubs i { position: absolute; bottom: 0; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 12%, rgba(255, 255, 255, .25) 30%, rgba(160, 220, 255, .35) 70%, rgba(242, 141, 168, .5)); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); animation: advRise 1.8s ease-out both; }
 @keyframes advRise { from { transform: translateY(20px) scale(.3); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(-190px) scale(1); opacity: 0; } }
-.adv-prizes { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.adv-prize { --a: #E9F8F7; --b: #57B8C4; flex: 1 1 190px; max-width: 250px; display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 3px var(--b), 0 6px 0 color-mix(in srgb, var(--b) 60%, #fff); animation: advPop2 .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.adv-prizes { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
+.adv-prize { --a: #E9F8F7; --b: #57B8C4; display: flex; align-items: stretch; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 3px var(--b), 0 4px 0 color-mix(in srgb, var(--b) 60%, #fff); animation: advPop2 .55s cubic-bezier(.3, 1.6, .5, 1) both; }
 .adv-prize.gold { --a: #FFF1C2; --b: #FFC23C; }
-.adv-prize .art { height: 158px; flex: none; margin: 3px 3px 0; border-radius: 21px 21px 0 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #fff 0 22%, var(--a) 70%); } .adv-prize .adv-stk { width: 118px; margin-bottom: 10px; }
-.adv-prize .txt { padding: 0 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; } .adv-prize .tag { margin-top: -13px; padding: 3px 14px 4px; border-radius: 99px; background: color-mix(in srgb, var(--b) 72%, #3A2A50); color: #fff; font-size: 14px; font-weight: 900; }
-.adv-prize b { font-size: 19px; line-height: 1.25; color: var(--ink); } .adv-end .adv-prize p { font-size: 15px; line-height: 1.35; }
+.adv-prize .art { width: 96px; flex: none; margin: 3px 0 3px 3px; border-radius: 17px 0 0 17px; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #fff 0 22%, var(--a) 70%); } .adv-prize .adv-stk { width: 72px; margin: 5px 0; }
+.adv-prize .txt { flex: 1; min-width: 0; padding: 8px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; } .adv-prize .tag { padding: 2px 11px 3px; border-radius: 99px; background: color-mix(in srgb, var(--b) 72%, #3A2A50); color: #fff; font-size: 13px; font-weight: 900; }
+.adv-prize b { font-size: 18px; line-height: 1.2; color: var(--ink); } .adv-end .adv-prize p { font-size: 14px; line-height: 1.3; }
+/* a phone held sideways: the map no wider than what its screen can nearly hold */
+@media (orientation: landscape) and (max-width: 899px) { .adv-mapbox .adv-map { width: min(100%, 560px); margin: 0 auto; } }
+/* a phone held sideways: everything a size smaller */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 480px) {
+  .adv-end { padding: 10px 18px; } .adv-end .btn { height: 44px; min-height: 0; padding: 0 20px; font-size: 16px; } .adv-end p { font-size: 15px; line-height: 1.3; } .adv-end > .r { gap: 6px; }
+  .adv-win .ribbon { font-size: 19px; padding: 3px 22px 5px; } .adv-prizes { gap: 7px; } .adv-prize .art { width: 72px; } .adv-prize .adv-stk { width: 48px; margin: 3px 0; } .adv-prize .txt { padding: 4px 12px; } .adv-prize b { font-size: 16px; } .adv-end .adv-prize p { display: none; }
+}
 /* the paint shop */
 .adv-paints { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .adv-paint { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 20px; background: #F3F7F8; box-shadow: inset 0 0 0 2px #E1EAEC; font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -199,9 +221,13 @@
   .adv-arena .mates { display: none; }
   .adv-board .viz svg { max-height: 120px; } .adv-board { padding: 10px 14px; }
   .adv-pow { font-size: 13px; padding-right: 8px; }
-  .adv-grades { gap: 2px; padding: 5px; } .adv-grade { font-size: 17px; padding: 0; white-space: nowrap; } .adv-isle { flex-direction: column; gap: 4px; padding: 8px 6px; text-align: center; } .adv-isle .pic { width: 92px; } .adv-isle b { font-size: 16px; } .adv-stk { width: 72px; } .adv-album .adv-stks { gap: 6px 8px; }
-  .adv-prize { flex: 1 1 100%; max-width: none; flex-direction: row; } .adv-prize .art { width: 118px; height: auto; min-height: 118px; margin: 3px 0 3px 3px; border-radius: 21px 0 0 21px; } .adv-prize .adv-stk { width: 92px; margin: 6px 0; }
-  .adv-prize .txt { flex: 1; min-width: 0; align-items: flex-start; justify-content: center; text-align: left; padding: 10px 12px; } .adv-prize .tag { margin-top: 0; }
+  .adv-grades { gap: 2px; padding: 5px; } .adv-grade { font-size: 17px; padding: 0; white-space: nowrap; } .adv-isles { display: flex; overflow-x: auto; margin: 0 -10px; padding: 2px 10px 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .adv-isles::-webkit-scrollbar { display: none; } .adv-isle { flex: 0 0 112px; } .adv-stk { width: 72px; } .adv-album .adv-stks { gap: 6px 8px; }
+}
+/* the challenge on a phone held sideways: the scene and the question on the left, the answer on the right */
+@media (orientation: landscape) and (min-width: 641px) and (max-width: 940px) and (max-height: 480px) {
+  .adv-battle { gap: 8px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "arena pad" "board pad"; grid-template-rows: auto 1fr; align-items: start; } .adv-arena { grid-area: arena; } .adv-board { grid-area: board; } .adv-pad { grid-area: pad; }
+  .adv-battle .adv-arena { height: 150px; } .adv-arena .adv-say { top: 40px; font-size: 14px; padding: 6px 10px; } .adv-board { min-height: 70px; padding: 8px 14px; border-width: 6px; } .adv-board .viz svg { max-height: 110px; } .adv-q .t { font-size: 19px; }
+  .adv-pad { padding: 8px; gap: 6px; } .adv-pad .adv-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } .adv-keys .key { height: 42px; font-size: 20px; } .adv-disp { min-height: 46px; font-size: 24px; } .adv-pad .adv-row1 > .btn { height: 46px; min-height: 0; font-size: 16px; padding: 0 10px; } .adv-opt { font-size: 19px; min-height: 48px; }
 }
 @media (max-width: 640px) and (max-height: 620px) { .adv-battle .adv-arena { height: 130px; } .adv-say { top: 40px; } }
 @media (prefers-reduced-motion: reduce) { .adv-map *, .adv-arena *, .adv-end * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
@@ -237,6 +263,7 @@
   const YARN = ['#E4E7EC', '#F28DA8', '#57B8C4', '#FAD05A', '#B299DC', '#8BC460', '#F89378', '#7FAEF0'];
   // Two islands for each of Lớp 1 to 5 (user, 2026-12-23), drawn by js/islands.js after the user's design. A station is a
   // topic of the book, in order; `sem` (the term its topics come from) is never shown to the child.
+  // Islands 3, 4 and 5 of a grade go over everything the grade has learnt, harder each time (user, 2026-12-24).
   // key + 's' + number is what a save remembers (g2 = the first island ever made): never change one.
   const isle = (key, grade, sem, name, theme, topics, hps) => ({ key, grade, sem, name, theme, sub: L(`Lớp ${grade}`, `Grade ${grade}`), stations: topics.map((t, i) => { const [x, y, icon] = Isles.SPEC[key].nodes[i]; return { topic: t, hp: hps[i], color: YARN[i], icon, at: [x / 10, y / 7] }; }) });
   const ISLANDS = [
@@ -251,6 +278,30 @@
     isle('g5', 5, 1, L('Đảo Khủng Long', 'Dinosaur Island'), { tree: 'palm', grass: ['#C7E388', '#93BE55'], leaf: ['#4E9F55', '#357F42', '#83C96F'], trunk: '#8A5A2B', sea: ['#93E3DB', '#45BDB5', '#1C8288'], sky: ['#7CCBC4', '#DDF3E2', '#FFF4D2'], hill: ['#C9A98A', '#A7C77A'], mead: ['#C7E388', '#93BE55'] }, [0, 1, 2, 3, 4], [5, 6, 6, 6, 6]),
     isle('g5b', 5, 2, L('Đảo Tên Lửa', 'Rocket Island'), { tree: 'round', grass: ['#DAD7F8', '#AFA9E0'], leaf: ['#8E9BEE', '#6A76CF', '#C3CBFF', '#F29CCB', '#D071A6', '#FFCBE5'], trunk: '#7F78B8', sea: ['#A9B4F5', '#7482E0', '#434BA6'], sky: ['#6E7FE0', '#C6C8FA', '#FBE9F6'], hill: ['#A5A6EA', '#BDB8F0'], mead: ['#DAD7F8', '#AFA9E0'] }, [5, 6, 7, 8, 9], [6, 6, 6, 6, 6]),
   ];
+  // A review island: four stops share out the topics of the grade in book order, the fifth mixes them all. `rv` 1–3 sets how
+  // hard it is: the level the questions start from and never fall below, and how many in a hundred come from the bank of
+  // "nâng cao" problems (js/content/nangcao*.js), which are harder in the way they are put, never beyond the grade.
+  const REVIEW = [null, { from: 4, bank: 20 }, { from: 6, bank: 45 }, { from: 7, bank: 70 }];
+  const reviewIsle = (key, grade, rv, name) => {
+    const book = ((window.CURRICULUM || []).find(x => x.grade === grade) || { topics: [] }).topics, n = book.length, own = ISLANDS.filter(x => x.grade === grade && !x.rv), signs = [];
+    own.forEach(x => x.stations.forEach(st => { signs[st.topic] = st.icon; }));
+    const stations = Isles.SPEC[key].nodes.map(([x, y], i) => {
+      const a = i < 4 ? Math.round(i * n / 4) : 0, b = i < 4 ? Math.round((i + 1) * n / 4) : n, part = book.slice(a, b);
+      return { tp: { title: i < 4 ? L(`Ôn tập ${i + 1}`, `Review ${i + 1}`) : L('Tổng ôn tập', 'Everything together'), about: i < 4 ? part.map(t => t.title).join(' · ') : L('Tất cả kiến thức của lớp', 'Everything in this grade'), lessons: [].concat(...part.map(t => t.lessons)) },
+        hp: 6, color: YARN[(i + rv * 2) % YARN.length], icon: i < 4 ? signs[a + (rv - 1) % (b - a)] : 'trophy', at: [x / 10, y / 7] };
+    });
+    return { key, grade, rv, name, theme: Isles.theme(key), sub: L(`Lớp ${grade} · Ôn tập ${'★'.repeat(rv)}`, `Grade ${grade} · Review ${'★'.repeat(rv)}`), stations };
+  };
+  [
+    ['g1c', 1, 1, L('Đảo Gấu Bông', 'Teddy Island')], ['g1d', 1, 2, L('Đảo Bươm Bướm', 'Butterfly Island')], ['g1e', 1, 3, L('Đảo Vịt Con', 'Duckling Island')],
+    ['g2c', 2, 1, L('Đảo Nấm', 'Mushroom Island')], ['g2d', 2, 2, L('Đảo Ốc Sên', 'Snail Island')], ['g2e', 2, 3, L('Đảo Trái Tim', 'Heart Island')],
+    ['g3c', 3, 1, L('Đảo Rùa Biển', 'Turtle Island')], ['g3d', 3, 2, L('Đảo Trăng Khuyết', 'Moon Island')], ['g3e', 3, 3, L('Đảo Ngôi Sao', 'Star Island')],
+    ['g4c', 4, 1, L('Đảo Bạch Tuộc', 'Octopus Island')], ['g4d', 4, 2, L('Đảo Ghi-ta', 'Guitar Island')], ['g4e', 4, 3, L('Đảo Lâu Đài', 'Castle Island')],
+    ['g5c', 5, 1, L('Đảo Khinh Khí Cầu', 'Balloon Island')], ['g5d', 5, 2, L('Đảo Tàu Ngầm', 'Submarine Island')], ['g5e', 5, 3, L('Đảo Kim Cương', 'Diamond Island')],
+  ].forEach(a => ISLANDS.push(reviewIsle(...a)));   // added at the end: a save remembers an island by its place in the list
+  const ofGrade = g => ISLANDS.filter(x => x.grade === g);
+  // the island after this one: the next of the grade, then the first of the next grade
+  const after = isl => { const all = ofGrade(isl.grade); return all[all.indexOf(isl) + 1] || ofGrade(isl.grade + 1)[0] || null; };
   const PLAIN = { grass: ['#9BE07A', '#6CC257'], tuft: '#86D36B', sand: '#F7E3A8', leaf: ['#3FA34D', '#2F8A3E', '#7DD06A'], trunk: '#8A5A2B', sea: ['#7FE3F0', '#3FC3D9', '#1A8FB8'], sky: ['#5CC8EE', '#C6F1F8', '#FDF6D8'], hill: ['#8FD3C4', '#7CCB86'], mead: ['#A5E27F', '#5FB650'] };
   const themeOf = isl => Object.assign({}, PLAIN, isl.theme.grass && !isl.theme.mead ? { mead: isl.theme.grass } : null, isl.theme);
   // how many stops are fixed, on all the islands
@@ -386,7 +437,7 @@
     svg.style.overflow = 'visible';
     return el;
   }
-  const topicOf = (isl, s) => { const g = (window.CURRICULUM || []).find(x => x.grade === isl.grade); return g && g.topics[isl.stations[s].topic]; };
+  const topicOf = (isl, s) => { if (isl.stations[s].tp) return isl.stations[s].tp; const g = (window.CURRICULUM || []).find(x => x.grade === isl.grade); return g && g.topics[isl.stations[s].topic]; };
   const keyOf = (isl, s) => `${isl.key}s${s}`;
 
   // one paint shown on one picture of ISA (the paint shop's samples), whatever paint ISA wears now
@@ -476,9 +527,9 @@
   }
 
   /* ---------- 1. the island map ---------- */
-  // In each grade the second island opens only when every stop of the first is fixed (user, 2026-12-23).
-  // → the island to finish first, or null when this one is open
-  const before = (A, isl) => { const f = ISLANDS.find(x => x.grade === isl.grade); return f !== isl && !f.stations.every((_, k) => A.cleared[keyOf(f, k)]) ? f : null; };
+  // In each grade an island opens only when every stop of the one before it is fixed (user, 2026-12-23 and 24).
+  // → the first island still to be finished before this one, or null when it is open
+  const before = (A, isl) => { const all = ofGrade(isl.grade); return all.slice(0, all.indexOf(isl)).find(f => !f.stations.every((_, k) => A.cleared[keyOf(f, k)])) || null; };
   function showMap(iIdx) {
     css(); clearTimers(); api.stopSpeech();
     iIdx = ISLANDS[iIdx] ? iIdx : 2;
@@ -506,15 +557,15 @@
     // left of the stop, but right of the first one, which has the sea on its left
     const first = nextS === 0; rover.style.left = (at[0] + (first ? 10 : -10.5)) + '%'; rover.style.top = (at[1] + (first ? 6 : 4)) + '%';
     map.append(rover);
-    // Lớp 1 to 5, and the two islands of the chosen one
+    // Lớp 1 to 5, and the five islands of the chosen one
     const tally = x => x.stations.filter((_, m) => A.cleared[keyOf(x, m)]).length;
     const grades = el('div', 'adv-grades'), isles = el('div', 'adv-isles');
     [1, 2, 3, 4, 5].forEach(g => {
-      const two = ISLANDS.filter(x => x.grade === g), on = g === isl.grade;
-      grades.append(h('button', { class: 'adv-grade' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { api.sfx.tap(); if (!on) showMap(ISLANDS.indexOf(two.find(x => tally(x) < x.stations.length) || two[0])); } }, L(`Lớp ${g}`, `Grade ${g}`)));
+      const two = ofGrade(g), on = g === isl.grade;
+      grades.append(h('button', { class: 'adv-grade' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => { api.sfx.tap(); if (!on) showMap(ISLANDS.indexOf(two.find(x => tally(x) < x.stations.length) || two[two.length - 1])); } }, L(`Lớp ${g}`, `Grade ${g}`)));
       if (on) two.forEach(x => {
         const here = x === isl, n = tally(x), wait = before(A, x), pic = el('span', 'pic'); pic.innerHTML = `<svg viewBox="${Isles.BOX}" aria-hidden="true">${Isles.mini(x.key)}</svg>`; if (wait) pic.append(h('span', { class: 'lk', html: Isles.icon('lock') }));
-        isles.append(h('button', { class: 'adv-isle' + (here ? ' on' : wait ? ' shut' : ''), 'aria-pressed': here ? 'true' : 'false', onclick: () => { api.sfx.tap(); if (wait) { api.toast(L(`Bé gỡ rối xong ${wait.name} rồi đảo này mới mở nhé!`, `Finish ${wait.name} first, then this island opens!`)); return; } if (!here) showMap(ISLANDS.indexOf(x)); } }, pic, h('span', { class: 'tx' }, h('b', null, x.name), h('small', null, wait ? L(`Xong ${wait.name} để mở`, `Finish ${wait.name} to open`) : n === x.stations.length ? L('🏆 Xong cả đảo', '🏆 All done') : `${n}/${x.stations.length} ${L('trạm', 'stops')}`))));
+        isles.append(h('button', { class: 'adv-isle' + (here ? ' on' : wait ? ' shut' : ''), 'aria-pressed': here ? 'true' : 'false', onclick: () => { api.sfx.tap(); if (wait) { api.toast(L(`Bé gỡ rối xong ${wait.name} rồi đảo này mới mở nhé!`, `Finish ${wait.name} first, then this island opens!`)); return; } if (!here) showMap(ISLANDS.indexOf(x)); } }, pic, h('span', { class: 'tx' }, x.rv ? h('i', null, L(`Ôn tập ${'★'.repeat(x.rv)}`, `Review ${'★'.repeat(x.rv)}`)) : null, h('b', null, x.name), h('small', null, wait ? L('Chưa mở', 'Locked') : n === x.stations.length ? L('🏆 Xong cả đảo', '🏆 All done') : `${n}/${x.stations.length} ${L('trạm', 'stops')}`))));
       });
     });
     // friends and the wardrobe
@@ -534,10 +585,11 @@
     // the badge board of this island: one from every stop, and the big gold one when all are fixed
     const got = isl.stations.filter((_, k) => cleared(k)).length, page = el('div', 'adv-stks');
     isl.stations.forEach((_, k) => page.append(badgeEl(isl, k, cleared(k)))); page.append(islandBadgeEl(isl, got === isl.stations.length));
-    inn.append(grades, isles, map, h('div', { class: 'card adv-box adv-album' }, h('h3', null, `${L('🏅 Huy hiệu', '🏅 Badges')} ${isl.name} · ${got}/${isl.stations.length}`), page), h('div', { class: 'adv-row' }, h('div', { class: 'card adv-box' }, h('h3', null, L('🤖 Bạn đồng hành', '🤖 Robot friends')), pals), shop));
+    inn.append(grades, h('div', { class: 'adv-mapbox' }, isles, map), h('div', { class: 'card adv-box adv-album' }, h('h3', null, `${L('🏅 Huy hiệu', '🏅 Badges')} ${isl.name} · ${got}/${isl.stations.length}`), page), h('div', { class: 'adv-row' }, h('div', { class: 'card adv-box' }, h('h3', null, L('🤖 Bạn đồng hành', '🤖 Robot friends')), pals), shop));
     wrap.append(inn);
     if (A.met && PALS[A.met]) { const p = PALS[A.met]; A.met = null; api.save(); later(() => api.toast(L(`${p.icon} ${p.name} đến chơi cùng ISA! ${p.power}: ${p.about}`, `${p.icon} ${p.name} joins ISA! ${p.power}: ${p.about}`)), 600); }
     api.screen(api.topbar(L('ISA phiêu lưu', 'ISA\'s adventure'), L('Giúp ISA gỡ rối các con số trên đảo', 'Help ISA untangle the numbers on the island'), api.homeBtn(clearTimers), [api.coinPill()]), wrap);
+    const onNow = isles.querySelector('.on'); if (onNow) isles.scrollLeft = onNow.offsetLeft - (isles.clientWidth - onNow.offsetWidth) / 2;
     if (nextS === 0 && !A.seenIntro) { A.seenIntro = 1; api.save(); later(() => api.speak(L('Ôi, Rối Số đã làm rối các con số trên đảo! Bé giúp ISA gỡ rối từng trạm nhé!', 'Oh no, the Tanglers have tangled the numbers on the island! Help ISA fix each stop!')), 400); }
   }
 
@@ -546,29 +598,37 @@
     css(); clearTimers();
     const isl = ISLANDS[iIdx], st = isl.stations[s], tp = topicOf(isl, s), h = api.h;
     const roi = el('div', 'roi'); roi.append(Roi.make({ yarn: st.color, hp: st.hp, auto: true, rest: -0.2 }));
-    const line = L(`Hi hi! Tớ là Rối Số. Tớ đã làm rối ${st.hp} chỗ ở trạm "${tp ? tp.title : ''}". Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled ${st.hp} things at "${tp ? tp.title : ''}". Can you fix them?`);
-    const card = h('div', { class: 'card adv-end' }, roi, h('h2', { class: 'withicon' }, `${L('Trạm', 'Stop')} ${s + 1}`, h('span', { html: Isles.icon(st.icon) })), h('p', null, line),
+    const line = isl.rv ? L(`Hi hi! Tớ là Rối Số. Ở đây tớ làm rối các bài khó hơn đấy: ${tp.about}. Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled harder ones here: ${tp.about}. Can you fix them?`) : L(`Hi hi! Tớ là Rối Số. Tớ đã làm rối ${st.hp} chỗ ở trạm "${tp ? tp.title : ''}". Bé gỡ được không nào?`, `Hee hee! I'm a Tangler. I tangled ${st.hp} things at "${tp ? tp.title : ''}". Can you fix them?`);
+    const card = h('div', { class: 'card adv-end' }, h('div', { class: 'l' }, roi), h('div', { class: 'r' }, h('h2', { class: 'withicon' }, `${L('Trạm', 'Stop')} ${s + 1}`, h('span', { html: Isles.icon(st.icon) })), h('p', null, line),
       !adv().cleared[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L(`Phần thưởng: +${starPay(isl, s)} ⭐`, `Reward: +${starPay(isl, s)} ⭐`)) : null,
       h('p', { class: 'soft' }, L('Trả lời sai mất 1 ⭐. Sai 3 lần thì làm lại vòng từ đầu.', 'A wrong answer costs 1 ⭐. Three misses and the stop starts again.')),
       !adv().cleared[keyOf(isl, s)] ? h('p', { style: { color: '#B7791F' } }, L('🎁 Gỡ xong, Rối Số tặng bé huy hiệu!', '🎁 Fix it and the Tangler gives you a badge!')) : null,
       h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
-        h('button', { class: 'btn', onclick: () => { api.sfx.tap(); battle(iIdx, s); } }, L('Gỡ rối thôi! ⚡', 'Let\'s fix it! ⚡'))));
+        h('button', { class: 'btn', onclick: () => { api.sfx.tap(); battle(iIdx, s); } }, L('Gỡ rối thôi! ⚡', 'Let\'s fix it! ⚡')))));
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(card); wrap.append(inn);
     api.screen(api.topbar(isl.name, tp ? tp.title : '', api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
     api.speak(line);
   }
 
   const OK_KINDS = ['number', 'fraction', 'choice', 'text'], typed = k => k === 'number' || k === 'fraction';
-  function makeQ(lessons, level, seed) {
-    for (let t = 0; t < 20; t++) {
+  const okQ = q => {
+    // "2/1" is the whole number 2, unless the question is about the form n/1 (as in js/core.js)
+    if (q && q.answer && q.answer.kind === 'fraction' && q.answer.den === 1 && !/mẫu số (là )?1(?!\d)|đảo ngược|denominator (of |is )?1(?!\d)|reciprocal|upside down/i.test(q.prompt)) q.answer = { kind: 'number', value: q.answer.num, unit: q.answer.unit };
+    return q && q.prompt && q.answer && OK_KINDS.includes(q.answer.kind) && (typed(q.answer.kind) || (q.answer.options && q.answer.options.length));
+  };
+  // `hard` (review islands): { from, bank, pool } — see REVIEW
+  function makeQ(lessons, level, seed, hard) {
+    if (hard && hard.pool.length && (seed >>> 7) % 100 < hard.bank) {
+      for (let t = 0; t < 6; t++) { try { const q = hard.pool[((seed >>> 3) + t * 13) % hard.pool.length].gen(U.makeRng((seed * 17 + t * 7919) >>> 0)); if (okQ(q)) return q; } catch (e) { /* try another */ } }
+    }
+    for (let t = 0; t < 24; t++) {
       const l = lessons[(seed + t * 7) % lessons.length];
       try {
         // some levels of a lesson ask to touch the picture, which the challenge cannot show: then the levels beside it
-        const q = l.gen(U.makeRng((seed * 31 + t * 104729) >>> 0), (level + (t >> 1)) % 10);
-        // "2/1" is the whole number 2, unless the question is about the form n/1 (as in js/core.js)
-        if (q && q.answer && q.answer.kind === 'fraction' && q.answer.den === 1 && !/mẫu số (là )?1(?!\d)|đảo ngược|denominator (of |is )?1(?!\d)|reciprocal|upside down/i.test(q.prompt)) q.answer = { kind: 'number', value: q.answer.num, unit: q.answer.unit };
-        if (q && q.prompt && q.answer && OK_KINDS.includes(q.answer.kind) && (typed(q.answer.kind) || (q.answer.options && q.answer.options.length))) return q;
+        const by = (t >> 1) % 9, lv = Math.max(0, Math.min(9, level + (by % 2 ? -1 : 1) * Math.ceil(by / 2)));
+        const q = l.gen(U.makeRng((seed * 31 + t * 104729) >>> 0), lv);
+        if (okQ(q)) return q;
       } catch (e) { /* try another */ }
     }
     return null;
@@ -581,7 +641,8 @@
     css(); clearTimers(); api.stopSpeech();
     const isl = ISLANDS[iIdx], st = isl.stations[s], tp = topicOf(isl, s), h = api.h, A = adv();
     const lessons = (tp && tp.lessons) || [];
-    let hp = st.hp, bat = CHANCES, level = isl.grade === 1 ? 1 : 2, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, busy = false;
+    let hp = st.hp, bat = CHANCES, level = isl.rv ? REVIEW[isl.rv].from : isl.grade === 1 ? 1 : 2, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, busy = false;
+    const ids = new Set(lessons.map(l => l.id)), hard = isl.rv ? { bank: REVIEW[isl.rv].bank, pool: ((window.NC && NC.items) || []).filter(e => e.grade === isl.grade && ids.has(e.lesson)) } : null;
     const used = {}; let shield = false, dbl = false;
     // arena
     const arena = el('div', 'adv-arena');
@@ -638,10 +699,20 @@
     const powers = el('div', 'adv-powers');
     let q = null, tries = 0, input = '', onUsePower = {};
     const asked = new Set(), keyQ = x => x.prompt + JSON.stringify(x.visual || '') + JSON.stringify(x.answer.options || x.answer.value || [x.answer.num, x.answer.den]);
+    // "Bàn phím" or "Viết tay" for an answer that is typed; the choice is the one of the lessons (settings.numMode)
+    let ink = null;   // the writing pad in use
+    function handOr(keys, comma, got) {
+      if (!window.Hand) return;
+      const set = api.state().settings, hand = Hand.pad({ comma, onNumber: got });
+      const btns = [['keys', L('⌨️ Bàn phím', '⌨️ Keypad')], ['hand', L('✏️ Viết tay', '✏️ Write')]].map(([m, t]) => h('button', { class: 'cm-btn', onclick: () => { if (busy) return; api.sfx.tap(); if (set.numMode !== m) { set.numMode = m; api.save(); if (onUsePower.clear) onUsePower.clear(); } show(); } }, t));
+      const show = () => { const on = set.numMode === 'hand'; ink = on ? hand : null; keys.style.display = on ? 'none' : ''; hand.style.display = on ? '' : 'none'; pad.classList.toggle('hand-on', on); btns[0].classList.toggle('on', !on); btns[1].classList.toggle('on', on); };
+      pad.append(hand); pad.insertBefore(h('div', { class: 'col-mode' }, ...btns), keys);
+      show();
+    }
     function nextQ() {
-      busy = false; tries = 0; input = '';
+      busy = false; tries = 0; input = ''; ink = null; pad.classList.remove('hand-on');
       // not a question already asked in this challenge, if there is another
-      for (let k = 0; k < 8; k++) { q = curQ = makeQ(lessons, level, (seed = (seed * 1103515245 + 12345) >>> 0)); if (!q || !asked.has(keyQ(q))) break; }
+      for (let k = 0; k < 8; k++) { q = curQ = makeQ(lessons, level, (seed = (seed * 1103515245 + 12345) >>> 0), hard); if (!q || !asked.has(keyQ(q))) break; }
       if (q) asked.add(keyQ(q));
       board.innerHTML = ''; pad.innerHTML = '';
       if (!q) { board.append(el('div', 'adv-q', L('Trạm này đang được sửa…', 'This stop is being fixed…'))); return; }
@@ -652,37 +723,33 @@
       const A2 = q.answer;
       if (A2.kind === 'number') {
         const disp = el('div', 'adv-disp');
-        // Lớp 1–2 type the ones first, as in a written column sum (user, 2026-11-29: "toán lớp 2 phải là gõ hàng đơn vị trước"):
-        // each new digit goes in on the left of the ones already typed
-        // (not in the first term of Lớp 1: up to 10, the only two-digit number is 10 itself, written from the left)
-        const onesFirst = isl.grade === 2 || (isl.grade === 1 && isl.sem === 2);
         const draw = () => {
           disp.innerHTML = '';
-          if (onesFirst) disp.append(el('span', 'caret', '▏'));
           disp.append(input ? document.createTextNode(api.prettyInput(input)) : el('span', 'ph', '?'));
           if (A2.unit) disp.append(el('span', 'unit', A2.unit));
           fire.disabled = !input;
         };
-        const fire = h('button', { class: 'btn', disabled: true, onclick: () => answer(Math.abs(U.parseNum(input) - A2.value) < 1e-9, disp) }, L('Thổi bong bóng', 'Blow bubbles'));
+        const fire = h('button', { class: 'btn', disabled: true, onclick: () => { if (ink) ink.flush(); answer(Math.abs(U.parseNum(input) - A2.value) < 1e-9, disp); } }, L('Thổi bong bóng', 'Blow bubbles'));
         const keys = el('div', 'adv-keys keypad');
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].forEach(c => keys.append(h('button', { class: 'key' + (c === ',' || c === '⌫' ? ' fn' : ''), onclick: () => {
           if (busy) return; api.sfx.tap(); disp.classList.remove('wrong');
-          if (onesFirst) { if (c === '⌫') input = input.slice(1); else if (/\d/.test(c) && input.length < 9) input = c + input; }
-          else if (c === '⌫') input = input.slice(0, -1); else if (c === ',') { if (!input.includes(',')) input = (input || '0') + ','; } else if (input.replace(',', '').length < 9) input = (input === '0' ? '' : input) + c;
+          if (c === '⌫') input = input.slice(0, -1); else if (c === ',') { if (!input.includes(',')) input = (input || '0') + ','; } else if (input.replace(',', '').length < 9) input = (input === '0' ? '' : input) + c;
           draw();
         } }, c)));
         draw();
         pad.append(h('div', { class: 'adv-row1' }, disp, fire), keys);
-        if (onesFirst) { pad.insertBefore(el('div', 'adv-ones', L('✍️ Gõ hàng đơn vị trước, rồi đến hàng chục, hàng trăm', '✍️ Type the ones first, then the tens and hundreds')), pad.firstChild); const ck = [...keys.children].find(k => k.textContent === ','); if (ck) { ck.disabled = true; ck.style.visibility = 'hidden'; } }
-        onUsePower.clear = () => { input = ''; draw(); };
+        // whole numbers only up to Lớp 3: no comma key
+        if (isl.grade < 4) { const ck = [...keys.children].find(k => k.textContent === ','); if (ck) { ck.disabled = true; ck.style.visibility = 'hidden'; } }
+        handOr(keys, isl.grade > 3, t => { if (busy) return; disp.classList.remove('wrong'); input = t.replace(/^0+(?=\d)/, '').slice(0, 10); draw(); });
+        onUsePower.clear = () => { input = ''; draw(); if (ink) ink.clear(); };
       } else if (A2.kind === 'fraction') {
         // a fraction: the numerator over the denominator, each a box to tap; the arrow key goes from one to the other
         const fr = { num: '', den: '' }; let part = 'num';
         const disp = el('div', 'adv-disp adv-frac'), box = {};
-        const fire = h('button', { class: 'btn', disabled: true, onclick: () => { const a = Number(fr.num), b = Number(fr.den); answer(b > 0 && Math.abs(a / b - A2.num / A2.den) < 1e-9 && (!A2.simplest || U.gcd(a, b) === 1), disp); } }, L('Thổi bong bóng', 'Blow bubbles'));
-        const go = h('button', { class: 'key fn adv-go', onclick: () => { if (busy) return; api.sfx.tap(); part = part === 'num' ? 'den' : 'num'; draw(); } });
+        const fire = h('button', { class: 'btn', disabled: true, onclick: () => { if (ink) ink.flush(); const a = Number(fr.num), b = Number(fr.den); answer(b > 0 && Math.abs(a / b - A2.num / A2.den) < 1e-9 && (!A2.simplest || U.gcd(a, b) === 1), disp); } }, L('Thổi bong bóng', 'Blow bubbles'));
+        const go = h('button', { class: 'key fn adv-go', onclick: () => { if (busy) return; api.sfx.tap(); other(part === 'num' ? 'den' : 'num'); } }), other = k => { if (ink) { ink.flush(); ink.clear(); } part = k; draw(); };
         const draw = () => { ['num', 'den'].forEach(k => { box[k].textContent = fr[k] || '?'; box[k].className = (part === k ? 'act' : '') + (fr[k] ? '' : ' ph'); }); go.textContent = part === 'num' ? '▼' : '▲'; go.setAttribute('aria-label', part === 'num' ? L('Xuống mẫu số', 'Down to the denominator') : L('Lên tử số', 'Up to the numerator')); fire.disabled = !(fr.num && fr.den); };
-        ['num', 'den'].forEach(k => { box[k] = h('button', { 'aria-label': k === 'num' ? L('Tử số', 'Numerator') : L('Mẫu số', 'Denominator'), onclick: () => { if (busy) return; api.sfx.tap(); part = k; draw(); } }); });
+        ['num', 'den'].forEach(k => { box[k] = h('button', { 'aria-label': k === 'num' ? L('Tử số', 'Numerator') : L('Mẫu số', 'Denominator'), onclick: () => { if (busy) return; api.sfx.tap(); other(k); } }); });
         disp.append(h('span', { class: 'fr' }, box.num, h('i'), box.den)); if (A2.unit) disp.append(el('span', 'unit', A2.unit));
         const keys = el('div', 'adv-keys keypad');
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].forEach(c => keys.append(h('button', { class: 'key' + (c === '⌫' ? ' fn' : ''), onclick: () => {
@@ -693,7 +760,8 @@
         keys.append(go); draw();
         pad.append(h('div', { class: 'adv-row1' }, disp, fire), keys);
         if (A2.simplest) pad.insertBefore(el('div', 'adv-ones', L('✍️ Viết phân số tối giản', '✍️ Write the simplest form')), pad.firstChild);
-        onUsePower.clear = () => { fr.num = fr.den = ''; part = 'num'; draw(); };
+        handOr(keys, false, t => { if (busy) return; disp.classList.remove('wrong'); fr[part] = t.replace(/\D/g, '').slice(0, 5); draw(); });
+        onUsePower.clear = () => { fr.num = fr.den = ''; part = 'num'; draw(); if (ink) ink.clear(); };
       } else {
         const opts = el('div', 'adv-opts');
         A2.options.forEach((o, j) => opts.append(h('button', { class: 'adv-opt', onclick: e => { if (busy || e.currentTarget.disabled) return; api.sfx.tap(); if (j === A2.correct) e.currentTarget.classList.add('right'); answer(j === A2.correct, e.currentTarget); } }, String(o))));
@@ -740,7 +808,7 @@
       const blocked = shield, p = spots(), ms = fx ? fx.toss(p.roi, p.isa, st.color, blocked) : 100;
       flag(roi, 'taunt', 1500);
       later(() => { play(blocked ? 'look' : 'hurt'); }, ms);
-      level = Math.max(0, level - 1);
+      level = Math.max(isl.rv ? REVIEW[isl.rv].from : 0, level - 1);
       if (shield) { shield = false; say(L('Khiên của Chép Vàng đỡ rồi!', 'Goldie\'s shield saved you!')); }
       else {
         bat--; drawBars();
@@ -792,11 +860,11 @@
       const nav = h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
         !last ? h('button', { class: 'btn', onclick: () => { api.sfx.tap(); showIntro(iIdx, s + 1); } }, L('Trạm tiếp ▶', 'Next stop ▶'))
-          : ISLANDS[iIdx + 1] ? h('button', { class: 'btn', onclick: () => { api.sfx.tap(); showMap(iIdx + 1); } }, L('Đảo tiếp ▶', 'Next island ▶')) : null);
+          : after(isl) ? h('button', { class: 'btn', onclick: () => { api.sfx.tap(); showMap(ISLANDS.indexOf(after(isl))); } }, L('Đảo tiếp ▶', 'Next island ▶')) : null);
       const slot = el('div', 'adv-slot');
-      const card = h('div', { class: 'card adv-end adv-win' }, h('h2', { class: 'ribbon' }, L('Gỡ rối thành công!', 'All fixed!')), hero,
-        pay ? h('div', { class: 'adv-stars' }, h('span', { class: 'e' }, '⭐'), num) : null, say2,
-        !pay && !first ? h('p', { class: 'soft' }, L('Bé đã nhận quà của trạm này rồi. Qua trạm mới để có quà mới nhé!', 'You already have this stop\'s present. Fix a new stop for a new one!')) : null, slot, nav);
+      const card = h('div', { class: 'card adv-end adv-win' }, h('div', { class: 'l' }, hero,
+        pay ? h('div', { class: 'adv-stars' }, h('span', { class: 'e' }, '⭐'), num) : null), h('div', { class: 'r' }, h('h2', { class: 'ribbon' }, L('Gỡ rối thành công!', 'All fixed!')), say2,
+        !pay && !first ? h('p', { class: 'soft' }, L('Bé đã nhận quà của trạm này rồi. Qua trạm mới để có quà mới nhé!', 'You already have this stop\'s present. Fix a new stop for a new one!')) : null, slot, nav));
       if (first) {
         const box = h('button', { class: 'adv-giftbox', 'aria-label': L('Mở quà', 'Open the present') }); box.innerHTML = giftSvg(s ? st.color : '#F89378'); box.append(el('span', 'tap', L('👆 Chạm để mở quà', '👆 Tap to open')));
         box.onclick = () => {
@@ -822,11 +890,10 @@
     function lose() {
       clearTimers();
       const text = L('Bé sai 3 lần nên ISA hết pin rồi. Mình sạc pin và làm lại vòng này từ đầu nhé. Bé đã cố gắng lắm!', 'Three misses, so ISA\'s battery is empty. Let\'s recharge and start this stop again. You worked hard!');
-      const card = h('div', { class: 'card adv-end' }, isaEl('think', 'mini-mascot'), h('h2', null, L('Sạc pin một chút 🔋', 'Time to recharge 🔋')), h('p', null, text),
+      const card = h('div', { class: 'card adv-end' }, h('div', { class: 'l' }, isaEl('think', 'mini-mascot')), h('div', { class: 'r' }, h('h2', null, L('Sạc pin một chút 🔋', 'Time to recharge 🔋')), h('p', null, text),
         h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); showMap(iIdx); } }, L('◀ Bản đồ', '◀ Map')),
-          h('button', { class: 'btn', onclick: () => { api.sfx.tap(); battle(iIdx, s); } }, L('Làm lại từ đầu ⚡', 'Start again ⚡'))));
-      card.querySelector('.mini-mascot').style.width = '120px';
+          h('button', { class: 'btn', onclick: () => { api.sfx.tap(); battle(iIdx, s); } }, L('Làm lại từ đầu ⚡', 'Start again ⚡')))));
       const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(card); wrap.append(inn);
       api.screen(api.topbar(isl.name, tp ? tp.title : '', api.backBtn(() => showMap(iIdx)), [api.coinPill()]), wrap);
       api.speak(text);
