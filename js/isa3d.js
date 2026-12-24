@@ -41,12 +41,32 @@
   };
   const REST = { happy: [64, 64], think: [58, 100], cheer: [102, 102], oops: [22, 22] };
 
+  // Writes a new picture into an SVG by changing the attributes that differ. (innerHTML threw away and made again every
+  // element of ISA, up to 60 times a second: too much for an iPad.)
+  const TAG = /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>([^<]*)/g, ATTR = /([\w:-]+)="([^"]*)"/g, NS = 'http://www.w3.org/2000/svg';
+  function patch(root, html) {
+    const up = []; let at = { n: root, i: 0 }, m; TAG.lastIndex = 0;
+    const close = () => { const c = at.n.children; while (c.length > at.i) at.n.lastElementChild.remove(); };
+    while ((m = TAG.exec(html))) {
+      if (m[1]) { close(); at = up.pop(); continue; }
+      let e = at.n.children[at.i];
+      if (!e || e.localName !== m[2]) { const x = document.createElementNS(NS, m[2]); if (e) e.replaceWith(x); else at.n.append(x); e = x; e._a = null; }
+      if (e._a !== m[3]) {
+        const was = e._k || {}, now = {}; let a; ATTR.lastIndex = 0; while ((a = ATTR.exec(m[3]))) { now[a[1]] = a[2]; if (was[a[1]] !== a[2]) e.setAttribute(a[1], a[2]); }
+        for (const k in was) if (!(k in now)) e.removeAttribute(k); e._k = now; e._a = m[3];
+      }
+      if (m[5].trim() && e.textContent !== m[5]) e.textContent = m[5];
+      at.i++; if (!m[4]) { up.push(at); at = { n: e, i: 0 }; }
+    }
+    close();
+  }
+
   function make(o) {
     o = o || {};
     let mood = REST[o.mood] ? o.mood : 'happy';
     // the frame and the app's mascot styles come from V.render, so every size rule for ISA still applies
     const root = V.render('mascot', { mood }, {});
-    const svg = root.querySelector('svg');
+    const svg = root.querySelector('svg'); svg.innerHTML = '';
     const id = 'isa3d' + (++uid);
     const w = window.Adventure && Adventure.worn ? Object.values(Adventure.worn(o.S) || {}).filter(Boolean) : [];
     root.classList.add('isa3d');
@@ -84,9 +104,9 @@
       const n = Math.max(1, Math.round(dt / 0.012)), h = dt / n;
       for (let i = 0; i < n; i++) { antV += (-ant * 190 - antV * 7) * h; ant += antV * h; }
       antV += push; ant = clamp(ant, -13, 13);
-      svg.innerHTML = V.isaDraw(q.th, q.mood, w, { id, walk: !!o.walk, t, pose: { arms: q.arms, armF: q.armF, look: q.look, tilt: q.tilt, y: q.y, sq: q.sq, ant } });
+      patch(svg, V.isaDraw(q.th, q.mood, w, { id, walk: !!o.walk, t, pose: { arms: q.arms, armF: q.armF, look: q.look, tilt: q.tilt, y: q.y, sq: q.sq, ant } }));
     };
-    if (reduce) svg.innerHTML = V.isaDraw(th, mood, w, { id, animate: false }); else draw(performance.now(), 0.016);
+    if (reduce) patch(svg, V.isaDraw(th, mood, w, { id, animate: false })); else draw(performance.now(), 0.016);
 
     // the drawing loop: every frame while something moves fast, every second frame while ISA just stands there
     let raf = 0, tPrev = 0, seen = false, skip = false;
@@ -96,6 +116,7 @@
       if (root.isConnected) seen = true; else if (seen || t - born > 8000) return;     // the screen was left
       const quick = drag || act || Math.abs(vel) > 0.02 || o.walk;
       if (!quick && (skip = !skip)) { raf = requestAnimationFrame(loop); return; }
+      if (!drag && tPrev && t - tPrev < 24) { raf = requestAnimationFrame(loop); return; }   // about 30 pictures a second
       const dt = Math.min(0.05, tPrev ? (t - tPrev) / 1000 : 0.016); tPrev = t;
       if (drag) { /* the finger turns ISA */ }
       else if (Math.abs(vel) > 0.02) { th += vel * dt; vel *= Math.pow(0.04, dt); }
@@ -109,7 +130,7 @@
           th = Math.abs(diff) < 0.003 ? rest : th + diff * Math.min(1, dt * 4);
         }
       }
-      if (reduce) { svg.innerHTML = V.isaDraw(th, mood, w, { id, animate: false }); if (!drag && !vel && th === rest) return; }
+      if (reduce) { patch(svg, V.isaDraw(th, mood, w, { id, animate: false })); if (!drag && !vel && th === rest) return; }
       else {
         // left alone, ISA waves, looks round or hops now and then
         if (o.home && !act && !drag && !vel && t > nextAct) { play(['wave', 'look', 'hop', 'look', 'wave'][Math.floor(Math.random() * 5)]); nextAct = t + 4500 + Math.random() * 4500; }
@@ -119,7 +140,7 @@
     };
     const kick = () => { if (!raf) { tPrev = 0; raf = requestAnimationFrame(loop); } };
     function play(name) { if (!reduce && ACTS[name]) { act = { name, t0: performance.now() }; kick(); } }
-    root.isa = { play, mood: m => { if (REST[m]) { mood = m; if (reduce) svg.innerHTML = V.isaDraw(th, mood, w, { id, animate: false }); } } };
+    root.isa = { play, mood: m => { if (REST[m]) { mood = m; if (reduce) patch(svg, V.isaDraw(th, mood, w, { id, animate: false })); } } };
 
     if (!o.act) {
       root.style.touchAction = 'pan-y';

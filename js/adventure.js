@@ -92,7 +92,7 @@
 .adv-arena .mates { position: absolute; left: 2%; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
 .adv-arena .mates .adv-pal { width: 30px; height: 31px; }
 .adv-arena .roi { position: absolute; right: 7%; bottom: 8%; height: 72%; aspect-ratio: 184 / 194; width: auto; }
-.adv-arena .roi svg { height: 100%; width: 100%; }
+.adv-arena .roi svg, .adv-arena .roi .roi-cv { height: 100%; width: 100%; }
 .roi svg { width: 100%; height: auto; overflow: visible; display: block; }
 @keyframes advSpin { to { transform: rotate(360deg); } }
 .adv-hp { position: absolute; right: 4%; top: 10px; display: flex; gap: 3px; padding: 4px 8px; border-radius: 12px; background: rgba(255, 255, 255, .85); font-size: 17px; }
@@ -530,7 +530,7 @@
     iIdx = ISLANDS[iIdx] ? iIdx : 2;
     const A = adv(), h = api.h, shut = before(A, ISLANDS[iIdx]); if (shut) iIdx = ISLANDS.indexOf(shut);
     const isl = ISLANDS[iIdx];
-    if (A.isl !== iIdx) { A.isl = iIdx; api.save(); }
+    if (A.isl !== iIdx || A.run) { A.isl = iIdx; A.run = null; api.save(); }
     const cleared = s => !!A.cleared[keyOf(isl, s)];
     const nextS = isl.stations.findIndex((_, s) => !cleared(s));
     const map = el('div', 'adv-map');
@@ -632,13 +632,23 @@
   // A wrong answer costs one point (one ⭐ of the child's, never below 0), and the third one in a stop starts the stop again
   // from the beginning (user, 2026-12-23). ISA's battery shows the chances left.
   const CHANCES = 3;
-  function battle(iIdx, s) {
+  // The challenge under way is kept in the save (A.run): if the iPad closes or reloads the page, the app opens at the same
+  // stop with the same tangles and chances left (user, 2026-12-25: "phải thao tác lại").
+  const RUN_MS = 20 * 60000;
+  function resume(a) {
+    api = a; const A = adv(), r = A.run; A.run = null;
+    const i = r ? ISLANDS.findIndex(x => x.key === r.k) : -1, isl = ISLANDS[i], ok = isl && isl.stations[r.s] && r.hp > 0 && r.hp <= isl.stations[r.s].hp && r.bat > 0 && Date.now() - r.at < RUN_MS && (r.n || 0) < 3;
+    if (!ok) { if (r) api.save(); return false; }
+    try { battle(i, r.s, r); return true; } catch (e) { console.error('resume', e); clearTimers(); A.run = null; api.save(); return false; }
+  }
+  function battle(iIdx, s, run) {
     css(); clearTimers(); api.stopSpeech();
     const isl = ISLANDS[iIdx], st = isl.stations[s], tp = topicOf(isl, s), h = api.h, A = adv();
     const lessons = (tp && tp.lessons) || [];
-    let hp = st.hp, bat = CHANCES, level = isl.rv ? REVIEW[isl.rv].from : isl.grade === 1 ? 1 : 2, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, busy = false;
+    let hp = run ? run.hp : st.hp, bat = run ? Math.min(CHANCES, run.bat) : CHANCES, level = run ? run.lv : isl.rv ? REVIEW[isl.rv].from : isl.grade === 1 ? 1 : 2, tries0 = run ? (run.n || 0) + 1 : 0, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, busy = false;
     const ids = new Set(lessons.map(l => l.id)), hard = isl.rv ? { bank: REVIEW[isl.rv].bank, pool: ((window.NC && NC.items) || []).filter(e => e.grade === isl.grade && ids.has(e.lesson)) } : null;
     const used = {}; let shield = false, dbl = false;
+    const keep = () => { A.run = { k: isl.key, s, hp, bat, lv: level, n: tries0, at: Date.now() }; api.save(); };
     // arena
     const arena = el('div', 'adv-arena');
     arena.innerHTML = sceneSvg(isl); arena.style.setProperty('--patch-a', `color-mix(in srgb, ${themeOf(isl).mead[0]} 60%, #fff)`); arena.style.setProperty('--patch-b', themeOf(isl).mead[0]);
@@ -646,7 +656,7 @@
     const isa = el('div', 'isa'), actor = window.Isa3D ? Isa3D.make({ mood: 'happy', S: api.state(), act: true, face: 0.42 }) : null;
     isa.append(actor || api.mascot('happy'));
     const play = name => { if (actor) actor.isa.play(name); };
-    const roi = el('div', 'roi'), tangler = Roi.make({ yarn: st.color, hp: st.hp, enter: true }); roi.append(tangler);
+    const roi = el('div', 'roi'), tangler = Roi.make({ yarn: st.color, hp, enter: true }); roi.append(tangler);
     const hpBar = el('div', 'adv-hp'); for (let k = 0; k < st.hp; k++) hpBar.append(el('i', null, '🌀'));
     const batBar = el('div', 'adv-bat'); for (let k = 0; k < CHANCES; k++) batBar.append(el('i'));
     const mates = el('div', 'mates'); A.pals.forEach(id => mates.append(palEl(id)));
@@ -698,14 +708,14 @@
     let ink = null;   // the writing pad in use
     function handOr(keys, comma, got) {
       if (!window.Hand) return;
-      const set = api.state().settings, hand = Hand.pad({ comma, onNumber: got });
+      const set = api.state().settings; let hand = null;   // the writing pad is made only when it is chosen
       const btns = [['keys', L('⌨️ Bàn phím', '⌨️ Keypad')], ['hand', L('✏️ Viết tay', '✏️ Write')]].map(([m, t]) => h('button', { class: 'cm-btn', onclick: () => { if (busy) return; api.sfx.tap(); if (set.numMode !== m) { set.numMode = m; api.save(); if (onUsePower.clear) onUsePower.clear(); } show(); } }, t));
-      const show = () => { const on = set.numMode === 'hand'; ink = on ? hand : null; keys.style.display = on ? 'none' : ''; hand.style.display = on ? '' : 'none'; pad.classList.toggle('hand-on', on); btns[0].classList.toggle('on', !on); btns[1].classList.toggle('on', on); };
-      pad.append(hand); pad.insertBefore(h('div', { class: 'col-mode' }, ...btns), keys);
+      const show = () => { const on = set.numMode === 'hand'; if (on && !hand) { hand = Hand.pad({ comma, onNumber: got }); keys.after(hand); } ink = on ? hand : null; keys.style.display = on ? 'none' : ''; if (hand) hand.style.display = on ? '' : 'none'; pad.classList.toggle('hand-on', on); btns[0].classList.toggle('on', !on); btns[1].classList.toggle('on', on); };
+      pad.insertBefore(h('div', { class: 'col-mode' }, ...btns), keys);
       show();
     }
     function nextQ() {
-      busy = false; tries = 0; input = ''; ink = null; pad.classList.remove('hand-on');
+      busy = false; tries = 0; input = ''; ink = null; pad.classList.remove('hand-on'); keep();
       // not a question already asked in this challenge, if there is another
       for (let k = 0; k < 8; k++) { q = curQ = makeQ(lessons, level, (seed = (seed * 1103515245 + 12345) >>> 0), hard); if (!q || !asked.has(keyQ(q))) break; }
       if (q) asked.add(keyQ(q));
@@ -788,7 +798,7 @@
       if (busy) return;
       if (ok) {
         busy = true;
-        level = Math.min(9, level + 1); combo++;
+        level = Math.min(9, level + 1); combo++; tries0 = 0;
         const n = dbl ? 2 : 1; dbl = false;
         hp = Math.max(0, hp - n);
         const left = hp;
@@ -808,7 +818,7 @@
       level = Math.max(isl.rv ? REVIEW[isl.rv].from : 0, level - 1);
       if (shield) { shield = false; say(L('Khiên của Chép Vàng đỡ rồi!', 'Goldie\'s shield saved you!')); }
       else {
-        bat--; drawBars();
+        bat--; if (bat > 0) keep(); drawBars();
         const S = api.state(), lost = Math.min(1, S.coins || 0);
         if (lost > 0) { S.coins = U.round(S.coins - lost, 2); api.save(); const pill = document.querySelector('.topbar .pill'); if (pill) pill.replaceWith(api.coinPill()); if (fx) fx.float('−1 ⭐', { x: p.isa.x, y: p.isa.y - 30 }, '#FFE14D'); }
         say(bat > 0 ? L(`Hí hí, trượt rồi! Còn ${bat} lượt.`, `Hee hee, missed! ${bat} left.`) : L('Sai 3 lần rồi!', 'Three misses!'));
@@ -828,7 +838,7 @@
       }
     }
     function win() {
-      clearTimers();
+      clearTimers(); A.run = null;
       const first = !A.cleared[keyOf(isl, s)];
       A.cleared[keyOf(isl, s)] = 1;
       const S = api.state();
@@ -885,7 +895,7 @@
       api.speak(text);
     }
     function lose() {
-      clearTimers();
+      clearTimers(); A.run = null; api.save();
       const text = L('Bé sai 3 lần nên ISA hết pin rồi. Mình sạc pin và làm lại vòng này từ đầu nhé. Bé đã cố gắng lắm!', 'Three misses, so ISA\'s battery is empty. Let\'s recharge and start this stop again. You worked hard!');
       const card = h('div', { class: 'card adv-end' }, h('div', { class: 'l' }, isaEl('think', 'mini-mascot')), h('div', { class: 'r' }, h('h2', null, L('Sạc pin một chút 🔋', 'Time to recharge 🔋')), h('p', null, text),
         h('div', { class: 'adv-row', style: { justifyContent: 'center' } },
@@ -901,7 +911,8 @@
     const wrap = el('div', 'adv-wrap'), inn = el('div', 'adv-in'); inn.append(lay); wrap.append(inn);
     api.screen(api.topbar(`${L('Trạm', 'Stop')} ${s + 1} · ${isl.name}`, tp ? tp.title : '', api.backBtn(() => { clearTimers(); showMap(iIdx); }), [api.coinPill()]), wrap);
     drawBars(); nextQ();
-    later(() => say(L('Bé ơi, trả lời đúng để ISA thổi bong bóng gỡ rối nhé!', 'Answer right and ISA blows its fixing bubbles!'), 2600), 300);
+    if (run) drawBars();
+    later(() => say(run ? L('Mình chơi tiếp từ chỗ đang dở nhé!', 'Let\'s go on from where we were!') : L('Bé ơi, trả lời đúng để ISA thổi bong bóng gỡ rối nhé!', 'Answer right and ISA blows its fixing bubbles!'), 2600), 300);
   }
 
   /* ---------- 3. ISA's wardrobe: accessories (wear / take off / buy) and paint ---------- */
@@ -969,5 +980,5 @@
     return mine < 0 ? ISLANDS.findIndex(x => x.grade === g) : mine;
   }
 
-  window.Adventure = { open: a => { api = a; applyPaint(a.state()); showMap(homeIsle(a.state())); }, applyPaint, settle, decorate, worn: S => wornNow(S && S.adv), _q: () => curQ };
+  window.Adventure = { resume, open: a => { api = a; applyPaint(a.state()); showMap(homeIsle(a.state())); }, applyPaint, settle, decorate, worn: S => wornNow(S && S.adv), _q: () => curQ };
 })();

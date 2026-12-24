@@ -12,11 +12,15 @@
  * It moves like a puppet (user, 2026-12-24: "hoạt ảnh của rối số chưa được tốt"): the feet stand on the ground while the
  * body breathes, shifts its weight, leans and jumps above them; before a jump it crouches, on landing it squashes; arms,
  * curls and the loose strand are on springs, so they swing after the body; it blinks, and looks where it is going to turn.
+ * The moving one is painted on a canvas (user, 2026-12-25: the iPad's screen went white in the adventure): drawing it as
+ * SVG made thousands of new elements a second and used up the memory Safari gives a page. The ball, the heavy part, is
+ * kept as a picture and painted again only when it has turned or lost a tape.
+ *
  * What it does is one of ACTS below; hit, taunt and fin start from the classes of its parent.
  */
 (function () {
   'use strict';
-  const TAU = Math.PI * 2, R = 56, INK = '#54424C', f = v => (Math.abs(v) < 0.005 ? '0' : v.toFixed(1));
+  const PI = Math.PI, TAU = PI * 2, R = 56, INK = '#54424C', f = v => (Math.abs(v) < 0.005 ? '0' : v.toFixed(1));
   const NUM = { 1: '#F9B233', 2: '#4E93E0', 3: '#2FB59B', 4: '#35B3A6', 5: '#D95AA8', 7: '#2FB59B', '?': '#9A78DC', 6: '#F0806A' };
   const mix = (a, b, k) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
   const unit = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
@@ -120,8 +124,9 @@
       world: `translate(${f(80 + P.gx)} 76)`, body: `translate(${f(P.x)} ${f(70 - P.y)}) ${turnB} scale(${wide.toFixed(3)} ${P.sq.toFixed(3)}) translate(0 -70)`, legs, back: back.sort(by).map(x => x[1]).join(''), front: front.sort(by).map(x => x[1]).join('') };
 
     /* the ball */
+    let ball = '';
     if (!only) {
-    let ball = `<circle r="${R + 4}" fill="${seam}"/>`;
+    ball = `<circle r="${R + 4}" fill="${seam}"/>`;
     BANDS.forEach((b, i) => {
       const n = turn(b.n, c, s), d = b.hs.map(h => arc(n, h)).join(''); if (!d) return;
       ball += `<g fill="none"><path d="${d}" stroke="${dark}" stroke-opacity="${i ? 0.2 : 0}" stroke-width="13"/></g><g fill="none"><path d="${d}" stroke="${seam}" stroke-width="8.4"/><path d="${d}" stroke="${shade}" stroke-width="6.2"/><g transform="translate(-.3 -.7)"><path d="${d}" stroke="${i % 2 ? alt : Y}" stroke-width="4.7"/><path d="${d}" stroke="${seam}" stroke-width="4.4" stroke-dasharray=".7 4.6" stroke-opacity=".34"/><path d="${d}" stroke="${lite}" stroke-width="1.5" transform="translate(-.3 -.6)"/></g></g>`;
@@ -143,6 +148,8 @@
     });
     ball += `<circle r="${R + 4}" fill="url(#${id}g)"/>`;
 
+    out.ball = ball;
+    }
     /* the face */
     let F = '';
     if (fc > -0.6) {
@@ -166,8 +173,7 @@
         if (seen(0, 0, fc, fs)) F += ln('M-34 -22Q-24 -30 -12 -26M34 -22Q24 -30 12 -26', 3.4) + ln('M-22 27Q-16 19 -11 27Q-5 35 0 27Q6 19 11 27Q17 35 22 27', 3.8);
       } else F += shut(-20) + shut(20) + mouth(SMILE, 'M-21 12Q0 20 21 12L20 20Q0 27 -20 20Z', 22 + 15 * P.open);
     }
-    out.ball = ball; out.face = F;
-    }
+    out.face = F;
     let extra = '';
     if (face === 'hit') {
       extra = `<ellipse cy="-58" rx="42" ry="8" fill="none" stroke="#FAD05A" stroke-width="2.4" stroke-dasharray="9 7" stroke-dashoffset="${f(-t * 60)}"/>`;
@@ -181,10 +187,68 @@
   const whole = (m, id) => `${m.defs}<g>${m.shadow}</g><g transform="${m.world}"><g>${m.legs}</g><g transform="${m.body}"><g>${m.back}</g><g clip-path="url(#${id}c)"><g>${m.ball}</g><g>${m.face}</g></g>${RIM}<g>${m.front}</g><g>${m.extra}</g></g></g>`;
   function draw(th, o) { const id = o.id || 'rs' + (++uid); return whole(parts(th, Object.assign({}, o, { id })), id); }
 
+  /* ---- the same picture on a canvas: reads the few kinds of SVG elements that parts() writes ---- */
+  const NUMS = /[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g, TAG = /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>([^<]*)/g, ATTR = /([a-zA-Z-]+)="([^"]*)"/g;
+  // runs a path's commands on g → its rough length (only arcs are counted: the tapes)
+  function trace(g, d) {
+    const k = d.match(NUMS) || []; let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, len = 0; const n = () => +k[i++];
+    while (i < k.length) {
+      if (/[a-zA-Z]/.test(k[i])) cmd = k[i++];
+      const rel = cmd >= 'a', ox = rel ? x : 0, oy = rel ? y : 0, C = cmd.toUpperCase();
+      if (C === 'M') { x = sx = ox + n(); y = sy = oy + n(); g.moveTo(x, y); cmd = rel ? 'l' : 'L'; }
+      else if (C === 'L') { x = ox + n(); y = oy + n(); g.lineTo(x, y); }
+      else if (C === 'Q') { const a = ox + n(), b = oy + n(); x = ox + n(); y = oy + n(); g.quadraticCurveTo(a, b, x, y); }
+      else if (C === 'C' || C === 'S') { const a = C === 'C' ? ox + n() : 2 * x - px, b = C === 'C' ? oy + n() : 2 * y - py; px = ox + n(); py = oy + n(); x = ox + n(); y = oy + n(); g.bezierCurveTo(a, b, px, py, x, y); continue; }
+      else if (C === 'A') {
+        let rx = Math.abs(n()), ry = Math.abs(n()); const phi = n() * PI / 180, big = n(), sw = n(), X = ox + n(), Y = oy + n(), co = Math.cos(phi), si = Math.sin(phi);
+        const mx = (co * (x - X) + si * (y - Y)) / 2, my = (-si * (x - X) + co * (y - Y)) / 2, over = mx * mx / (rx * rx) + my * my / (ry * ry);
+        if (!rx || !ry || (x === X && y === Y)) { g.lineTo(X, Y); x = X; y = Y; continue; }
+        if (over > 1) { rx *= Math.sqrt(over); ry *= Math.sqrt(over); }
+        const q = Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * my * my - ry * ry * mx * mx) / (rx * rx * my * my + ry * ry * mx * mx))) * (big === sw ? -1 : 1), cx = q * rx * my / ry, cy = -q * ry * mx / rx;
+        const a0 = Math.atan2((my - cy) / ry, (mx - cx) / rx); let da = Math.atan2((-my - cy) / ry, (-mx - cx) / rx) - a0; if (sw && da < 0) da += TAU; if (!sw && da > 0) da -= TAU;
+        g.ellipse(co * cx - si * cy + (x + X) / 2, si * cx + co * cy + (y + Y) / 2, rx, ry, phi, a0, a0 + da, !sw); len += Math.abs(da) * (rx + ry) / 2; x = X; y = Y;
+      } else if (C === 'Z') { g.closePath(); x = sx; y = sy; } else break;
+      px = x; py = y;
+    }
+    return len;
+  }
+  function move(g, v) { v.replace(/([a-z]+)\(([^)]*)\)/g, (m, f0, a) => { const n = a.split(/[ ,]+/).map(Number); if (f0 === 'translate') g.translate(n[0], n[1] || 0); else if (f0 === 'scale') g.scale(n[0], n.length > 1 ? n[1] : n[0]); else if (f0 === 'matrix') g.transform(n[0], n[1], n[2], n[3], n[4], n[5]); else if (f0 === 'rotate') { if (n.length > 1) g.translate(n[1], n[2]); g.rotate(n[0] * PI / 180); if (n.length > 1) g.translate(-n[1], -n[2]); } return ''; }); }
+  function put(g, html) {
+    let st = { op: 1, fill: '#000' }, inClip = '', m; const up = [], clips = {}; TAG.lastIndex = 0;
+    while ((m = TAG.exec(html))) {
+      const tag = m[2];
+      if (m[1]) { if (tag === 'clipPath') inClip = ''; else if (tag === 'g') { g.restore(); st = up.pop(); } continue; }
+      const o = Object.create(st); let a, own = 1; o.t = null; ATTR.lastIndex = 0; while ((a = ATTR.exec(m[3]))) { if (a[1] === 'opacity') own = +a[2]; else if (a[1] === 'transform') o.t = a[2]; else o[a[1]] = a[2]; } o.op = st.op * own;
+      if (tag === 'clipPath') { inClip = o.id; continue; }
+      if (inClip) { clips[inClip] = o.d; continue; }
+      if (tag === 'g') {
+        up.push(st); g.save(); if (o.t) move(g, o.t);
+        const cl = /#([\w-]+)/.exec(o['clip-path'] || ''); if (cl) { if (clips[cl[1]]) { g.beginPath(); trace(g, clips[cl[1]]); g.clip(); } o['clip-path'] = ''; }
+        st = o; if (m[4]) { g.restore(); st = up.pop(); } continue;
+      }
+      if (o.t) { g.save(); move(g, o.t); }
+      const paintF = o.fill !== 'none', paintS = o.stroke && o.stroke !== 'none';
+      let fill = o.fill; if (paintF && fill[0] === 'u') { const r = +o.r, gr = g.createRadialGradient(-0.32 * r, -0.56 * r, 0, -0.32 * r, -0.56 * r, 1.8 * r); gr.addColorStop(0, 'rgba(255,255,255,.26)'); gr.addColorStop(0.4, 'rgba(255,255,255,0)'); gr.addColorStop(0.401, 'rgba(75,53,96,0)'); gr.addColorStop(0.7, 'rgba(75,53,96,.07)'); gr.addColorStop(1, 'rgba(75,53,96,.4)'); fill = gr; }
+      if (paintS) { g.lineWidth = +(o['stroke-width'] || 1); g.lineCap = o['stroke-linecap'] || 'butt'; g.lineJoin = o['stroke-linejoin'] || 'miter'; g.strokeStyle = o.stroke; }
+      if (paintF) g.fillStyle = fill;
+      if (tag === 'text') {
+        g.font = `${o['font-weight'] || 400} ${o['font-size']}px ${o['font-family']}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        if (paintF) { g.globalAlpha = o.op * +(o['fill-opacity'] || 1); g.fillText(m[5], 0, +(o.y || 0)); } if (paintS) { g.globalAlpha = o.op * +(o['stroke-opacity'] || 1); g.strokeText(m[5], 0, +(o.y || 0)); }
+      } else {
+        g.beginPath(); let len = 0;
+        if (tag === 'path') len = trace(g, o.d); else if (tag === 'circle') g.arc(+(o.cx || 0), +(o.cy || 0), +o.r, 0, TAU); else if (tag === 'ellipse') g.ellipse(+(o.cx || 0), +(o.cy || 0), +o.rx, +o.ry, 0, 0, TAU);
+        if (paintF) { g.globalAlpha = o.op * +(o['fill-opacity'] || 1); g.fill(); }
+        if (paintS) { g.globalAlpha = o.op * +(o['stroke-opacity'] || 1); const da = o['stroke-dasharray']; if (da) { const k = o.pathLength ? len / +o.pathLength : 1; g.setLineDash(da.split(' ').map(v => (v || 0) * k)); g.lineDashOffset = +(o['stroke-dashoffset'] || 0); } g.stroke(); if (da) { g.setLineDash([]); g.lineDashOffset = 0; } }
+      }
+      if (o.t) g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
   /* ---- what it can do ----
    * An act is [ms, (p, s, a) => fills in the pose a]: p runs 0 → 1, s is the time in seconds. Arms, lean, turn and look are
    * aims that springs follow; y (height), sq (squash), gx (place) and turn round (spin) are taken as they are. */
-  const io = p => (p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p)), S = Math.sin, PI = Math.PI;
+  const io = p => (p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p)), S = Math.sin;
   // one jump inside an act, from p0 to p1: crouch, stretch and fly, land, spring back
   const jump = (a, p, p0, p1, h) => {
     const u = (p - p0) / (p1 - p0); if (u < 0 || u > 1) return;
@@ -223,9 +287,10 @@
 
   function make(o) {
     o = o || {};
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), id = 'rm' + (++uid), rest = o.rest == null ? -0.42 : o.rest;
-    svg.setAttribute('viewBox', '-12 -24 184 194'); svg.setAttribute('aria-hidden', 'true');
+    const id = 'rm' + (++uid), rest = o.rest == null ? -0.42 : o.rest;
     const still = o.still || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const svg = still ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : document.createElement('div');   // the element given back
+    if (still) { svg.setAttribute('viewBox', '-12 -24 184 194'); svg.setAttribute('aria-hidden', 'true'); }
     let hp = o.hp, calm = !!o.calm, raf = 0;
     svg.roi = { hp: () => {}, calm: () => {}, act: () => {}, look: () => {}, frame: () => {} };
     if (still) {
@@ -234,7 +299,7 @@
       return svg;
     }
     const born = performance.now(), NOW = () => performance.now();
-    let last = born, act = null, bag = [], next = born + (o.enter ? 2600 : 900), blink = born + 1500, face = calm ? 'calm' : 'ok', want = face, swap = 0, off = null, gaze = null, dirty = true, tick = 0, stance = 0;
+    let last = born, act = null, bag = [], next = born + (o.enter ? 2600 : 900), blink = born + 1500,  face = calm ? 'calm' : 'ok', want = face, swap = 0, off = null, gaze = null, dirty = true, tick = 0, stance = 0;
     const flags = {};
     // springs: value, speed, stiffness, damping (below 1 it swings past the aim a little)
     const sp = (v, w, z) => ({ v, u: 0, w, z }), pull = (q, aim, dt) => { q.u += ((aim - q.v) * q.w * q.w - 2 * q.z * q.w * q.u) * dt; q.v += q.u * dt; return q.v; };
@@ -252,11 +317,18 @@
       if (act) { const p = (now - act.t0) / act.ms; if (p >= 1) { const was = act.name; act = null; next = now + (o.auto ? 900 : 1700) + Math.random() * (o.auto ? 900 : 2200); if (was === 'enter' || was === 'show' || was === 'dance') stance = (stance + 1) % 3; if (was === 'fin') next = now; } else act.f(p, (now - act.t0) / 1000, a); }
       return a;
     };
-    let G = null;
-    const mount = m => {
-      svg.innerHTML = whole(m, id); const g = svg.children, wld = g[2], bd = wld.children[1], k = bd.children;
-      G = { shadow: g[1], world: wld, legs: wld.children[0], body: bd, back: k[0], ball: k[1].children[0], face: k[1].children[1], front: k[3], extra: k[4] };
+    // the canvas is larger than the frame (184 × 194 from -12, -24), so a jump or a raised hand is not cut off
+    const X0 = -62, Y0 = -66, CW = 292, CH = 244, BR = R + 8, cv = document.createElement('canvas'), g = cv.getContext('2d'), bc = document.createElement('canvas'), bg = bc.getContext('2d');
+    svg.className = 'roi-cv'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:relative;display:block;width:100%;aspect-ratio:184/194'; svg.append(cv);
+    cv.style.cssText = `position:absolute;left:${(X0 + 12) / 1.84}%;top:${(Y0 + 24) / 1.94}%;width:${CW / 1.84}%;height:${CH / 1.94}%;max-width:none;pointer-events:none`;
+    let K = 0, ballTh = 99, ballAt = 0;
+    const fit = () => { const w = svg.clientWidth; if (!w) return; const k = Math.min(3.2, w / 184 * Math.min(2, window.devicePixelRatio || 1)); if (Math.abs(k - K) < 0.01) return; K = k; cv.width = Math.ceil(CW * K); cv.height = Math.ceil(CH * K); bc.width = bc.height = Math.ceil(BR * 2 * K); dirty = true; };
+    const paint = (m, ball) => {
+      if (ball) { bg.setTransform(K, 0, 0, K, BR * K, BR * K); bg.clearRect(-BR, -BR, BR * 2, BR * 2); bg.save(); bg.beginPath(); trace(bg, EDGE); bg.clip(); put(bg, m.ball); bg.restore(); }
+      g.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K); g.clearRect(X0, Y0, CW, CH); put(g, m.shadow); g.save(); move(g, m.world); put(g, m.legs); move(g, m.body); put(g, m.back);
+      g.drawImage(bc, -BR, -BR, BR * 2, BR * 2); g.save(); g.beginPath(); trace(g, EDGE); g.clip(); put(g, m.face); g.restore(); put(g, RIM); put(g, m.front); put(g, m.extra); g.restore();
     };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 20px Fredoka', '1'), document.fonts.load('800 20px Nunito', '1')]).then(() => { dirty = true; }).catch(() => { /* another font does */ });
     const frame = now => {
       const has = k => { const p = svg.parentNode; return !!(p && p.classList && p.classList.contains(k)); };
       ['hit', 'taunt', 'fin'].forEach(k => { const h = has(k); if (h && !flags[k]) start(k, now); flags[k] = h; });
@@ -280,20 +352,17 @@
       const b = swap ? Math.min(1, Math.abs(now - swap - 75) / 75) : 1;
       const p = { x: q.x.v, gx: a.gx, y: Math.max(0, a.y), sq: a.sq, lean: q.lean.v, cx: lim(q.cx.v, 15), cy: lim(q.cy.v, 11), L: sL.map(c => c.v), R: sR.map(c => c.v), sl: Math.max(0, q.sl.v), sr: Math.max(0, q.sr.v), lx: Math.max(-5, Math.min(5, q.lx.v)), ly: q.ly.v, brow: q.brow.v, open: a.open, lid: Math.min(a.lid, b) };
       if (off) { off.p = Math.min(1, (now - off.t0) / 620); if (off.p >= 1) off = null; dirty = true; }
-      // the ball is the heavy part: every other frame is enough for it, the limbs and the jumps go at full speed
-      const full = !G || dirty || tick++ % 2 === 0; dirty = false;
-      const m = parts(rest + q.yaw.v + a.spin * TAU, { yarn: o.yarn, hp, calm, face, t: (now - born) / 1000, id, p, off }, !full);
-      if (!G) { mount(m); return; }
-      G.shadow.innerHTML = m.shadow; G.world.setAttribute('transform', m.world); G.body.setAttribute('transform', m.body);
-      ['legs', 'back', 'front', 'extra'].forEach(k => { G[k].innerHTML = m[k]; });
-      if (full) { G.ball.innerHTML = m.ball; G.face.innerHTML = m.face; }
+      if (!K || tick++ % 30 === 0) fit(); if (!K) return;
+      // the ball is painted again only when it has turned enough to see, at most every other frame
+      const th = rest + q.yaw.v + a.spin * TAU, full = dirty || (Math.abs(th - ballTh) > 0.012 && tick - ballAt > 1); if (full) { dirty = false; ballTh = th; ballAt = tick; }
+      paint(parts(th, { yarn: o.yarn, hp, calm, face, t: (now - born) / 1000, id, p, off }, !full), full);
     };
-    const loop = now => { raf = 0; if (!svg.isConnected) return; frame(Math.max(now, last + 1)); raf = requestAnimationFrame(loop); };
+    // left the screen: give the memory of the pictures back at once (Safari is slow to do it by itself)
+    const loop = now => { raf = 0; if (!svg.isConnected) { cv.width = cv.height = bc.width = bc.height = 0; K = 0; return; } if (now - last > (act || off || swap ? 14 : 30)) frame(now); raf = requestAnimationFrame(loop); };
     if (o.enter) start('enter', born);
-    frame(born + 1);
-    const go = n => { if (svg.isConnected) raf = requestAnimationFrame(loop); else if (n < 20) setTimeout(() => go(n + 1), 50); }; go(0);
+    const go = n => { if (svg.isConnected) raf = requestAnimationFrame(loop); else if (n < 20) setTimeout(() => go(n + 1), 50); }; setTimeout(() => go(0), 0);
     svg.roi = {
-      hp: n => { if (hp != null && n < Math.min(hp, TAPES.length)) off = { n: Math.min(hp, TAPES.length) - n, t0: NOW(), p: 0 }; hp = n; dirty = true; },
+      hp: n => { if (hp != null && n < Math.min(hp, TAPES.length)) off = { n: Math.min(hp, TAPES.length) - n, t0: NOW(), p: 0 }; if (hp !== n) dirty = true; hp = n; },
       calm: () => { calm = true; off = null; dirty = true; bag = []; start('joy', NOW()); }, act: (n, at) => start(n, at || NOW()),
       look: (x, y, ms) => { gaze = { x, y, to: NOW() + (ms || 1500) }; }, frame,
     };

@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v122';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v123';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -103,6 +103,7 @@
   let keyHandler = null;
   document.addEventListener('keydown', e => { if (keyHandler) keyHandler(e); });
   function screen(...kids) { keyHandler = null; if (window.Scratch) Scratch.detach(); APP.innerHTML = ''; const s = h('div', { class: 'screen' }, ...kids); APP.append(s); return s; }
+  let freshApp = false;
   function toast(msg) { const t = h('div', { class: 'toast' }, msg); document.body.append(t); setTimeout(() => t.remove(), 1800); }
   const starsText = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
   function starSpans(n) { const w = h('span', { class: 'ls' }); for (let i = 0; i < 3; i++) w.append(h('span', { class: i < n ? '' : 'star-off' }, '⭐')); return w; }
@@ -713,6 +714,7 @@
 
   /* ---------- home ---------- */
   function showHome() {
+    if (freshApp) { freshApp = false; location.reload(); return; }   // a new version is ready: the home screen is the place to change over
     stopSpeech();
     if (!S.name && !S.askedName) return askName();
     const hi = tx(`Chào ${S.name || 'bé'}!`, `Hi ${S.name || 'there'}!`);   // only the home greeting uses the child's name (user request)
@@ -2213,8 +2215,13 @@
   function showKinds(n, id) { if (window.Kinds) Kinds.open(moduleApi(), n, id); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
 
   /* ------------------------------------------------------------------ boot */
+  // never an empty screen: if building one fails, the home screen comes back
+  window.addEventListener('error', () => { setTimeout(() => { if (!APP.firstElementChild || !APP.firstElementChild.childElementCount) { try { showHome(); } catch (e) { /* shown already */ } } }, 50); });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache unavailable */ });
+    // the app opens from its own cache (sw.js); a new version fetched meanwhile starts at once on an idle home screen,
+    // else the next time the home screen is opened — never in the middle of an exercise
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (document.querySelector('.screen .hero') && !document.querySelector('.settle')) location.reload(); else freshApp = true; });
   }
   // the adventure begun again once for old saves, stops topped up to today's reward (js/adventure.js)
   const settled = window.Adventure ? Adventure.settle(S) : null;
@@ -2230,6 +2237,7 @@
   else if (hash.get('notebook') != null && window.Notebook) { Notebook.open(moduleApi(), { grade: Number(hash.get('notebook')) || undefined }); }
   else if (hash.get('kinds') != null) { showKinds(Number(hash.get('kinds')) || undefined, hash.get('kind') || undefined); }
   else if (hash.get('grade') && gradeOf(Number(hash.get('grade')))) { showMap(Number(hash.get('grade')), Number(hash.get('hk')) || 1); }
+  else if (!settled && window.Adventure && Adventure.resume(moduleApi())) { /* the challenge that was cut short goes on */ }
   else showHome();
   if (settled) {
     const noel = [11, 0].includes(new Date().getMonth());

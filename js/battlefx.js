@@ -61,7 +61,7 @@
     };
     const loop = now => {
       raf = 0;
-      if (!cv.isConnected) { list = []; return; }
+      if (!cv.isConnected) { list = []; cv.width = cv.height = 0; return; }
       size();
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       list = list.filter(o => now < o.t0 + o.d);
