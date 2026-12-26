@@ -9,12 +9,12 @@
  *   never gets more than 8 % slower at once, so going slow on purpose does not pay.
  *   ISA's lead: 12 % at first, 10 % after a loss, 15 % after a win.
  *   A wrong answer costs time only: a 2 s wait, then again; after two misses the answer is shown and typed.
- *   The clock stops while the app is hidden. No stars are paid for a race (stars come from the adventure, tests and the day's
- *   goal); its questions do count for the day's goal. A win gives a cup.
+ *   The clock stops while the app is hidden. A win gives a cup and WIN_STARS ⭐ (user, 2026-12-26: "Thêm sao"); a loss or the
+ *   warm-up gives none. The questions also count for the day's goal.
  */
 (function () {
   'use strict';
-  const U = window.U, N = 10;
+  const U = window.U, N = 10, WIN_STARS = 5;
   let api = null;
   const L = (vi, en) => api ? api.tx(vi, en) : vi;
   const f = (x, d) => U.fmt(x, d);
@@ -204,6 +204,7 @@
 .du-count { position: absolute; inset: 0; display: grid; place-items: center; font: 900 120px var(--font); color: var(--chalk-y); } .du-count span { animation: duPop .8s ease both; } .du-count span.w { font-size: 60px; } @keyframes duPop { 0% { transform: scale(.4); opacity: 0; } 35% { transform: scale(1); opacity: 1; } }
 .du-end { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; } .du-end .card { padding: 18px 20px; }
 .du-sum { text-align: center; } .du-sum h2 { margin: 4px 0; font-size: 28px; font-weight: 900; line-height: 1.2; } .du-sum p { margin: 6px 0; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--ink-2); } .du-sum .du-isa { width: 130px; margin: 0 auto; } .du-sum .btn { width: 100%; margin-top: 10px; }
+.du-prize { display: inline-block; margin: 4px 0 2px; padding: 6px 18px; border-radius: 18px; background: #FFF1D6; font-size: 22px; font-weight: 900; color: #7A5600; white-space: pre; }
 .du-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; } .du-vs div { border-radius: 16px; padding: 10px 6px; background: #F1F8FF; font-size: 15px; font-weight: 800; color: var(--ink-2); } .du-vs b { display: block; font-size: 25px; font-weight: 900; color: var(--ink); } .du-vs .first { background: #FFF1D6; box-shadow: inset 0 0 0 3px #F7A93B; }
 .du-rows { display: grid; gap: 6px; } .du-row { display: grid; grid-template-columns: minmax(0, 1fr) 42%; gap: 12px; align-items: center; padding: 6px 0; border-top: 2px solid var(--line); font-size: 17px; font-weight: 800; line-height: 1.3; } .du-row:first-child { border-top: 0; } .du-row .du-f { font-size: .8em; } .du-row .du-f > span + span { border-top-width: 2px; } .du-row u { text-decoration: none; color: #1D7F49; } .du-row small { display: block; font-size: 13px; font-weight: 700; color: #B0423F; }
 .du-bars { display: grid; gap: 3px; font-size: 13px; font-weight: 800; color: var(--ink-2); } .du-bars span { display: flex; align-items: center; gap: 6px; white-space: nowrap; } .du-bars i { display: block; height: 10px; min-width: 3px; border-radius: 5px; background: #F47A2A; } .du-bars .r i { background: #5AA9E6; }
@@ -240,7 +241,7 @@
     const pace = h('div', { class: 'du-pace' });
     if (ready) {
       const mean = BANK[g + '-' + s].reduce((t, k) => t + predict(p, { id: k[0], t: k[3] }), 0) / BANK[g + '-' + s].length;
-      pace.innerHTML = `${L('Tốc độ của bé: khoảng', 'Your pace: about')} <b>${secs(mean)}</b> ${L('giây mỗi câu', 'seconds a question')}<br>${L(`Đã đấu ${p.play} trận, thắng ${p.win} trận`, `${p.play} races, ${p.win} won`)}`;
+      pace.innerHTML = `${L('Tốc độ của bé: khoảng', 'Your pace: about')} <b>${secs(mean)}</b> ${L('giây mỗi câu', 'seconds a question')}<br>${L(`Đã đấu ${p.play} trận, thắng ${p.win} trận. Mỗi trận thắng được ${WIN_STARS} ⭐`, `${p.play} races, ${p.win} won. Each win gives ${WIN_STARS} ⭐`)}`;
       if (last.length) { pace.append(h('div', { class: 'du-hist', role: 'img', 'aria-label': L('Số giây mỗi câu ở các trận gần đây', 'Seconds a question in the latest races') }, ...last.map(x => h('div', { class: x[1] ? 'w' : '' }, f(x[0], 1), h('i', { style: { height: Math.max(6, 46 * x[0] / top) + 'px' } }))))); pace.append(h('small', null, L('Giây mỗi câu ở các trận gần đây, cột cam là trận bé thắng', 'Seconds a question in the latest races; orange means you won'))); }
     } else pace.textContent = L('ISA chưa biết tốc độ của bé ở phần này. Lượt khởi động không tính thắng thua, bé cứ làm thoải mái nhé.', 'ISA does not know your pace here yet. The warm-up is not a race, so take it easy.');
     api.screen(api.topbar(L('Đấu toán', 'Maths race'), L('Bé và ISA cùng giải 10 câu', 'You and ISA solve 10 questions'), api.backBtn(api.home), [h('div', { class: 'pill', 'aria-label': L('Số cúp', 'Cups') }, h('span', { class: 'e' }, '🏆'), d.cup || 0)]),
@@ -311,7 +312,7 @@
 
     function finish() {
       const mine = ts.reduce((a, b) => a + b, 0), d = store(), won = !warm && mine < plan.total, better = warm ? 0 : 1 - mine / plan.sum;
-      learn(p, qs, ts); if (!warm) { p.play++; if (won) { p.win++; d.cup = (d.cup || 0) + 1; } p.gap = won ? 0.15 : 0.1; p.hist.push([U.round(mine / N, 2), won ? 1 : 0]); p.hist = p.hist.slice(-20); }
+      learn(p, qs, ts); if (!warm) { p.play++; if (won) { p.win++; d.cup = (d.cup || 0) + 1; S.coins = U.round((S.coins || 0) + WIN_STARS, 2); } p.gap = won ? 0.15 : 0.1; p.hist.push([U.round(mine / N, 2), won ? 1 : 0]); p.hist = p.hist.slice(-20); }
       d.last = [g, s]; api.save(); result({ g, s, qs, ts, wrongs, plan, mine, warm, won, better, p });
     }
   }
@@ -321,16 +322,16 @@
     const h = api.h, { qs, ts, wrongs, plan, mine, warm, won, better } = o, top = Math.max(...ts, ...(plan ? plan.isa : [0])), again = () => { api.sfx.tap(); race(o.g, o.s); };
     const title = warm ? L('ISA đo xong rồi!', 'All measured!') : won ? L('Bé thắng rồi!', 'You win!') : L('ISA về trước!', 'ISA got there first!');
     const msg = warm ? L(`Trung bình bé làm mỗi câu hết ${secs(mine / N)} giây. Giờ mình đấu thật nhé!`, `You take about ${secs(mine / N)} seconds a question. Now let's race!`)
-      : won ? L(`Bé nhanh hơn ngày thường ${pct(better)}%. Giỏi quá, bé được thêm 1 cúp!`, `You were ${pct(better)}% faster than usual. Great, one more cup!`)
+      : won ? L(`Bé nhanh hơn ngày thường ${pct(better)}%. Giỏi quá, bé được thêm 1 cúp và ${WIN_STARS} sao!`, `You were ${pct(better)}% faster than usual. Great, one more cup and ${WIN_STARS} stars!`)
         : better >= 0.005 ? L(`Bé đã nhanh hơn ngày thường ${pct(better)}%, chỉ thiếu ${secs(Math.max(0.1, mine - plan.total))} giây nữa là thắng. Đấu lại nhé!`, `You were ${pct(better)}% faster than usual, just ${secs(Math.max(0.1, mine - plan.total))} seconds short of winning. Try again!`)
           : L('Lần này bé chậm hơn ngày thường một chút. Không sao, mình đấu lại nhé!', 'A little slower than usual this time. Never mind, let\'s race again!');
     // what to practise: the kind furthest behind the child's own pace, or missed
     const base = warm ? o.p.f : 0, lag = qs.map((q, i) => ts[i] / (warm ? q.t * base : plan.usual[i]) + wrongs[i]), w = lag.indexOf(Math.max(...lag));
     const bar = (t, c) => h('span', { class: c }, h('i', { style: { width: 70 * t / top + '%' } }), secs(t));
     const rows = qs.map((q, i) => h('div', { class: 'du-row' }, h('div', { html: show(esc(q.q), `<u>${ansText(q.a)}</u>`) + (wrongs[i] ? `<small>${L(`Sai ${wrongs[i]} lần`, `${wrongs[i]} wrong`)}</small>` : '') }), h('div', { class: 'du-bars' }, bar(ts[i], ''), plan ? bar(plan.isa[i], 'r') : null)));
-    api.screen(api.topbar(L('Kết quả', 'Result'), `${api.G(o.g)} · ${L('Học kì', 'Term')} ${o.s}`, api.backBtn(() => open(api, o.g, o.s)), [h('div', { class: 'pill' }, h('span', { class: 'e' }, '🏆'), store().cup || 0)]),
+    api.screen(api.topbar(L('Kết quả', 'Result'), `${api.G(o.g)} · ${L('Học kì', 'Term')} ${o.s}`, api.backBtn(() => open(api, o.g, o.s)), [h('div', { class: 'pill' }, h('span', { class: 'e' }, '🏆'), store().cup || 0), api.coinPill()]),
       h('div', { class: 'scroll' }, h('div', { class: 'du-end' },
-        h('div', { class: 'card du-sum' }, isa(won || warm ? 'cheer' : 'happy', won || warm ? 'joy' : 'wave'), h('h2', null, title),
+        h('div', { class: 'card du-sum' }, isa(won || warm ? 'cheer' : 'happy', won || warm ? 'joy' : 'wave'), h('h2', null, title), won ? h('div', { class: 'du-prize' }, `+1 🏆  +${WIN_STARS} ⭐`) : null,
           h('div', { class: 'du-vs', style: warm ? { gridTemplateColumns: '1fr' } : {} }, h('div', { class: won ? 'first' : '' }, L('Bé', 'You'), h('b', null, secs(mine) + L(' giây', ' s'))), plan ? h('div', { class: won ? '' : 'first' }, 'ISA', h('b', null, secs(plan.total) + L(' giây', ' s'))) : null),
           h('p', null, msg), h('button', { class: 'btn', onclick: again }, warm ? L('Vào đấu', 'Race!') : L('Đấu tiếp', 'Race again')), h('button', { class: 'btn ghost', onclick: () => { api.sfx.tap(); open(api, o.g, o.s); } }, L('Đổi lớp', 'Change grade'))),
         h('div', { class: 'card' }, h('div', { class: 'du-key' }, h('span', null, h('i'), L('Bé (giây)', 'You (s)')), plan ? h('span', null, h('i', { class: 'r' }), L('ISA (giây)', 'ISA (s)')) : null), h('div', { class: 'du-rows' }, ...rows), h('div', { class: 'du-pace', style: { marginTop: '12px' } }, L('Nên luyện thêm: ', 'Practise more: ') + api.tx(...qs[w].name))))));
