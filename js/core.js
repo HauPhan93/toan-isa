@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v126';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v127';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -417,6 +417,7 @@
     charge: () => sweep(260, 620, 0.36, 'sine', 0.1),
     blow: n => { hiss(0.4, 500, 1100, 0.05); for (let i = 0; i < n; i++) { const f = 380 + Math.random() * 420; sweep(f, f * 1.9, 0.09, 'sine', 0.09, i * 0.06); } },
     pop: () => { sweep(420, 1500, 0.07, 'sine', 0.22); [784, 1047, 1319].forEach((f, i) => sweep(f, f * 1.02, 0.22, 'sine', 0.07, 0.06 + i * 0.07)); },
+    count: n => tone([523 * Math.pow(2, [0, 2, 4, 7, 9][(n - 1) % 5] / 12 + Math.min(2, Math.floor((n - 1) / 5)))], 0.14, 'triangle', 0, 0.12),   // things tapped one by one, rising
     combo: n => { const k = Math.pow(2, Math.min(8, n) / 12); tone([659 * k, 880 * k, 1175 * k], 0.12, 'triangle', 0.06, 0.13); },
   };
 
@@ -908,6 +909,16 @@
 
   function fmtTime(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
+  // ISA beside the question: { el, react(gesture, mood) }
+  const PARTY = ['⭐', '🎈', '🫧', '🌸', '🍬', '🦋'];
+  function makeBuddy() {
+    let m = null; try { if (window.Isa3D) m = Isa3D.make({ mood: 'happy', S, act: true }); } catch (e) { m = null; }
+    const el = h('div', { class: 'mini-mascot' }, m || mascot('happy')), play = g => { if (m && m.isa) m.isa.play(g); };
+    if (m) { const idle = () => { if (!el.isConnected) return; play(Math.random() < 0.7 ? 'look' : 'wave'); setTimeout(idle, 9000 + Math.random() * 6000); }; setTimeout(idle, 5000); }
+    return { el, react: (g, mood) => { if (m && m.isa) { m.isa.mood(mood); play(g); } } };
+  }
+  document.addEventListener('toy-count', e => { if (e.detail.all && e.detail.n > 1) sfx.combo(4); else sfx.count(e.detail.n); });
+
   function renderQuestion(run) {
     stopSpeech();
     clearInterval(run.timer);
@@ -915,6 +926,7 @@
     const q = makeQuestion(run);
     const A = q.answer;
     let tries = 0, finished = false;
+    const buddy = makeBuddy();
 
     // progress dots
     const dots = h('div', { class: 'progress-dots' });
@@ -984,7 +996,7 @@
     if (!S.settings.typeFront) { S.settings.typeFront = 1; if (S.settings.colMode === 'box') S.settings.colMode = 'type'; }
     let colMode = bi ? (S.settings.colMode === 'box' ? 'box' : 'type') : 'type';
 
-    function setSlot(text) { slot.textContent = text === '' ? '??' : text; slot.classList.toggle('empty', text === ''); }
+    function setSlot(text) { slot.textContent = text === '' ? '??' : text; if (window.Things) Things.rich(slot); slot.classList.toggle('empty', text === ''); }
     function refreshFraction() {
       frNum.textContent = fr.num || '?'; frDen.textContent = fr.den || '?';
       frNum.classList.toggle('empty', !fr.num); frDen.classList.toggle('empty', !fr.den);
@@ -1002,6 +1014,7 @@
       const grid = h('div', { class: 'choices' + (sym ? ' sym' : '') + (long ? ' col1' : '') });
       A.options.forEach((o, idx) => {
         const b = h('button', { class: 'choice' + (String(o).length > 8 ? ' txt' : '') }, String(o));
+        if (window.Things) Things.rich(b);
         b.onclick = () => {
           if (finished || b.classList.contains('wrong')) return;
           sfx.tap();
@@ -1123,7 +1136,9 @@
     }
 
     const showsCheck = A.kind !== 'choice' && A.kind !== 'text';
-    pane.append(h('div', { style: { flex: 1 } }), feedback, h('div', { class: 'actions' }, showsCheck ? checkBtn : null, nextBtn));
+    // ISA keeps the child company in the free part of the card, then stands beside what it says (user, 2026-12-26)
+    const tapTip = visualEl && visualEl._count && n <= 2 ? h('div', { class: 'buddy-say' }, tx('Bé chạm vào từng hình để đếm nhé!', 'Tap each one to count!')) : null;
+    pane.append(h('div', { class: 'buddy' }, tapTip, buddy.el), feedback, h('div', { class: 'actions' }, showsCheck ? checkBtn : null, nextBtn));
 
     checkBtn.onclick = () => {
       if (finished) return;
@@ -1157,11 +1172,21 @@
       if (ok) {
         const pts = tries === 1 ? 1 : 0.5;
         settle(pts);
-        sfx.good(); if (tries === 1) confetti(40);
+        run.streak = tries === 1 ? (run.streak || 0) + 1 : 0;
+        const big = tries === 1 && run.streak % 3 === 0;
+        if (big) sfx.combo(run.streak); else sfx.good();
+        if (window.Things) {
+          const from = [slot, board.querySelector('.bfrac'), visualEl, board].find(e => e && e.isConnected && e.offsetWidth);
+          Things.cheer(visualEl);
+          if (tries === 1) Things.party(big ? ['⭐', '🎈', '🌸', '🍬'] : PARTY[run.i % PARTY.length], from, big ? 14 : 8);
+          const dot = dots.children[run.i]; if (dot) { dot.classList.add('wait'); Things.fly(from, dot, () => dot.classList.remove('wait')); }
+        }
+        buddy.react(big ? 'joy' : pick(['joy', 'hop', 'wave']), 'cheer');
         showTick(true);
-        showFeedback('good', tries === 1 ? pick(EN ? ['That\'s right!', 'That\'s right! 🎉', 'That\'s right! Keep going!'] : ['Đúng rồi bé ơi!', 'Đúng rồi bé ơi! 🎉', 'Đúng rồi bé ơi! Bé làm tiếp nhé!']) : tx('Đúng rồi bé ơi! Lần sau bé làm ngay từ đầu nhé!', 'That\'s right! Next time, try to get it the first time.'), q.explain);
+        showFeedback('good', big ? tx(`Bé đúng ${run.streak} câu liền! Giỏi quá!`, `${run.streak} right in a row! Great!`) : tries === 1 ? pick(EN ? ['That\'s right!', 'That\'s right! 🎉', 'That\'s right! Keep going!'] : ['Đúng rồi bé ơi!', 'Đúng rồi bé ơi! 🎉', 'Đúng rồi bé ơi! Bé làm tiếp nhé!']) : tx('Đúng rồi bé ơi! Lần sau bé làm ngay từ đầu nhé!', 'That\'s right! Next time, try to get it the first time.'), q.explain);
         speak(tx('Đúng rồi bé ơi!', 'That\'s right!'));
       } else if (tries === 1) {
+        run.streak = 0; buddy.react('look', 'think');
         sfx.bad();
         showFeedback('hint', tx('Chưa đúng, bé thử lại nhé!', 'Not quite. Try again!'), q.hint || '', q.hintVisual);
         speak(tx('Chưa đúng, bé thử lại nhé. ', 'Not quite. Try again. ') + (q.hint || ''));
@@ -1171,7 +1196,7 @@
         if (A.kind === 'number') { input = ''; setTimeout(() => { slot.classList.remove('wrong'); if (bi) bi.mark(null); if (!input) { setSlot(''); checkBtn.disabled = true; if (bi) bi.clear(); } }, 700); }
         if (A.kind === 'fraction') { fr.num = ''; fr.den = ''; fr.part = 'num'; setTimeout(refreshFraction, 700); }
       } else {
-        sfx.bad();
+        sfx.bad(); buddy.react('look', 'happy');
         reveal();
         settle(0);
         showTick(false);
@@ -1194,7 +1219,7 @@
       feedback.innerHTML = '';
       const body = h('div', { class: 'fx' }, h('b', null, title), text ? '\n' + text : '');
       if (hv) { const e = viz(hv, { size: 'sm', theme: 'paper' }); if (e) body.append(h('div', { class: 'fviz' }, e)); }
-      feedback.append(h('div', { class: 'fe' }, kind === 'good' ? '🎉' : kind === 'hint' ? '💡' : '📝'), body);
+      feedback.append(h('div', { class: 'fe isa' }, buddy.el), body); if (tapTip) tapTip.remove();
       // phones: the answer card may scroll, so bring the message into view
       requestAnimationFrame(() => { const c = feedback.parentElement; if (c && c.scrollHeight > c.clientHeight) feedback.scrollIntoView({ block: 'nearest' }); });
     }
@@ -1250,7 +1275,8 @@
     S.totals.seconds += Math.round((Date.now() - run.t0) / 1000);
     save();
     if (!run.rec.custom) writeNote(L.id, true);
-    if (stars >= 2) { sfx.win(); confetti(110); } else sfx.good();
+    if (stars >= 2) { sfx.win(); confetti(70); } else sfx.good();
+    const end = makeBuddy(); end.react(stars >= 2 ? 'joy' : 'wave', stars >= 2 ? 'cheer' : 'happy');
     // a practice set that is not a lesson of the book (Học dạng toán) goes back to where it came from
     const custom = run.rec.custom;
     const all = custom ? [] : lessonList(run.rec.grade);
@@ -1263,7 +1289,7 @@
       topbar(L.title, `${L.book || ''} · ${G(n)}`, homeBtn(), [coinPill()]),
       h('div', { class: 'result' },
         h('div', { class: 'card result-card' },
-          h('div', { class: 'mascot-wrap' }, mascot(stars >= 2 ? 'cheer' : stars === 1 ? 'happy' : 'think')),
+          h('div', { class: 'mascot-wrap' }, end.el),
           h('h2', null, msg),
           bs,
           h('p', null, tx(`Đúng ${U.fmt(sc)}/${QUESTIONS_PER_LESSON} câu · thời gian ${fmtTime(Date.now() - run.t0)}`, `${U.fmt(sc)}/${QUESTIONS_PER_LESSON} correct · time ${fmtTime(Date.now() - run.t0)}`)),

@@ -99,9 +99,14 @@
       class: o.cls, opacity: o.opacity, transform: o.transform, 'letter-spacing': o.ls, text: String(s),
     }, p);
   }
-  /** Emoji as SVG text. */
+  /** A thing to look at or count: the drawing of js/things.js if there is one, else the emoji as SVG text. */
   function E(p, x, y, s, size, o) {
     o = o || {};
+    if (window.Things && Things.has(s)) {
+      Things.css();
+      const g = mk('g', { class: 'toy' + (o.off ? ' off' : '') + (o.cls ? ' ' + o.cls : ''), transform: `translate(${x},${y}) scale(${Math.round((size || 32) / 36 * 1000) / 1000})`, opacity: o.opacity }, p);
+      g.innerHTML = Things.svg(s); return g;
+    }
     return mk('text', {
       x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': size || 32,
       'font-family': EMOJI_FONT, class: 'viz-emo' + (o.cls ? ' ' + o.cls : ''), opacity: o.opacity, text: s,
@@ -1000,7 +1005,7 @@
           const cx = x + pad + (t % per) * cell + cell / 2, cy = by + pad + Math.floor(t / per) * cell + cell / 2;
           const ag = A(g, 'viz-pop', 120 + k++ * Math.max(30, 110 - total * 2));
           const crossed = globalIdx >= crossFrom;
-          E(ag, cx, cy, gr.emoji, cell * 0.72, { opacity: crossed ? 0.45 : null });
+          E(ag, cx, cy, gr.emoji, cell * 0.72, { opacity: crossed ? 0.45 : null, off: crossed });
           if (crossed) {
             const cg = A(g, 'viz-fade', 900 + (globalIdx - crossFrom) * 140);
             line(cg, cx - cell * 0.36, cy + cell * 0.36, cx + cell * 0.36, cy - cell * 0.36, K.berry, 5);
@@ -1013,7 +1018,10 @@
       });
       y += r.h + 18;
     });
+    countable(root, [...root.querySelectorAll('.toy:not(.off)')]);
   };
+  // tap the things to number them (js/things.js)
+  function countable(root, toys) { if (window.Things && toys.length) Things.count(root, toys); }
 
   /* =====================================================================
    * array — rows × cols
@@ -1033,6 +1041,7 @@
         E(ag, x0 + c * cell + cell / 2, y0 + r * cell + cell / 2, emoji, cell * 0.7);
       }
     }
+    countable(root, [...root.querySelectorAll('.toy')]);
   };
 
   /* =====================================================================
@@ -2518,6 +2527,7 @@
         const bw = cols * cell + 24, bh = rows * cell + 20;
         rect(ag, cx - bw / 2, H / 2 - bh / 2, bw, bh, 18, K.cream, isBoard() ? K.line : '#F1E3C8', 2, isBoard() ? { dash: '6 5' } : null);
         for (let i = 0; i < s.count; i++) E(ag, cx - (cols * cell) / 2 + (i % per) * cell + cell / 2, H / 2 - (rows * cell) / 2 + Math.floor(i / per) * cell + cell / 2, s.emoji, 34);
+        countable(root, [...ag.querySelectorAll('.toy')]);
       } else {
         const fs = Math.min(48, 210 / Math.max(1, s.text.length * 0.56)), bw = Math.min(250, Math.max(130, tw(s.text, fs) + 44));
         if (!isBoard()) rect(ag, cx - bw / 2 + 3, H / 2 - 48 + 5, bw, 96, 22, K.shadow);
@@ -3066,6 +3076,8 @@
       root.className = `viz viz-${type} viz-${sizeOf(ctx)}` + (board && type !== 'mascot' ? ' viz-board' : '');
       root._chalk = ctx.chalk;
       fn(params && typeof params === 'object' ? params : {}, ctx, root);
+      // the chalk filter would blur the drawn things, and is slow when they move
+      if (root.querySelector('.toy')) root.querySelectorAll('svg > g[filter]').forEach(e => e.removeAttribute('filter'));
       return root;
     } catch (e) {
       if (window.console) console.warn('[V] render failed:', type, params, e);

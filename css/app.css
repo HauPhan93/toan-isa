@@ -1288,3 +1288,13 @@ body.no-voice .say-btn { display: none; }
 
 /* the note about stars given back (js/core.js, start of the app) */
 .settle { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; } .settle h2 { margin: 0; font-size: 26px; font-weight: 900; } .settle p { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink-2); line-height: 1.45; } .settle .mini-mascot { width: 110px; }
+
+/* ISA beside the question, and a star on the progress bar for each right answer (js/core.js makeBuddy, js/things.js) */
+.buddy { flex: 1 1 0; min-height: 0; container-type: size; position: relative; }
+.buddy .mini-mascot, .buddy .buddy-say { display: none; }
+@container (min-height: 120px) { .buddy .mini-mascot { display: block; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(180px, 78cqh, 70cqw); } }
+@container (min-height: 210px) { .buddy .buddy-say { display: block; position: absolute; top: 4px; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 100%; padding: 9px 14px; border-radius: 16px; background: #FFF6DB; color: #7A5600; font-size: 16px; font-weight: 800; line-height: 1.3; text-align: center; } .buddy .buddy-say + .mini-mascot { width: min(180px, 56cqh, 70cqw); } }
+.feedback .fe.isa { width: 74px; flex: none; align-self: flex-end; }
+.progress-dots i { position: relative; } .progress-dots i.ok:not(.wait), .progress-dots i.half:not(.wait) { background: #FFE08A; } .progress-dots i.wait { background: rgba(255, 255, 255, .35); }
+.progress-dots i.ok:not(.wait)::after, .progress-dots i.half:not(.wait)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cpath d='M0,-18.5 L5.4,-7 L18,-5.6 L8.6,3 L11.2,15.6 L0,9.2 L-11.2,15.6 L-8.6,3 L-18,-5.6 L-5.4,-7Z' fill='%23FFCB3C' stroke='%23C9820B' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: starPop .4s cubic-bezier(.2, 1.6, .4, 1) both; }
+.progress-dots i.half:not(.wait)::after { width: 17px; height: 17px; margin: -8.5px; }
