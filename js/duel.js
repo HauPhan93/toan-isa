@@ -8,6 +8,8 @@
  *   After every race the pace moves a fifth of the way to the new one, so getting better is rewarded for several races, and it
  *   never gets more than 8 % slower at once, so going slow on purpose does not pay.
  *   ISA's lead: 12 % at first, 10 % after a loss, 15 % after a win.
+ *   Three losses in a row, ISA 20 % or more ahead on average (user, 2026-12-26: "thua quá 3-4 lần mà ở khoảng cách quá xa hãy tự
+ *   điều chỉnh lại"): the pace is set at once to what the child really did in those races, and ISA is 10 % ahead of that.
  *   A wrong answer costs time only: a 2 s wait, then again; after two misses the answer is shown and typed.
  *   The clock stops while the app is hidden. A win gives a cup and WIN_STARS ⭐ (user, 2026-12-26: "Thêm sao"); a loss or the
  *   warm-up gives none. The questions also count for the day's goal.
@@ -159,7 +161,7 @@
     const usual = qs.map(q => predict(p, q)), sum = usual.reduce((a, b) => a + b, 0), raw = usual.map(t => t * (0.85 + 0.3 * rng())), k = sum * (1 - p.gap) / raw.reduce((a, b) => a + b, 0);
     return { usual, sum, isa: raw.map(t => t * k), total: sum * (1 - p.gap) };
   }
-  /** Learns from a finished round: ts = the child's seconds for each question. */
+  /** Learns from a finished round: ts = the child's seconds for each question. → the ratio of this round, long stops left out. */
   function learn(p, qs, ts) {
     const first = !p.f, rs = ts.map((t, i) => t / qs[i].t), mid = rs.slice().sort((a, b) => a - b)[N >> 1];
     // one question left standing (a drink of water, a question to Mum) must not make the pace slow
@@ -167,7 +169,21 @@
     const all = safe.reduce((s, x, i) => s + x * qs[i].t, 0) / qs.reduce((s, q) => s + q.t, 0), step = (was, now) => Math.min(was * 1.08, was + (now - was) * 0.2);
     p.f = first ? all : step(p.f, all);
     qs.forEach((q, i) => { const k = p.sk[q.id]; p.sk[q.id] = k ? [U.round(step(k[0], safe[i]), 4), Math.min(20, k[1] + 1)] : [U.round(first ? safe[i] : Math.min(safe[i], p.f * 1.6), 4), 1]; });
-    p.f = U.round(p.f, 4);
+    p.f = U.round(p.f, 4); return all;
+  }
+  /** After a round: who won, the pace for the next one, and whether ISA had to be fitted to the child again (`eased`). */
+  const FAR = 1.2, LOW = 3;
+  function settle(p, k, qs, ts, plan) {
+    const all = learn(p, qs, ts); if (!plan) return { won: false, eased: false };
+    const mine = ts.reduce((a, b) => a + b, 0), won = mine < plan.total, base = qs.reduce((t, q) => t + q.t, 0);
+    p.play++; if (won) p.win++; p.gap = won ? 0.15 : 0.1; p.hist = p.hist.concat([[U.round(mine / N, 2), won ? 1 : 0]]).slice(-20);
+    // the races lost in a row: [the child's ratio, how many times ISA's time]
+    p.low = won ? [] : (p.low || []).concat([[U.round(all, 4), U.round(all * base / plan.total, 3)]]).slice(-LOW);
+    const avg = i => p.low.reduce((t, x) => t + x[i], 0) / p.low.length;
+    if (p.low.length < LOW || avg(1) < FAR) return { won, eased: false };
+    const kinds = BANK[k].map(x => ({ id: x[0], t: x[3] })), now = kinds.reduce((t, q) => t + predict(p, q), 0) / kinds.reduce((t, q) => t + q.t, 0), up = Math.max(1, avg(0) / now);
+    p.f = U.round(p.f * up, 4); for (const id in p.sk) p.sk[id][0] = U.round(p.sk[id][0] * up, 4); p.low = [];
+    return { won, eased: up > 1.01 };
   }
 
   /* ---- looks ---- */
@@ -311,18 +327,19 @@
     (function tick() { if (!root.isConnected) return; if (n) { count.innerHTML = `<span>${n--}</span>`; api.sfx.tap(); setTimeout(tick, 750); } else { count.innerHTML = `<span class="w">${L('Bắt đầu!', 'Go!')}</span>`; api.sfx.good(); setTimeout(() => { if (!root.isConnected) return; tPrev = performance.now(); ask(); beat(tPrev); }, 600); } })();
 
     function finish() {
-      const mine = ts.reduce((a, b) => a + b, 0), d = store(), won = !warm && mine < plan.total, better = warm ? 0 : 1 - mine / plan.sum;
-      learn(p, qs, ts); if (!warm) { p.play++; if (won) { p.win++; d.cup = (d.cup || 0) + 1; S.coins = U.round((S.coins || 0) + WIN_STARS, 2); } p.gap = won ? 0.15 : 0.1; p.hist.push([U.round(mine / N, 2), won ? 1 : 0]); p.hist = p.hist.slice(-20); }
-      d.last = [g, s]; api.save(); result({ g, s, qs, ts, wrongs, plan, mine, warm, won, better, p });
+      const mine = ts.reduce((a, b) => a + b, 0), d = store(), { won, eased } = settle(p, key, qs, ts, plan), better = warm ? 0 : 1 - mine / plan.sum;
+      if (won) { d.cup = (d.cup || 0) + 1; S.coins = U.round((S.coins || 0) + WIN_STARS, 2); }
+      d.last = [g, s]; api.save(); result({ g, s, qs, ts, wrongs, plan, mine, warm, won, eased, better, p });
     }
   }
 
   /* ---- after the race ---- */
   function result(o) {
-    const h = api.h, { qs, ts, wrongs, plan, mine, warm, won, better } = o, top = Math.max(...ts, ...(plan ? plan.isa : [0])), again = () => { api.sfx.tap(); race(o.g, o.s); };
+    const h = api.h, { qs, ts, wrongs, plan, mine, warm, won, eased, better } = o, top = Math.max(...ts, ...(plan ? plan.isa : [0])), again = () => { api.sfx.tap(); race(o.g, o.s); };
     const title = warm ? L('ISA đo xong rồi!', 'All measured!') : won ? L('Bé thắng rồi!', 'You win!') : L('ISA về trước!', 'ISA got there first!');
     const msg = warm ? L(`Trung bình bé làm mỗi câu hết ${secs(mine / N)} giây. Giờ mình đấu thật nhé!`, `You take about ${secs(mine / N)} seconds a question. Now let's race!`)
       : won ? L(`Bé nhanh hơn ngày thường ${pct(better)}%. Giỏi quá, bé được thêm 1 cúp và ${WIN_STARS} sao!`, `You were ${pct(better)}% faster than usual. Great, one more cup and ${WIN_STARS} stars!`)
+        : eased ? L('ISA chạy nhanh quá rồi! ISA đã chỉnh lại cho vừa với tốc độ của bé, mình đấu lại nhé!', 'ISA went too fast! ISA has matched your pace again, let\'s have another race!')
         : better >= 0.005 ? L(`Bé đã nhanh hơn ngày thường ${pct(better)}%, chỉ thiếu ${secs(Math.max(0.1, mine - plan.total))} giây nữa là thắng. Đấu lại nhé!`, `You were ${pct(better)}% faster than usual, just ${secs(Math.max(0.1, mine - plan.total))} seconds short of winning. Try again!`)
           : L('Lần này bé chậm hơn ngày thường một chút. Không sao, mình đấu lại nhé!', 'A little slower than usual this time. Never mind, let\'s race again!');
     // what to practise: the kind furthest behind the child's own pace, or missed
@@ -338,5 +355,5 @@
     if (won || warm) api.sfx.win(); api.speak(title + ' ' + msg);
   }
 
-  window.Duel = { open, css, _t: { BANK, makeRound, isaPlan, learn, predict, fresh, N } };
+  window.Duel = { open, css, _t: { BANK, makeRound, isaPlan, learn, settle, predict, fresh, N } };
 })();
