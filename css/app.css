@@ -1282,6 +1282,8 @@ body.no-voice .say-btn { display: none; }
 /* the notebook button made the phone's top bar tight: smaller gaps and pills there, the title keeps its room */
 @media (max-width: 640px) { .topbar:has(.adv-pill) { gap: 7px; } .topbar:has(.adv-pill) .pill { padding: 0 10px; font-size: 16px; } .topbar .title .sub { overflow: hidden; text-overflow: ellipsis; } .wide-only { display: none; } }
 @media (max-width: 640px) { .adv-pill { height: 40px; padding: 0 8px; } .adv-pill .t { display: none; } .adv-pill .e { font-size: 22px; } }
+/* three buttons on the phone's home bar (Phiêu lưu, Đấu toán, Sổ tay): the app's name still shows whole */
+@media (max-width: 640px) { .topbar:has(.du-pill) { gap: 5px; } .topbar:has(.du-pill) .title { font-size: 18px; } .topbar:has(.du-pill) .title .sub { display: none; } .topbar:has(.du-pill) .adv-pill { padding: 0 6px; } }
 @media (prefers-reduced-motion: reduce) { .adv-pill { animation: none; } }
 
 /* the note about stars given back (js/core.js, start of the app) */

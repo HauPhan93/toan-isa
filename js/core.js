@@ -5,7 +5,7 @@
   const APP = document.getElementById('app');
   const QUESTIONS_PER_LESSON = 10;
   const STORE_KEY = 'toanisa.v1';
-  const APP_VERSION = 'v123';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
+  const APP_VERSION = 'v124';   // keep in step with VERSION in sw.js; shown in Góc phụ huynh
   // English mode (Góc phụ huynh → Ngôn ngữ): tx('Vietnamese', 'English'). The parent corner itself stays Vietnamese.
   const EN = U.EN, tx = U.L;
   const G = n => tx('Lớp ' + n, 'Grade ' + n), HK = k => tx('Học kì ' + k, 'Term ' + k);
@@ -50,6 +50,12 @@
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
   function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   const GOAL_STARS = 10;
+  // one more question done today, in a lesson or in "Đấu toán"
+  function answered(right) {
+    const d = daily(); d.count++; S.totals.answered++; if (right) S.totals.correct++;
+    // reaching the day's goal pays 10 ⭐, once a day (user, 2026-12-23)
+    if (d.count >= d.goal && !d.paid) { d.paid = 1; S.coins = U.round(S.coins + GOAL_STARS, 2); toast(tx(`🎯 Bé đã đạt mục tiêu hôm nay! +${GOAL_STARS} ⭐`, `🎯 You reached today's goal! +${GOAL_STARS} ⭐`)); }
+  }
   function daily() { if (S.daily.date !== today()) S.daily = { date: today(), count: 0, goal: S.daily.goal || 20 }; return S.daily; }
 
   /* -------------------------------------------------------------- curriculum */
@@ -762,7 +768,7 @@
     try { if (window.Isa3D) m3 = Isa3D.make({ mood: 'happy', S, home: true }); } catch (e) { m3 = null; }
     const m = h('div', { class: 'mascot-wrap' }, m3 || mascot('happy'));
     screen(
-      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [advBtn(), noteBtn(), coinPill(), parentBtn()]),
+      topbar(tx('Toán ISA', 'ISA Maths'), tx('Kết nối tri thức với cuộc sống', 'Connecting Knowledge with Life'), null, [advBtn(), duelBtn(), noteBtn(), coinPill(), parentBtn()]),
       h('div', { class: 'home' },
         h('div', { class: 'hero' },
           h('div', { class: 'speech' }, `${hi} ${greet}`),
@@ -1177,9 +1183,7 @@
       if (bi) bi.enable(false);
       run.score += pts; run.results[run.i] = pts;
       scoreEl.textContent = tx('Điểm: ', 'Score: ') + fmtScore(run.score);
-      const d = daily(); d.count++; S.totals.answered++; if (pts === 1) S.totals.correct++;
-      // reaching the day's goal pays 10 ⭐, once a day (user, 2026-12-23)
-      if (d.count >= d.goal && !d.paid) { d.paid = 1; S.coins = U.round(S.coins + GOAL_STARS, 2); toast(tx(`🎯 Bé đã đạt mục tiêu hôm nay! +${GOAL_STARS} ⭐`, `🎯 You reached today's goal! +${GOAL_STARS} ⭐`)); }
+      answered(pts === 1);
       save();
       checkBtn.style.display = 'none'; nextBtn.style.display = '';
       const cur = dots.children[run.i]; if (cur) cur.className = pts === 1 ? 'ok' : pts ? 'half' : 'no';
@@ -2195,7 +2199,7 @@
   /* ------------------------------------------------------------------ Chuyện kể Toán học · Học dạng toán */
   // Their screens live in js/story.js and js/dangtoan.js; this is what they may use of the app.
   const moduleApi = () => ({
-    state: () => S, save, h, SPEAKER_SVG, screen, topbar, backBtn, homeBtn, coinPill, speak, stopSpeech, sfx, toast, sheet, mascot, viz, tx, G,
+    state: () => S, save, h, SPEAKER_SVG, screen, topbar, backBtn, homeBtn, coinPill, speak, stopSpeech, sfx, answered, toast, sheet, mascot, viz, tx, G,
     gradeInfo: GRADE_INFO, gradeOf, startLesson, hasLesson: id => LESSONS.has(id), lessonOf: id => LESSONS.get(id), home: showHome, makePad: makeExamPad, prettyInput,
     topicsOf, lessonSem, tidyQuestion, practiceLesson: id => { const r = LESSONS.get(id); if (r) showPractice(r); },
     // the ten practice questions of a kind of problem, in the usual practice player; `back` is where it returns
@@ -2207,6 +2211,8 @@
   // "ISA phiêu lưu" (js/adventure.js): the island adventure, opened from the button beside the stars on the home screen
   function openAdventure() { if (window.Adventure) Adventure.open(moduleApi()); else toast(tx('Phần này đang được soạn…', 'This part is coming soon…')); }
   const advBtn = () => h('button', { class: 'adv-pill', 'aria-label': tx('ISA phiêu lưu', 'ISA adventure'), onclick: () => { sfx.tap(); openAdventure(); } }, h('span', { class: 'e' }, '🗺️'), h('span', { class: 't' }, tx('Phiêu lưu', 'Adventure')));
+  // "Đấu toán" (js/duel.js): ten questions against ISA, who goes a little quicker than this child's usual pace
+  const duelBtn = () => { if (!window.Duel) return null; Duel.css(); return h('button', { class: 'adv-pill du-pill', 'aria-label': tx('Đấu toán', 'Maths race'), onclick: () => { sfx.tap(); Duel.open(moduleApi()); } }, h('span', { class: 'e' }, '🏁'), h('span', { class: 't' }, tx('Đấu toán', 'Race'))); };
   // "Sổ tay toán học" (js/notebook.js): the pages of the lessons the child has reached — beside "Phiêu lưu" on the home
   // screen, on a grade's map (opened at that grade), over a question, and after a lesson
   const noteBtn = at => { if (!window.Notebook) return null; Notebook.css(); return h('button', { class: 'adv-pill nb-pill', 'aria-label': tx('Sổ tay toán học', 'Maths notebook'), onclick: () => { sfx.tap(); Notebook.open(moduleApi(), at); } }, h('span', { class: 'e' }, '📒'), h('span', { class: 't' }, tx('Sổ tay', 'Notebook'))); };
